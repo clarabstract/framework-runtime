@@ -1,0 +1,539 @@
+summary: >
+  A service author writes a GraphQL schema, entity specs and one handler
+  per operation. Nine libraries turn that into a running service: a host,
+  a command runner that puts every operation in one tenant-scoped Postgres
+  transaction, a token check, and one adapter per surface. The first build
+  is proven by running media-wishlist-service on it.
+
+story:
+  - title: The problem
+    blocks:
+      - block: facts
+        fields: [problem, stakes, budget]
+      - block: notes
+        kinds: [inferred]
+        on: solution-spec
+
+  - title: The whole shape
+    text: >
+      Callers are above what they call. A request enters the host, goes to
+      one surface, and every surface makes the same call into the command
+      runner. The token check sits beside that path, not in it.
+    blocks:
+      - block: map
+        layers:
+          - [{item: solution-spec.components.graphql-service-host, span: 4}, ~]
+          - [solution-spec.components.graphql-to-connect,
+             solution-spec.components.graphql-mcp-tools,
+             solution-spec.components.graphql-to-rest,
+             solution-spec.components.graphql-to-jsonrpc,
+             solution-spec.components.jwt-tenant-auth]
+          - [~, {item: solution-spec.components.graphql-input-json-schema, span: 2}, ~,
+             solution-spec.components.auth0-membership-stub]
+          - [{item: solution-spec.components.graphql-command-runner, span: 4},
+             solution-spec.components.auth0]
+          - [{item: solution-spec.components.pg-tenant-guard, span: 2},
+             {item: your handlers, span: 2}, ~]
+          - [{item: solution-spec.components.postgres, span: 2}, ~, ~, ~]
+        subtitles:
+          solution-spec.components.graphql-service-host: Node http, routes only, serves GraphQL itself
+          solution-spec.components.graphql-to-connect: Connect and gRPC
+          solution-spec.components.graphql-mcp-tools: a tool per operation
+          solution-spec.components.graphql-to-rest: routes and OpenAPI
+          solution-spec.components.graphql-to-jsonrpc: methods and batches
+          solution-spec.components.graphql-input-json-schema: describes arguments
+          solution-spec.components.jwt-tenant-auth: token to caller
+          solution-spec.components.auth0-membership-stub: adds household and roles
+          solution-spec.components.auth0: issues tokens
+          solution-spec.components.graphql-command-runner: roles, scopes, IDs, errors, one transaction per operation
+          solution-spec.components.pg-tenant-guard: tenant transaction, startup wall check
+          your handlers: one per operation, hand-written SQL
+          solution-spec.components.postgres: row-level security
+        labels:
+          solution-spec.connections.host-runs-operations: /graphql
+          solution-spec.connections.host-mounts-connect: /rpc
+          solution-spec.connections.host-mounts-mcp: /mcp
+          solution-spec.connections.host-mounts-rest: /api
+          solution-spec.connections.host-mounts-jsonrpc: /jsonrpc
+          solution-spec.connections.connect-runs-operations: execute()
+          solution-spec.connections.host-authenticates: authenticate(headers)
+          solution-spec.connections.connect-authenticates: before the body
+          solution-spec.connections.mcp-authenticates: before the body
+          solution-spec.connections.rest-authenticates: before the body
+          solution-spec.connections.jsonrpc-authenticates: before the body
+          solution-spec.connections.runner-scopes-transactions: opens a tenant transaction
+          solution-spec.connections.guard-uses-postgres: sets tenant, user, roles
+          solution-spec.connections.auth-reads-issuer-keys: fetches keys
+          solution-spec.connections.stub-adds-claims: adds claims
+        arrows:
+          - {from: solution-spec.components.graphql-command-runner, to: your handlers,
+             label: "runs, passing the transaction"}
+          - {from: your handlers, to: solution-spec.components.postgres,
+             label: SQL through the transaction}
+        groups:
+          - title: Surface adapters
+            items:
+              - solution-spec.components.graphql-to-connect
+              - solution-spec.components.graphql-mcp-tools
+              - solution-spec.components.graphql-to-rest
+              - solution-spec.components.graphql-to-jsonrpc
+        caption: >
+          Nine libraries, one script and two external services. Every
+          surface makes the same call into the runner and checks the
+          token itself. The handlers are the only code a service author
+          writes.
+      - block: notes
+        on: solution-spec.components
+        remaining: true
+
+  - title: One request, start to finish
+    text: >
+      A mutation arriving over GraphQL. On the other surfaces only the
+      first two steps differ: the adapter checks the token and turns its
+      own request into a document.
+    blocks:
+      - block: flow
+        steps:
+          - {from: caller, to: solution-spec.components.graphql-service-host,
+             label: POST /graphql with a bearer token}
+          - {from: solution-spec.components.graphql-service-host,
+             to: solution-spec.components.jwt-tenant-auth,
+             label: "authenticate(headers), before the body is read"}
+          - {from: solution-spec.components.graphql-service-host,
+             to: solution-spec.components.graphql-command-runner,
+             label: run the document for this caller}
+          - {from: solution-spec.components.graphql-command-runner,
+             to: solution-spec.components.graphql-command-runner,
+             label: check roles and scope}
+          - {from: solution-spec.components.graphql-command-runner,
+             to: solution-spec.components.pg-tenant-guard,
+             label: "open a transaction for tenant, user and roles"}
+          - {from: solution-spec.components.pg-tenant-guard,
+             to: solution-spec.components.postgres,
+             label: "begin, set the three settings"}
+          - {from: solution-spec.components.graphql-command-runner,
+             to: handler,
+             label: "run, passing the transaction"}
+          - {from: handler, to: solution-spec.components.postgres,
+             label: SQL with no tenant condition}
+          - {from: solution-spec.components.graphql-command-runner,
+             to: solution-spec.components.postgres,
+             label: "commit, or roll back on any error"}
+        caption: >
+          The handler is the only code the service author writes, and it
+          never sees or names the tenant.
+
+  - title: "The core: runner and tenant guard"
+    text: >
+      These two carry the stakes. The guard is generic and knows only
+      Postgres. The runner knows the schema and the framework's rules.
+    blocks:
+      - block: map
+        layers:
+          - [solution-spec.components.graphql-command-runner]
+          - [solution-spec.components.pg-tenant-guard]
+          - [solution-spec.components.postgres]
+        labels:
+          solution-spec.connections.runner-scopes-transactions: tenant transaction, startup check
+          solution-spec.connections.guard-uses-postgres: row-level security
+      - block: components
+        items:
+          - solution-spec.components.pg-tenant-guard
+          - solution-spec.components.graphql-command-runner
+      - block: requirements
+        items:
+          - requirements.tenancy.one-tenant-per-operation
+          - requirements.tenancy.unguarded-table-refused
+          - requirements.tenancy.privileged-login-refused
+          - requirements.tenancy.caller-in-transaction
+          - requirements.transactions.all-or-nothing
+          - requirements.transactions.reads-cannot-write
+          - requirements.author.schema-and-handlers
+
+  - title: Who is calling
+    text: >
+      Services only verify tokens. The token carries the user and, per
+      tenant, the roles. Until the membership store exists, a stub inside
+      Auth0 supplies one fixed household.
+    blocks:
+      - block: map
+        layers:
+          - [solution-spec.components.jwt-tenant-auth,
+             solution-spec.components.auth0-membership-stub]
+          - [solution-spec.components.auth0]
+        labels:
+          solution-spec.connections.auth-reads-issuer-keys: fetches signing keys
+          solution-spec.connections.stub-adds-claims: adds claims at issue
+      - block: components
+        items:
+          - solution-spec.components.jwt-tenant-auth
+          - solution-spec.components.auth0-membership-stub
+          - solution-spec.components.auth0
+      - block: requirements
+        items:
+          - requirements.auth.valid-token
+          - requirements.auth.caller-from-token
+          - requirements.auth.roles-allowed
+          - requirements.auth.scope-by-effect
+          - requirements.auth.refused-before-body
+          - requirements.memberships.fixed-household
+
+  - title: The surfaces
+    text: >
+      The host serves GraphQL itself and routes the rest. Each adapter
+      only translates: its protocol's request into a document and
+      variables, and the result back.
+    blocks:
+      - block: map
+        layers:
+          - [{item: solution-spec.components.graphql-service-host, span: 4}]
+          - [solution-spec.components.graphql-to-connect,
+             solution-spec.components.graphql-mcp-tools,
+             solution-spec.components.graphql-to-rest,
+             solution-spec.components.graphql-to-jsonrpc]
+          - [~, {item: solution-spec.components.graphql-input-json-schema,
+                 span: 2}]
+        groups:
+          - title: Surface adapters
+            items:
+              - solution-spec.components.graphql-to-connect
+              - solution-spec.components.graphql-mcp-tools
+              - solution-spec.components.graphql-to-rest
+              - solution-spec.components.graphql-to-jsonrpc
+        labels:
+          solution-spec.connections.mcp-describes-inputs: tool inputs
+          solution-spec.connections.rest-describes-inputs: OpenAPI
+      - block: components
+        items:
+          - solution-spec.components.graphql-service-host
+          - solution-spec.components.graphql-to-connect
+          - solution-spec.components.graphql-mcp-tools
+          - solution-spec.components.graphql-to-rest
+          - solution-spec.components.graphql-to-jsonrpc
+          - solution-spec.components.graphql-input-json-schema
+      - block: requirements
+        items:
+          - requirements.graphql.registered-documents-only
+          - requirements.connect.served-three-ways
+          - requirements.connect.stable-numbers
+          - requirements.mcp.tool-per-operation
+          - requirements.mcp.login-discovery
+          - requirements.rest.route-per-operation
+          - requirements.rest.parameter-conversion
+          - requirements.rest.parser-limits
+          - requirements.jsonrpc.method-per-operation
+          - requirements.jsonrpc.batches
+
+  - title: What every surface has to agree on
+    text: >
+      These rules are shared by five or six components each. They are
+      where the surfaces could drift apart.
+    blocks:
+      - block: requirements
+        items:
+          - requirements.errors.codes-per-surface
+          - requirements.errors.no-internals
+          - requirements.responses.same-everywhere
+          - requirements.responses.unsupported-shapes-refused
+          - requirements.values.wire-forms
+          - requirements.limits.request-body
+      - block: constraints
+
+  - title: Build order, and what proves it
+    blocks:
+      - block: order
+        steps:
+          - title: GraphQL and the core
+            components:
+              - solution-spec.components.graphql-service-host
+              - solution-spec.components.graphql-command-runner
+              - solution-spec.components.pg-tenant-guard
+              - solution-spec.components.jwt-tenant-auth
+            text: The first three exist as an unreviewed slice.
+          - title: Connect
+            components: [solution-spec.components.graphql-to-connect]
+          - title: MCP
+            components:
+              - solution-spec.components.graphql-input-json-schema
+              - solution-spec.components.graphql-mcp-tools
+              - solution-spec.components.auth0-membership-stub
+          - title: REST
+            components: [solution-spec.components.graphql-to-rest]
+          - title: JSON-RPC
+            components: [solution-spec.components.graphql-to-jsonrpc]
+      - block: requirements
+        items: [requirements.integrations.first-service]
+      - block: no-gos
+
+  - title: What needs your decision
+    blocks:
+      - block: notes
+        remaining: true
+
+notes:
+  - key: no-monorepo
+    kind: choice
+    on: solution-spec.components
+    level: high
+    text: >
+      No monorepo. Each package is its own folder under the packages
+      folder, linked with file dependencies while unpublished.
+    alternative: >
+      An npm-workspaces monorepo. Better if the packages keep changing
+      together, and the first slice already hit one cost of separate
+      folders: each got its own copy of graphql, which Yoga refuses.
+  - key: response-rules-in-runner
+    kind: choice
+    on: solution-spec.components.graphql-command-runner
+    text: >
+      The generated-response rule and the error-code table live in the
+      runner, not in a package of their own.
+    alternative: >
+      A separate response-documents package. Better if expansion and
+      union handling make the rule change often.
+  - key: graphql-in-host
+    kind: choice
+    on: solution-spec.components.graphql-service-host
+    level: low
+    text: The GraphQL surface lives in the host, not in an adapter.
+    alternative: >
+      A separate Yoga surface package. Better if Yoga might be replaced.
+  - key: rest-jsonrpc-separate
+    kind: choice
+    on: solution-spec.components.graphql-to-jsonrpc
+    text: REST and JSON-RPC are separate packages.
+    alternative: >
+      Fold both into the host, since neither wraps a library. JSON-RPC
+      is the weakest case for a package of its own.
+  - key: token-check-separate
+    kind: choice
+    on: solution-spec.components.jwt-tenant-auth
+    level: low
+    text: The token check is separate from the host.
+    alternative: >
+      A module of the host. Better if the token provider never changes.
+  - key: membership-stub-in-plan
+    kind: choice
+    on: solution-spec.components.auth0-membership-stub
+    text: >
+      The membership stub is a component of this plan, not part of
+      media-wishlist-service's deployment.
+    alternative: >
+      Leave it to the first service. Better if the stub's claim shape
+      weren't the runtime's contract.
+  - key: keep-protographic
+    kind: choice
+    on: solution-spec.components.graphql-to-connect
+    level: high
+    text: >
+      The contract generator stays WunderGraph's protographic, as the
+      design notes decided, with the adapter covering what it doesn't
+      do: enum numbers, reserved fields, and a response without a wrapper.
+    alternative: >
+      Our own generator. The spikes showed the cover work is a good part
+      of what that would have been.
+  - key: problem-wording
+    kind: inferred
+    on: solution-spec
+    level: low
+    text: >
+      The wording of the problem, the stakes and the budget of about a
+      week of review.
+  - key: roles-per-audience
+    kind: inferred
+    on: requirements.auth.caller-from-token
+    text: >
+      The roles in the token are the service's own Role values, issued
+      per audience. The design notes list roles-to-credentials as a gap.
+  - key: error-codes-per-surface
+    kind: inferred
+    on: requirements.errors.codes-per-surface
+    text: >
+      The JSON-RPC codes, and what GraphQL answers for each outcome. The
+      design's table has no GraphQL column and leaves the JSON-RPC codes
+      to the implementation.
+  - key: destructive-needs-write
+    kind: inferred
+    on: requirements.auth.scope-by-effect
+    level: low
+    text: >
+      A destructive mutation needs only the write scope, and neither
+      scope implies the other.
+  - key: wire-text-forms
+    kind: inferred
+    on: requirements.values.wire-forms
+    level: low
+    text: The text forms of dates, date-times and decimals.
+  - key: production-by-default
+    kind: inferred
+    on: requirements.graphql.registered-documents-only
+    level: low
+    text: A service that doesn't name its mode runs in production mode.
+  - key: declared-error-rolls-back
+    kind: inferred
+    on: requirements.transactions.all-or-nothing
+    text: A declared error rolls back the operation's writes.
+  - key: returned-entity-in-full
+    kind: inferred
+    on: requirements.responses.same-everywhere
+    level: high
+    text: >
+      An entity the operation returns comes in full, and only its links
+      to other entities are IDs. Read literally, the design's rule would
+      return the operation's own entity as an ID.
+  - key: limit-defaults
+    kind: inferred
+    on: requirements.limits.request-body
+    level: low
+    text: >
+      The defaults used in the cases: a 1 MiB body, 1,000 keys and list
+      items on REST, a JSON depth of 64 and a batch cap of 20.
+  - key: unions-refused
+    kind: provisional
+    on: requirements.responses.unsupported-shapes-refused
+    text: >
+      Unions other than errors are refused at startup, rather than given
+      a field that names the type.
+  - key: tenant-choice-over-mcp
+    kind: unresolved
+    on: requirements.auth.caller-from-token
+    text: >
+      How a user in several tenants names one over MCP, where clients
+      send no custom headers.
+  - key: idempotency-key-transport
+    kind: unresolved
+    on: solution-spec.no-gos.idempotency-keys
+    text: How an idempotency key would travel on each surface.
+  - key: declarations-home
+    kind: unresolved
+    level: low
+    text: >
+      Where the canonical framework declarations live: with the spec
+      format, or with the runtime that implements them.
+  - key: wishlist-contract-differs
+    kind: unresolved
+    on: requirements.connect.served-three-ways
+    text: >
+      The contract promised to the wishlist script's author still
+      differs: one field becomes a wrapper type, and two lose presence.
+  - key: no-sql-generation
+    kind: left-out
+    on: solution-spec.no-gos.schema-generation
+    level: high
+    text: >
+      Generating SQL from entity specs. The first service has one
+      entity, and the runtime doesn't depend on generation.
+  - key: no-wishlist-script
+    kind: left-out
+    level: low
+    text: The script that obtains wishlist items, as asked.
+  - key: expansion-by-variables
+    kind: choice
+    on: solution-spec.no-gos.expansion
+    text: >
+      Expansion is out of the first build. When it comes, each
+      operation's generated document carries one Boolean variable per
+      expandable link, used with GraphQL's include directive, so one
+      document serves every surface. The generator accepts this.
+    alternative: >
+      A request header, or a method per expansion. A header isn't in
+      the protobuf contract, so typed clients can't see it, and
+      methods multiply with the links.
+  - key: mcp-returns-sensitive
+    kind: choice
+    on: solution-spec.components.graphql-mcp-tools
+    text: >
+      A generated tool returns personal and sensitive properties like
+      every other surface, and never secrets. The caller is trusted
+      with what its scopes return, and the per-service switch that
+      turns MCP off stays the control.
+    alternative: >
+      Leave sensitive properties out of generated tools by default.
+      Better if connecting the wrong AI account by mistake worries you
+      more than surfaces disagreeing, though the same field is still
+      readable over REST.
+  - key: audit-record-later
+    kind: left-out
+    on: solution-spec.no-gos.command-audit-record
+    text: >
+      You want it, but not in the first build. It was missing from the
+      plan altogether until you asked. Every write already goes through
+      the runner in one transaction, which is where it would be added.
+
+attention:
+  - on: solution-spec.components.pg-tenant-guard.does-not
+    item: "authenticate anyone"
+    level: low
+  - on: solution-spec.components.pg-tenant-guard.does-not
+    item: "run operation handlers"
+    level: low
+  - on: solution-spec.components.graphql-command-runner.does-not
+    item: "read HTTP requests"
+    level: low
+  - on: solution-spec.components.graphql-command-runner.does-not
+    item: "speak any surface's protocol"
+    level: low
+  - on: solution-spec.components.graphql-service-host.does-not
+    item: "run operations itself"
+    level: low
+  - on: solution-spec.components.graphql-service-host.does-not
+    item: "translate requests for the other surfaces"
+    level: low
+  - on: solution-spec.components.graphql-mcp-tools.owns
+    item: "MCP's body limit"
+    level: low
+  - on: solution-spec.components.graphql-to-connect.owns
+    item: "Connect's body limit"
+    level: low
+  - on: solution-spec.components.pg-tenant-guard.does-not
+    item: write tables or policies
+    level: high
+    why: The author writes the policies. The guard only checks them.
+  - on: solution-spec.components.jwt-tenant-auth.owns
+    item: the tenant a request may run in
+    level: high
+    why: The token check settles tenancy, not the tenant guard.
+  - on: solution-spec.components.pg-tenant-guard
+    level: high
+    why: The tenant wall. A fault here leaks one household's data to another.
+  - on: solution-spec.components.graphql-command-runner
+    level: high
+    why: Every operation on every surface runs through it.
+  - on: solution-spec.components.graphql-to-connect
+    level: high
+    why: Its generator has faults the adapter must cover; this is next to build.
+  - on: requirements.tenancy
+    level: high
+    why: These four define what the wall guarantees.
+  - on: solution-spec.components.graphql-to-rest
+    level: low
+  - on: solution-spec.components.graphql-to-jsonrpc
+    level: low
+  - on: solution-spec.components.graphql-input-json-schema
+    level: low
+  - on: solution-spec.components.auth0
+    level: low
+  - on: solution-spec.components.postgres
+    level: low
+  - on: requirements.rest
+    level: low
+  - on: requirements.jsonrpc
+    level: low
+  - on: requirements.mcp.tool-per-operation
+    level: low
+  - on: requirements.values.wire-forms
+    level: low
+  - on: requirements.memberships
+    level: low
+  - on: solution-spec.constraints
+    level: low
+  - on: solution-spec.no-gos
+    level: low
+  - on: solution-spec.no-gos.schema-generation
+    level: normal
+  - on: solution-spec.no-gos.idempotency-keys
+    level: normal
+  - on: solution-spec.no-gos.expansion
+    level: normal
+  - on: solution-spec.no-gos.command-audit-record
+    level: normal
