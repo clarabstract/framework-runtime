@@ -50,16 +50,16 @@ the starred items myself on disk.
 
 | Fault | Effect | Who has to cover it |
 | --- | --- | --- |
-| **Enum values aren't locked*** | Inserting, reordering or removing a GraphQL enum value renumbers the proto enum (`experiments/lock-stability/s7-enum-reorder`: `OBTAINED` became 1). Binary clients silently read the wrong value | `graphql-to-connect`: lock enum numbers itself |
-| **No `reserved` in the `.proto`*** | Removed numbers are kept only in the lock file, and names never are | `graphql-to-connect`: write `reserved` from the lock |
-| A multi-line description makes an invalid `.proto` | Only the first line is commented; `buf build` fails. The wishlist schema has multi-line descriptions | `graphql-to-connect`: collapse comments, or none |
+| **Enum values aren't locked*** | Inserting, reordering or removing a GraphQL enum value renumbers the proto enum (`experiments/lock-stability/s7-enum-reorder`: `OBTAINED` became 1). Binary clients silently read the wrong value | `connect-surface`: lock enum numbers itself |
+| **No `reserved` in the `.proto`*** | Removed numbers are kept only in the lock file, and names never are | `connect-surface`: write `reserved` from the lock |
+| A multi-line description makes an invalid `.proto` | Only the first line is commented; `buf build` fails. The wishlist schema has multi-line descriptions | `connect-surface`: collapse comments, or none |
 | Nested lists generate an invalid `.proto` | References to types that don't exist (`repeated Int items`) | The runner: refuse lists of lists |
 | `[String]!` drops the items' nullability | A null item becomes `""` | The runner: refuse nullable list items in responses |
 | Mapping a scalar to `Timestamp` adds no import | `buf` fails | Map the framework's scalars to `string` (the default) |
-| Queries get `NO_SIDE_EFFECTS` only if `queryIdempotency` is passed | `GET` silently missing | `graphql-to-connect`: pass it |
+| Queries get `NO_SIDE_EFFECTS` only if `queryIdempotency` is passed | `GET` silently missing | `connect-surface`: pass it |
 | Response fields carry no GraphQL name | Connect JSON names come from lodash `snakeCase` then protoc's camel-casing, which differs from GraphQL for names like `URLValue` | The converter has to reproduce protographic's naming exactly |
-| One operation per call | A multi-document build needs the loop the `wgc` CLI has | `graphql-to-connect`: about 40 lines, in the spike |
-| Labelled alpha, and pulls in **React 19, react-dom and TanStack Query** (61 MB) through `@wundergraph/cosmo-connect` | Fine at build time, not in a small image | `graphql-to-connect`: build-time only, never a run-time dependency |
+| One operation per call | A multi-document build needs the loop the `wgc` CLI has | `connect-surface`: about 40 lines, in the spike |
+| Labelled alpha, and pulls in **React 19, react-dom and TanStack Query** (61 MB) through `@wundergraph/cosmo-connect` | Fine at build time, not in a small image | `connect-surface`: build-time only, never a run-time dependency |
 
 **The shape it writes differs from the baseline** promised in
 `C:\agents\packages\media-wishlist-service\AGENTS.md`:
@@ -74,7 +74,7 @@ the starred items myself on disk.
 - `after` and `next` lose presence.
 - The enums and the request messages match.
 
-**Recommendation:** `graphql-to-connect` hoists the root field, so a
+**Recommendation:** `connect-surface` hoists the root field, so a
 response message *is* the operation's result. That's wire-compatible
 with the baseline's response shapes, and it's now in the draft as
 `requirements.connect.served-three-ways`. The `first` and presence

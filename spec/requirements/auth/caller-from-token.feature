@@ -2,11 +2,13 @@ Feature: auth.caller-from-token
 
 The caller's user, tenant and roles come only from the token. The
 user is the internal user ID the token carries, never the
-provider's own subject. A request names the tenant it is for and
-runs only if the token lists the caller in that tenant; a caller in
-exactly one tenant may leave it out, and one in several must name
-one. The caller's roles are those the token lists for that tenant
-that the service's schema declares.
+provider's own subject. A request may name the tenant it is for,
+and runs only if the token lists the caller in that tenant. A
+request that names none runs in the tenant the token marks as the
+default, or in its only tenant; if the token lists several and
+marks none, the call is refused as bad input. The caller's roles
+are those the token lists for that tenant that the service's schema
+declares.
 
 Example: one tenant, none named
 Given a token listing household H with role CHAT
@@ -14,9 +16,19 @@ When the request names no tenant
 Then the operation runs in H as a CHAT caller
 
 Example: several tenants, none named
-Given a token listing households H and G
+Given a token listing households H and G, with G as the default
+When the request names no tenant
+Then the operation runs in G
+
+Example: several tenants, no default
+Given a token listing households H and G and marking no default
 When the request names no tenant
 Then the call is refused as bad input
+
+Example: a tenant other than the default
+Given a token listing households H and G, with G as the default
+When the request names household H
+Then the operation runs in H
 
 Example: a tenant the token doesn't list
 Given a token listing household H only

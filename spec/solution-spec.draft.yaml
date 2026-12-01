@@ -27,7 +27,7 @@ components:
       Confines each Postgres transaction to one tenant
     owns:
       - transaction-local tenant, user and role settings
-      - read-only transactions for reads
+      - opening each transaction, read-only when asked
       - the check that every tenant table is walled off by tenant
       - the check that the service's login can't see past the wall
     does-not:
@@ -56,6 +56,8 @@ components:
       - the list of trusted issuers
       - the caller's user, tenant and roles as the token gives them
       - the tenant a request may run in
+      - the default tenant the token marks
+      - moving a caller into another tenant its token lists
       - the scopes handed on with the caller
       - mapping each provider's claims to the caller
       - a local token issuer for development and tests
@@ -82,8 +84,13 @@ components:
     owns:
       - matching handlers to operations one to one
       - the one in-process execution path every surface uses
-      - a transaction per operation, read-only for queries
+      - the framework's declarations, as plain data for the adapters
+      - one transaction per operation, and which ones are read-only
       - rolling back on any error, declared or not
+      - the idempotency key on each mutation not declared idempotent
+      - remembering each keyed result in its operation's transaction
+      - the definition of the key table, for services' migrations
+      - the argument names the framework reserves
       - checking the caller's roles and scopes before a handler runs
       - dropping roles the schema doesn't declare
       - declared errors as the payload's error list
@@ -99,9 +106,11 @@ components:
       - write or migrate the database schema
     requirements:
       - requirements.author.schema-and-handlers
+      - requirements.author.reserved-argument-names
       - requirements.tenancy.one-tenant-per-operation
       - requirements.tenancy.caller-in-transaction
       - requirements.transactions.all-or-nothing
+      - requirements.idempotency.retry-returns-first-result
       - requirements.transactions.reads-cannot-write
       - requirements.auth.caller-from-token
       - requirements.auth.roles-allowed
@@ -115,41 +124,56 @@ components:
     why-separate: >
       Every surface depends on it and none of their protocols does,
       so it changes at its own rate and is tested without HTTP
-  graphql-service-host:
+  service-surfaces-host:
     kind: library
     action: build
     purpose: >
       Serves a service's schema and handlers as one Node HTTP process
     owns:
       - starting a service from its schema, handlers and settings
+      - setting up the token check from the service's settings
       - routing each request to its surface
-      - the GraphQL surface
-      - the token check on GraphQL, before any body is read
-      - each outcome's form on GraphQL
-      - registered documents only in production
-      - request body limits and no multipart uploads on GraphQL
       - hiding the details of failures outside an operation
       - the login discovery document
       - switching a surface off for one service
     does-not:
       - run operations itself
-      - translate requests for the other surfaces
+      - serve any surface itself
       - verify tokens itself
     requirements:
       - requirements.author.schema-and-handlers
-      - requirements.auth.valid-token
-      - requirements.auth.refused-before-body
-      - requirements.limits.request-body
-      - requirements.graphql.registered-documents-only
-      - requirements.errors.codes-per-surface
       - requirements.errors.no-internals
       - requirements.mcp.login-discovery
       - requirements.integrations.first-service
     why-separate: >
       It is the only piece that knows every surface and the process,
-      and it changes with GraphQL Yoga and the deployment rather than
-      with any one adapter
-  graphql-to-connect:
+      and it changes with the deployment rather than with any one
+      surface
+  graphql-surface:
+    kind: library
+    action: build
+    purpose: >
+      Serves a GraphQL schema's operations over GraphQL
+    owns:
+      - the GraphQL endpoint
+      - the token check, before any body is read
+      - each outcome's form on GraphQL
+      - registered documents only in production
+      - its request body limit and no multipart uploads
+    does-not:
+      - verify tokens itself
+      - write documents for callers
+    requirements:
+      - requirements.graphql.registered-documents-only
+      - requirements.auth.valid-token
+      - requirements.auth.refused-before-body
+      - requirements.errors.codes-per-surface
+      - requirements.limits.request-body
+    why-separate: >
+      A surface like the other four: it wraps GraphQL Yoga, which
+      changes on its own schedule, and leaves the host a router that
+      treats every surface alike
+  connect-surface:
     kind: library
     action: build
     purpose: >
@@ -158,6 +182,7 @@ components:
       - the protobuf contract written from the schema
       - the field-number lock file
       - enum value numbers and reserved fields in the contract
+      - nullable scalars as fields that keep their presence
       - each response message as the operation's result itself
       - calling each method over gRPC, gRPC-Web, Connect and GET
       - converting messages to operation variables and back
@@ -181,13 +206,14 @@ components:
     why-separate: >
       It wraps a protocol library and a code generator that change on
       their own schedule, and its interface names no framework nouns
-  graphql-mcp-tools:
+  mcp-tools-surface:
     kind: library
     action: build
     purpose: >
       Serves a GraphQL schema's operations as MCP tools
     owns:
       - one tool per operation, with its name, description and hints
+      - the tenant argument for a caller in several tenants
       - the server's instructions
       - calling an operation from a tool call
       - declared errors as tool errors with a message
@@ -210,7 +236,7 @@ components:
     why-separate: >
       It wraps the MCP SDK, which changes on its own schedule along
       with the MCP auth spec
-  graphql-to-rest:
+  rest-surface:
     kind: library
     action: build
     purpose: >
@@ -240,7 +266,7 @@ components:
     why-separate: >
       Its parameter parser is its own attack surface, reviewed apart
       from the other adapters
-  graphql-to-jsonrpc:
+  jsonrpc-surface:
     kind: library
     action: build
     purpose: >
@@ -292,6 +318,7 @@ components:
     owns:
       - the fixed user ID for each known login
       - the fixed household and its roles
+      - the household as each token's default tenant
     does-not:
       - store memberships
       - check who someone is
@@ -334,39 +361,51 @@ components:
 
 connections:
   host-runs-operations:
-    from: components.graphql-service-host
+    from: components.service-surfaces-host
+    to: components.graphql-command-runner
+    uses: [prepare a service from its schema and handlers]
+    contract-owner: components.graphql-command-runner
+  host-sets-up-token-check:
+    from: components.service-surfaces-host
+    to: components.jwt-tenant-auth
+    uses:
+      - set up the token check from the settings
+      - list the trusted issuers
+    contract-owner: components.jwt-tenant-auth
+  host-mounts-graphql:
+    from: components.service-surfaces-host
+    to: components.graphql-surface
+    uses: [handle a GraphQL request]
+    contract-owner: components.graphql-surface
+  host-mounts-connect:
+    from: components.service-surfaces-host
+    to: components.connect-surface
+    uses: [handle a Connect request]
+    contract-owner: components.connect-surface
+  host-mounts-mcp:
+    from: components.service-surfaces-host
+    to: components.mcp-tools-surface
+    uses: [handle an MCP request]
+    contract-owner: components.mcp-tools-surface
+  host-mounts-rest:
+    from: components.service-surfaces-host
+    to: components.rest-surface
+    uses: [handle a REST request, serve the OpenAPI document]
+    contract-owner: components.rest-surface
+  host-mounts-jsonrpc:
+    from: components.service-surfaces-host
+    to: components.jsonrpc-surface
+    uses: [handle a JSON-RPC request]
+    contract-owner: components.jsonrpc-surface
+  graphql-runs-operations:
+    from: components.graphql-surface
     to: components.graphql-command-runner
     uses:
-      - prepare a service from its schema and handlers
       - run an operation document for a caller
+      - get an outcome's code for this surface
     contract-owner: components.graphql-command-runner
-  host-authenticates:
-    from: components.graphql-service-host
-    to: components.jwt-tenant-auth
-    uses: [authenticate a request's headers]
-    contract-owner: components.jwt-tenant-auth
-  host-mounts-connect:
-    from: components.graphql-service-host
-    to: components.graphql-to-connect
-    uses: [handle a Connect request]
-    contract-owner: components.graphql-to-connect
-  host-mounts-mcp:
-    from: components.graphql-service-host
-    to: components.graphql-mcp-tools
-    uses: [handle an MCP request]
-    contract-owner: components.graphql-mcp-tools
-  host-mounts-rest:
-    from: components.graphql-service-host
-    to: components.graphql-to-rest
-    uses: [handle a REST request, serve the OpenAPI document]
-    contract-owner: components.graphql-to-rest
-  host-mounts-jsonrpc:
-    from: components.graphql-service-host
-    to: components.graphql-to-jsonrpc
-    uses: [handle a JSON-RPC request]
-    contract-owner: components.graphql-to-jsonrpc
   connect-runs-operations:
-    from: components.graphql-to-connect
+    from: components.connect-surface
     to: components.graphql-command-runner
     uses:
       - get each operation's generated response document
@@ -374,7 +413,7 @@ connections:
       - get an outcome's code for this surface
     contract-owner: components.graphql-command-runner
   mcp-runs-operations:
-    from: components.graphql-mcp-tools
+    from: components.mcp-tools-surface
     to: components.graphql-command-runner
     uses:
       - get each operation's generated response document
@@ -382,7 +421,7 @@ connections:
       - get an outcome's code for this surface
     contract-owner: components.graphql-command-runner
   rest-runs-operations:
-    from: components.graphql-to-rest
+    from: components.rest-surface
     to: components.graphql-command-runner
     uses:
       - get each operation's generated response document
@@ -390,40 +429,47 @@ connections:
       - get an outcome's code for this surface
     contract-owner: components.graphql-command-runner
   jsonrpc-runs-operations:
-    from: components.graphql-to-jsonrpc
+    from: components.jsonrpc-surface
     to: components.graphql-command-runner
     uses:
       - get each operation's generated response document
       - run an operation document for a caller
       - get an outcome's code for this surface
     contract-owner: components.graphql-command-runner
+  graphql-authenticates:
+    from: components.graphql-surface
+    to: components.jwt-tenant-auth
+    uses: [authenticate a request's headers]
+    contract-owner: components.jwt-tenant-auth
   connect-authenticates:
-    from: components.graphql-to-connect
+    from: components.connect-surface
     to: components.jwt-tenant-auth
     uses: [authenticate a request's headers]
     contract-owner: components.jwt-tenant-auth
   mcp-authenticates:
-    from: components.graphql-mcp-tools
+    from: components.mcp-tools-surface
     to: components.jwt-tenant-auth
-    uses: [authenticate a request's headers]
+    uses:
+      - authenticate a request's headers
+      - move the caller into a tenant a tool call names
     contract-owner: components.jwt-tenant-auth
   rest-authenticates:
-    from: components.graphql-to-rest
+    from: components.rest-surface
     to: components.jwt-tenant-auth
     uses: [authenticate a request's headers]
     contract-owner: components.jwt-tenant-auth
   jsonrpc-authenticates:
-    from: components.graphql-to-jsonrpc
+    from: components.jsonrpc-surface
     to: components.jwt-tenant-auth
     uses: [authenticate a request's headers]
     contract-owner: components.jwt-tenant-auth
   mcp-describes-inputs:
-    from: components.graphql-mcp-tools
+    from: components.mcp-tools-surface
     to: components.graphql-input-json-schema
     uses: [describe an operation's arguments]
     contract-owner: components.graphql-input-json-schema
   rest-describes-inputs:
-    from: components.graphql-to-rest
+    from: components.rest-surface
     to: components.graphql-input-json-schema
     uses: [describe an operation's arguments]
     contract-owner: components.graphql-input-json-schema
@@ -432,6 +478,7 @@ connections:
     to: components.pg-tenant-guard
     uses:
       - open a transaction for one tenant, user and role
+      - ask for a read-only one
       - check the tenant tables and the login at startup
     contract-owner: components.pg-tenant-guard
   guard-uses-postgres:
@@ -481,7 +528,9 @@ constraints:
     statement: >
       One authenticate function, given a request's headers, returns
       the caller. Each surface calls it from its own library's hook;
-      nothing passes the caller alongside the request.
+      nothing passes the caller alongside the request. Over MCP, a
+      tenant a tool call names then moves the caller into that tenant
+      through the same token check.
   verify-only:
     statement: >
       Services only verify JWTs from a list of trusted issuers, Auth0
@@ -489,9 +538,9 @@ constraints:
       caller's token.
   memberships-in-token:
     statement: >
-      The token carries the internal user ID and a map from each of
-      the user's tenants to their roles in it. A transaction sees one
-      tenant.
+      The token carries the internal user ID, a map from each of the
+      user's tenants to their roles in it, and which of those tenants
+      is the default. A transaction sees one tenant.
   tenant-wall:
     statement: >
       The tenant wall is Postgres row-level security: tenant_id on
@@ -520,10 +569,11 @@ constraints:
       work after a response
   build-order:
     statement: >
-      Built in this order: the GraphQL surface on the host, with the
-      command runner, the tenant guard and token checks under it;
-      then Connect; then the input JSON Schema converter and MCP,
-      with the membership stub; then REST; then JSON-RPC
+      Built in this order: the host and the GraphQL surface, with the
+      command runner, the tenant guard and token checks under them;
+      then idempotency keys in the runner; then Connect; then the
+      input JSON Schema converter and MCP, with the membership stub;
+      then REST; then JSON-RPC
   first-service:
     statement: >
       The first service to run on it is media-wishlist-service, from
@@ -547,9 +597,12 @@ no-gos:
       Generating SQL or masked views from entity specs, and drafting
       or linting migrations; the first service's tables are written by
       hand
-  idempotency-keys:
+  idempotency-key-expiry:
     statement: >
-      Idempotency keys on creating operations
+      Forgetting idempotency keys after a time; every key is kept
+  idempotency-key-header:
+    statement: >
+      An Idempotency-Key header as a second way to send the key
   mcp-overrides:
     statement: >
       Operation documents that override a generated MCP tool

@@ -15,7 +15,35 @@ contradictions between vault notes, and the planner problems.
 
 **One next action:** go through the items the page marks high,
 starting with whether to keep protographic (see SPIKES.md). That
-choice changes `graphql-to-connect`, the next package to build.
+choice changes `connect-surface`, the next package to build.
+
+## 2026-11-28: plan revised from the first review
+
+- GraphQL is now its own surface package, `graphql-surface`. The
+  host only starts the process and routes, and it is renamed
+  `service-surfaces-host`. The slice's `graphql-service-host` still
+  has GraphQL inside it.
+- Idempotency keys are in the first build, as a step right after
+  the core: `requirements.idempotency.retry-returns-first-result`.
+  The first service's hand-written SQL needs the runtime's key table.
+- A caller in several tenants passes an optional `tenant` argument
+  over MCP, and the token marks a default tenant (stub included).
+- Connect keeps null apart from zero for nullable scalars.
+- `idempotencyKey` and `tenant` are reserved argument names.
+- 2026-11-28: every surface package now ends in `-surface`:
+  `graphql-connect-surface`, `graphql-mcp-surface`,
+  `graphql-rest-surface` and `graphql-jsonrpc-surface` replace
+  `graphql-to-connect`, `graphql-mcp-tools`, `graphql-to-rest` and
+  `graphql-to-jsonrpc`. All four, and each without hyphens, were
+  free on npm that day. Earlier entries below keep the old names.
+- 2026-11-28, later: the `graphql-` prefix is dropped from the four
+  other surface packages: `connect-surface`, `mcp-tools-surface`,
+  `rest-surface` and `jsonrpc-surface`. `mcp-surface` is taken on
+  npm (an unrelated MCP tool-surface checker), so MCP's adds
+  `server`. All four, and each without hyphens, were free that day.
+- Accepted inferred and provisional notes are removed from the
+  presentation. Outcomes for every comment and answer are in
+  `review/answers.yaml`.
 
 ## Where things stand
 

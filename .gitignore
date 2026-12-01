@@ -4,3 +4,5 @@ review/answers.yaml
 review/questions.yaml
 review/server.json
 review/server-token
+review/revising.json
+review/revising-snapshot/
