@@ -591,7 +591,8 @@ no-gos:
       The real membership store, including SCIM provisioning
   immediate-revocation:
     statement: >
-      Cutting off a user's tokens before they expire
+      Cutting off a user's tokens before they expire; a change to a
+      user's tenants or roles takes effect when their token is renewed
   schema-generation:
     statement: >
       Generating SQL or masked views from entity specs, and drafting

@@ -24,7 +24,12 @@ Given an operation that adds a note and allows only CHAT
 When a SCRIPT caller calls it
 Then no note was added
 
-Example: an operation with no roles
-Given a schema with a mutation that declares no allowed roles
+Scenario Outline: an operation with no roles
+Given a schema with a <kind> that declares no allowed roles
 When the service starts
-Then it refuses to start, naming the mutation
+Then it refuses to start, naming the <kind>
+
+Examples:
+| kind     |
+| mutation |
+| query    |
