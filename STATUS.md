@@ -47,7 +47,7 @@ choice changes `connect-surface`, the next package to build.
 
 ## Where things stand
 
-- **Phase 1 (plan): done, draft.** `spec/solution-spec.draft.yaml`
+- **Phase 1 (plan): done, draft.** `spec/solution-spec.yaml`
   plus 30 requirement files with draft cases. The summary the planner
   would have shown you for approval is in `PLAN-SUMMARY.md`: read it
   before the spec. Every mechanical check in the format passes (see
@@ -136,7 +136,7 @@ Phase 1:
    `graphql-command-runner`. All twelve names were free on npm on
    2026-11-26. I checked a few no-punctuation variants, not all.
 4. **Requirement files are written under their final names (`.feature`)
-   while the spec stays `solution-spec.draft.yaml`.** The planner only
+   while the spec was still a draft.** The planner only
    writes them after approval. A `.draft.feature` would have been
    skipped by the statement script, leaving the phase 3 builder no
    way to get statements without opening the files. The cases are
@@ -170,7 +170,7 @@ Phase 1:
     `POST`; Crockford's lenient letters are refused. The full list,
     with citations, is in `PLAN-SUMMARY.md` under "What I inferred".
 11. **`budget` and `stakes`**: my wording, at
-    `spec/solution-spec.draft.yaml:14` and `:15`.
+    `spec/solution-spec.yaml:14` and `:15`.
 
 Phase 2, revisions to the draft plan from the spikes:
 
@@ -419,7 +419,7 @@ Not edited in `C:\agents\skills`; logged here.
 
 - This file: `C:\agents\solutions\framework-runtime\STATUS.md`
 - Review page hints: `C:\agents\solutions\framework-runtime\review\presentation.yaml`
-- Draft spec: `C:\agents\solutions\framework-runtime\spec\solution-spec.draft.yaml`
+- Spec: `C:\agents\solutions\framework-runtime\spec\solution-spec.yaml`
 - Requirements: `C:\agents\solutions\framework-runtime\spec\requirements\`
 - Planner assets copied in: `AGENTS.md`, `.ignore`, `.gitignore`,
   `scripts\`, `spec\requirements\AGENTS.md`

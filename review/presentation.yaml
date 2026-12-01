@@ -396,17 +396,6 @@ notes:
     alternative: >
       Our own generator. The spikes showed the cover work is a good part
       of what that would have been.
-  - key: tenant-choice-over-mcp
-    kind: unresolved
-    on: requirements.auth.caller-from-token
-    text: >
-      Answered, and applied as you wrote it:
-      {requirements.mcp.tool-per-operation} gains the optional tenant
-      argument as its one exception, {requirements.auth.caller-from-token}
-      the default, and {requirements.memberships.fixed-household} marks the
-      household as it. One knock-on: the tenant now arrives in the body,
-      after the token check, so {solution-spec.constraints.one-authenticate}
-      gains a second step.
   - key: tenant-default-everywhere
     kind: choice
     on: requirements.auth.caller-from-token
@@ -420,17 +409,6 @@ notes:
       The default over MCP only, with the other surfaces still refusing a
       caller in several tenants who names none. Better if a silent default
       on scripted surfaces worries you.
-  - key: idempotency-key-transport
-    kind: unresolved
-    on: requirements.idempotency.retry-returns-first-result
-    text: >
-      Answered: in the first build, by the mechanism from the discussion.
-      The runner adds an optional `idempotencyKey` argument to the schema,
-      so every surface carries it with no code of its own, and keeps the
-      result in the operation's own transaction. It's built right after the
-      core, {requirements.integrations.first-service} retries an add, and
-      `idempotencyKey` and `tenant` are now reserved names
-      ({requirements.author.reserved-argument-names}).
   - key: idempotency-key-rules
     kind: choice
     on: requirements.idempotency.retry-returns-first-result
@@ -447,24 +425,6 @@ notes:
       A directive marking creating mutations, and reuse as an outcome of
       its own with a code per surface. Better once there are clients that
       retry by themselves.
-  - key: declarations-home
-    kind: unresolved
-    level: low
-    text: >
-      Answered: with the runtime, exported as plain data. Now a line in
-      {solution-spec.components.graphql-command-runner}'s `owns`.
-  - key: wishlist-contract-differs
-    kind: unresolved
-    on: requirements.connect.served-three-ways
-    text: >
-      Answered, but I think it did uncover a design problem. The generated
-      Connect contract can't tell null from an empty value for a nullable
-      string, so `next` and `after` mean something different over Connect
-      than on every other surface. {requirements.connect.served-three-ways}
-      now keeps null apart from zero, which the adapter does by writing
-      nullable scalars as optional fields. That also makes `first` a plain
-      optional number, so the contract promised to the script's author
-      needs no change, beyond gaining the optional idempotency key.
   - key: no-sql-generation
     kind: left-out
     on: solution-spec.no-gos.schema-generation
