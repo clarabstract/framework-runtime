@@ -19,5 +19,5 @@ Examples:
 | Connect  |
 
 Example: a broken body with no token
-When a client with no token sends a body that isn't valid JSON
-Then it is refused as unauthenticated, not as bad input
+When a caller with no token sends a body that isn't valid JSON
+Then the call is refused as unauthenticated

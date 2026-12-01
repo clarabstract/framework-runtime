@@ -13,7 +13,7 @@ again at most once every 30 seconds.
 Scenario Outline: bad tokens are refused
 When a caller calls an operation over GraphQL with <token>
 Then the call is refused as unauthenticated
-And the operation's handler never runs
+And the operation never runs
 
 Examples:
 | token                                                 |

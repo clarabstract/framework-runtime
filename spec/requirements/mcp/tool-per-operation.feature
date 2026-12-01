@@ -32,17 +32,17 @@ And it spells out filter and range in place, with no $ref
 
 Example: arguments the operation doesn't take
 When a client calls a tool with an argument it doesn't declare
-Then the call is a tool error for bad input
+Then the call is refused as bad input
 And the operation never runs
 
 Example: names, descriptions, instructions
-When a client connects and lists the tools
+When a client lists the tools
 Then each tool has its operation's name and description
 And the server's instructions are the schema's description
 
 Scenario Outline: a tenant argument only for several tenants
 Given a client whose token lists <tenants>
-When it lists the tools
+When the client lists the tools
 Then each tool's input <has>
 
 Examples:
@@ -53,7 +53,7 @@ Examples:
 Rule:
 Background:
 Given a token listing households H and G, with H as the default
-And each household has one item
+And households H and G each have one item
 
 Example: naming a tenant
 When the client calls the list tool with tenant G
@@ -65,5 +65,5 @@ Then it gets H's item only
 
 Example: a tenant the token doesn't list
 When the client calls the list tool with tenant K
-Then it gets a tool error saying it is not allowed
+Then the caller gets a tool error saying it is not allowed
 And the operation never runs

@@ -21,7 +21,7 @@ Examples:
 
 Example: a refused write changes nothing
 Given an operation that adds a note and allows only CHAT
-When a SCRIPT caller calls it
+When a caller holding SCRIPT calls it
 Then no note was added
 
 Scenario Outline: an operation with no roles

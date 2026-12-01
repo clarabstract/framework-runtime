@@ -8,7 +8,7 @@ notification runs and gets no reply.
 
 Scenario Outline: requests the spec defines
 When a caller with a valid token sends <request>
-Then the reply is <reply>
+Then the caller gets <reply>
 
 Examples:
 | request                               | reply                  |

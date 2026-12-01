@@ -7,7 +7,7 @@ type name, which is the same everywhere; the code is only coarse.
 
 Scenario Outline: the table
 Given an operation that can return NotFound and SlotTaken
-When a call ends in <outcome> over <surface>
+When a call over <surface> ends in <outcome>
 Then the caller gets <answer>
 
 Examples:

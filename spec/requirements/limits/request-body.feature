@@ -12,7 +12,7 @@ And a caller with a valid token
 
 Scenario Outline: too large
 When the caller sends 1 MiB plus one byte to <surface>
-Then it gets <answer>
+Then the caller gets <answer>
 And the operation never runs
 
 Examples:

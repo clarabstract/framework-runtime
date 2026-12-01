@@ -42,7 +42,7 @@ Then the call is refused as not allowed
 
 Example: undeclared roles are dropped
 Given a schema declaring the roles CHAT and SCRIPT
-And a token listing household H with CHAT and ADMIN
+And a token listing household H with roles CHAT and ADMIN
 When the request runs in H
 Then the caller's roles are CHAT only
 

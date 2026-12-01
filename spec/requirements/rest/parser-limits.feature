@@ -8,7 +8,7 @@ bad input before the operation runs.
 
 Scenario Outline: refused
 When a caller sends <query> to a query route
-Then it is refused as bad input
+Then the call is refused as bad input
 And no object in the process has gained an admin property
 
 Examples:
@@ -21,4 +21,4 @@ Examples:
 
 Example: deep JSON
 When a caller posts a JSON body nested 65 levels deep
-Then it is refused as bad input
+Then the call is refused as bad input

@@ -38,5 +38,5 @@ Examples:
 
 Example: no GET for a mutation
 When a caller sends a GET for a method that adds an item
-Then it is refused
+Then the call is refused
 And no item is added

@@ -13,7 +13,7 @@ Then U1 gets only their own note
 
 Example: a policy on the caller's role
 Given a notes policy that shows every note to the EDITOR role
-When a caller with roles READER and EDITOR lists notes
+When a caller holding READER and EDITOR lists notes
 Then they get every note in their household
 
 Example: nothing leaks between requests

@@ -48,8 +48,8 @@ And sends the same call again with key k1
 Then the note Milk is added
 
 Scenario Outline: keys belong to a user and a tenant
-When user U1 in household A adds Milk with key k1
-And <other> adds Milk with key k1
+When user U1 in household A adds the note Milk with key k1
+And <other> adds the note Milk with key k1
 Then each of them has their own note Milk
 
 Examples:
@@ -60,7 +60,7 @@ Examples:
 Example: two at once
 When two calls add Milk with key k1 at the same moment
 Then there is one note Milk
-And both replies hold it
+And both replies hold the same note
 
 Scenario Outline: which operations take a key
 Given an operation that is <effect>

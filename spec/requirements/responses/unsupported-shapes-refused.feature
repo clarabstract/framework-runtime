@@ -22,7 +22,7 @@ Example: a refused shape behind a link is fine
 Given a Booking whose room links to a Room entity
 And Room has a union-typed field
 When the service starts
-Then it starts, since the response carries only the room's ID
+Then it starts
 
 Example: error unions are fine
 Given a mutation whose payload's errors are NotFound or SlotTaken

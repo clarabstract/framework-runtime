@@ -22,7 +22,7 @@ And it carries the script's internal user ID
 Example: anyone else
 When someone else logs in with their own account
 Then the token lists no household
-And every operation they call is refused as not allowed
+And every call is refused as not allowed
 
 Example: other services
 When the owner gets a token for another service's audience

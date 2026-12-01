@@ -12,7 +12,7 @@ Given a service with one registered document, listItems
 Scenario Outline: what runs where
 Given the service runs in <mode>
 When a caller sends <request>
-Then it <outcome>
+Then the call <outcome>
 
 Examples:
 | mode        | request                     | outcome             |

@@ -13,12 +13,12 @@ Then it gets the MCP endpoint's URL as the resource
 And the trusted issuers as authorization servers
 
 Example: no token
-When a client with no token calls a tool
-Then it gets 401
+When a caller with no token calls an operation over MCP
+Then the caller gets 401
 And the challenge's resource_metadata points at the metadata
 
 Example: a missing scope
 Given a token that grants only the read scope
 When the client calls a tool that writes
-Then it gets 403 with an insufficient_scope challenge
+Then the caller gets 403 with an insufficient_scope challenge
 And the challenge names the write scope

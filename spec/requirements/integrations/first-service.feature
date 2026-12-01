@@ -17,22 +17,22 @@ Then Dune (2021) shows as searching
 
 Example: each credential stays in its lane
 When the script credential tries to add an item over Connect
-Then it is refused with permission_denied
+Then the caller gets permission_denied
 When the chat credential tries to mark an item over MCP
-Then it gets a tool error saying it is not allowed
+Then the caller gets a tool error saying it is not allowed
 
 Example: obtained is final, on the wire
 Given Dune (2021) has been marked obtained over Connect
 When the script credential marks it searching over Connect
-Then it is refused with failed_precondition
+Then the caller gets failed_precondition
 And the error names SearchingAfterObtained
 
 Example: a retried add
 When the chat credential adds Alien (1979) over MCP with key a1
-And it sends the same add again with key a1
+And sends the same call again with key a1
 Then both replies hold the same new item, with no TitleTaken
 And Alien (1979) is on the list once
 
 Example: an unknown item
 When the script credential marks an ID that matches no item
-Then it is refused with not_found
+Then the caller gets not_found

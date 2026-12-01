@@ -25,4 +25,4 @@ And no item is added
 
 Example: an empty batch
 When a caller sends an empty batch
-Then the reply is a single error with code -32600
+Then the caller gets a single error with code -32600
