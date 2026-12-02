@@ -13,9 +13,3 @@ Example: a mutation can still write
 Given a mutation whose handler inserts a note
 When a caller runs the mutation
 Then the note exists afterwards
-
-Example: a query that commits and then writes
-Given a query whose handler's SQL commits and then inserts a note
-When a caller runs the query
-Then the call fails as an internal error
-And no note was added

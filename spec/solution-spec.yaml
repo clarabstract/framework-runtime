@@ -29,7 +29,7 @@ components:
       - transaction-local tenant, user and role settings
       - opening each transaction, read-only when asked
       - refusing work that ends its transaction or resets its tenant
-      - refusing work that leaves anything behind on the connection
+      - refusing work that leaves a temporary table or cursor behind
       - the check that every tenant table is walled off by tenant
       - the check that the service's login can't see past the wall
     does-not:
@@ -587,9 +587,7 @@ constraints:
       every tenant table and in every key, (tenant_id, id) as the
       primary key, a forced restrictive policy on each table, and the
       tenant, user and role set per transaction. The service connects
-      as a role that owns no tables and is read-only by default, so
-      only a transaction the guard opens for a mutation can write;
-      migrations run as another.
+      as a role that owns no tables; migrations run as another.
   no-orm:
     statement: >
       No ORM or query builder is required; handlers send parameterized

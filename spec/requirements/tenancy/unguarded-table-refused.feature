@@ -30,7 +30,6 @@ Examples:
 | a unique key on title leaves out the tenant | unique key on title |
 | its link to lists is on list_id alone      | foreign key list_id  |
 | its tenant column is text                  | tenant column type   |
-| its policy compares with a look-alike =    | policy depends on    |
 
 Example: a view that skips the policy
 Given a view over notes made without caller's rights
@@ -53,24 +52,8 @@ Given a table base_notes with no tenant column that notes inherits
 When the service starts
 Then it refuses to start, naming base_notes
 
-Scenario Outline: ways round the wall
+Example: a copy of tenant rows in a materialized view
 Given a correctly walled notes table
-And <extra>
+And a materialized view over notes
 When the service starts
-Then it refuses to start, naming <named>
-
-Examples:
-| extra                                           | named        |
-| a foreign table far_notes with a tenant column  | far_notes    |
-| a user mapping to another server                | the mapping  |
-| a definer-rights function owned by a superuser  | the function |
-| a definer-rights function owned by notes' owner | the function |
-| a rule on a superuser's table that reads notes  | the rule     |
-| a definer-rights function owned by a truncator | the function |
-| a materialized view the login may read          | the view     |
-
-Example: an ordinary function is fine
-Given a correctly walled notes table
-And a function that runs with its caller's rights and reads notes
-When the service starts
-Then it starts
+Then it refuses to start, naming the view

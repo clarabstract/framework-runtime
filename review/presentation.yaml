@@ -497,18 +497,18 @@ notes:
   - key: handler-ends-transaction
     kind: choice
     level: high
-    on: requirements.transactions.reads-cannot-write
+    on: requirements.transactions.all-or-nothing
     text: >
-      A handler's SQL can commit by itself and then write, and the
-      guard only notices afterwards. I took the review's third option:
-      the service's login is read-only by default and the startup check
-      refuses one that isn't, so a write after a handler's own commit
-      fails, in a query and a mutation alike. One login stays one. Not
-      built or tested yet. The statements also now say a handler leaves
-      the transaction to the framework.
+      A handler whose SQL commits by itself is refused afterwards, but
+      what it wrote before or after that commit stays. Handlers are
+      trusted and one that issues its own COMMIT is not a slip anyone
+      makes by accident, so on 1 Dec the read-only-by-default login
+      that closed this came out with the rest of the simplification,
+      and so did the two cases that tested it.
     alternative: >
-      A second login with no write grants for queries. It closes the
-      same hole for queries only and makes one login two.
+      Keep the login read-only by default. It closes the hole and costs
+      every service a migration line and a startup refusal that a
+      freshly made hosted database trips.
   - key: one-operation-per-document
     kind: choice
     on: requirements.graphql.one-operation-per-document
@@ -539,23 +539,22 @@ notes:
     kind: choice
     level: high
     text: >
-      Ten protective requirements now state the harm and who causes it,
-      as you asked on 1 Dec, where they used to state limits, timings
-      and lists of mechanisms. Their cases are unchanged and still carry
-      the numbers, as examples. Contracts a caller codes against, such
-      as codes per surface, wire forms and the tenant header, are
-      untouched. The new wording no longer requires several things that
-      are built: delivering the 401 to a caller who is mid-upload (the
-      bounded discard and the connection handling under it); the
-      startup refusals that only matter against hostile handler SQL
-      (the right to create objects or temporary ones, server file
-      readers, the activity view, column-level reference grants,
-      foreign tables and server mappings); a login that is read-only by
-      default; and the pinned search path. Nothing has been removed.
-      Which of those to take out of the code is a separate decision.
+      Ten protective requirements state the harm and who causes it,
+      as you asked on 1 Dec, with the numbers left to their cases.
+      Contracts a caller codes against are exact, as before. The code
+      was then simplified to match, with your go-ahead: a refusal now
+      closes the connection where it used to read and discard the body
+      for a second, so a caller who is mid-upload may see a reset and
+      not the 401; and the startup check lost what only mattered
+      against hostile handler SQL (rights to create objects or
+      temporary ones, server file readers, the activity view, grants
+      to truncate, add triggers or reference, definer functions and
+      rules, foreign tables and server mappings, the look-alike policy
+      rule, the pinned search path). A service's database needs no
+      extra migration lines. The cases for all of that are gone.
     alternative: >
-      Keep the statements exact. Better where a number is a promise to
-      callers, which is why the contracts stay as they were.
+      Keep the statements exact and the checks in. Better against a
+      handler written to get round the wall, which the plan rules out.
 
 attention:
   - on: solution-spec.components.pg-tenant-guard.does-not

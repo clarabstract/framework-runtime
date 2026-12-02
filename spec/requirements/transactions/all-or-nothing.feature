@@ -18,9 +18,3 @@ Then neither the note nor the tag exists
 Example: a failure keeps neither
 When the tag write fails after the note was written
 Then the note does not exist either
-
-Example: a handler that commits by itself
-Given the operation's SQL commits after writing the note
-When it then writes the tag
-Then the call fails as an internal error
-And the tag does not exist

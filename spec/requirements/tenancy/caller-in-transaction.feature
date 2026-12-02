@@ -35,8 +35,3 @@ Example: a held cursor doesn't reach the next caller
 When a handler for household A leaves a cursor open past its commit
 Then the call fails as an internal error
 And a handler for household B can't fetch from that cursor
-
-Example: a changed database role doesn't reach the next caller
-When a handler for household A switches to another database role
-Then the call fails as an internal error
-And household B's next operation runs as the service's login

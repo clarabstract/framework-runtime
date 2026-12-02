@@ -40,8 +40,8 @@ Examples:
 Scenario Outline: the refusal ends the connection
 Given a client with no token that states a 100 MiB body
 When it starts sending the body to <surface>
-Then it gets the surface's unauthenticated answer
-And the service closes the connection within a second
+Then the service closes the connection within a second
+And no operation runs
 
 Examples:
 | surface |
@@ -49,10 +49,17 @@ Examples:
 | MCP     |
 | Connect |
 
-Example: a refused body is thrown away, up to a limit
+Example: a refused body isn't taken
 Given a client with no token that states a 100 MiB body
 When it sends the body to REST as fast as the service takes it
 Then the service has taken no more than 1 MiB when it closes
+
+Example: requests queued behind a refusal
+Given a client with no token
+When it sends 10,000 GraphQL requests on one connection at once
+Then it gets no more than one answer, the unauthenticated one
+And the service closes the connection within a second
+And no operation runs
 
 Scenario Outline: asking before sending
 Given a client that sends Expect: 100-continue with <token>
