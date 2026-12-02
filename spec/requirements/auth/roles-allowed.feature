@@ -24,6 +24,11 @@ Given an operation that adds a note and allows only CHAT
 When a caller holding SCRIPT calls it
 Then no note was added
 
+Example: two operations in one GraphQL document
+Given one mutation allowed to CHAT and another only to SCRIPT
+When a caller holding CHAT sends one document calling both
+Then the one allowed only to SCRIPT never runs
+
 Scenario Outline: an operation with no roles
 Given a schema with a <kind> that declares no allowed roles
 When the service starts

@@ -3,11 +3,13 @@ Feature: idempotency.retry-returns-first-result
 Every mutation the schema doesn't declare idempotent takes an
 optional idempotency key, on every surface. A repeat of a keyed call
 by the same user in the same tenant, with the same key and the same
-arguments, runs nothing and returns the first call's result. The
-same key with other arguments, or on another operation, is refused
-as bad input. Only a call that committed is remembered, so one that
-ended in an error runs again. Two calls with the same key at once
-run the operation once, and both get its result.
+arguments, is checked like any other call and then runs nothing
+and returns the first call's result. The same key with other
+arguments, or on another operation, is refused as bad input. Only a
+call that committed is remembered, so one that ended in an error
+runs again. Two calls with the same key at once run the operation
+once, and both get its result. What is remembered is walled off by
+tenant like any other tenant data.
 
 Background:
 Given a mutation addNote that isn't declared idempotent
@@ -47,15 +49,32 @@ When a caller adds Milk with key k1 and gets the error
 And sends the same call again with key k1
 Then the note Milk is added
 
-Scenario Outline: keys belong to a user and a tenant
+Example: another user's key is their own
 When user U1 in household A adds the note Milk with key k1
-And <other> adds the note Milk with key k1
+And user U2 in household A adds the note Milk with key k1
 Then each of them has their own note Milk
 
-Examples:
-| other                         |
-| user U2 in household A        |
-| user U1 acting in household B |
+Example: the same user's key in another tenant
+When user U1 in household A adds the note Milk with key k1
+And user U1, acting in household B, adds the note Milk with key k1
+Then each household has its own note Milk
+
+Example: a replay without the write scope
+Given a caller added the note Milk with key k1
+When the caller sends the same call with key k1
+And a token granting only the read scope
+Then the call is refused as not allowed
+
+Example: a replay after losing the role
+Given a caller added the note Milk with key k1
+When the caller sends the same call with key k1
+And a token that no longer lists the role
+Then the call is refused as not allowed
+
+Example: remembered results stay inside the tenant
+Given user U1 in household A added the note Milk with key k1
+When a handler for household B reads every remembered result
+Then it gets none
 
 Example: two at once
 When two calls add Milk with key k1 at the same moment

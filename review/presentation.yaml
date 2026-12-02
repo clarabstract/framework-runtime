@@ -306,7 +306,6 @@ notes:
   - key: no-monorepo
     kind: choice
     on: solution-spec.components
-    level: high
     text: >
       No monorepo. Each package is its own folder under the packages
       folder, linked with file dependencies while unpublished.
@@ -330,8 +329,9 @@ notes:
     text: >
       The runtime defines the table that keeps idempotency keys, and each
       service's own migrations create it, because the service's login owns
-      no tables. The first service's hand-written SQL has to add it; the
-      startup wall check covers it like any other tenant table.
+      no tables. The first service's hand-written SQL has to add it. It
+      is a tenant table like any other, so what it remembers sits behind
+      the wall and the startup check covers it.
     alternative: >
       The runtime creates it at startup with a login of its own. Better if
       service authors shouldn't need to know the table exists, at the cost
@@ -428,7 +428,6 @@ notes:
   - key: no-sql-generation
     kind: left-out
     on: solution-spec.no-gos.schema-generation
-    level: high
     text: >
       Generating SQL from entity specs. The first service has one
       entity, and the runtime doesn't depend on generation.
@@ -471,6 +470,58 @@ notes:
       You want it, but not in the first build. It was missing from the
       plan altogether until you asked. Every write already goes through
       the runner in one transaction, which is where it would be added.
+
+  - key: tenant-header
+    kind: choice
+    on: requirements.auth.caller-from-token
+    text: >
+      A request names its tenant in a `Tenant-Id` header on every
+      surface, as you decided on 1 Dec. Over MCP the tool argument stays,
+      and a call whose argument and header disagree is refused. The code
+      already built reads `X-Tenant-Id` and lets the MCP argument win
+      over the header, so both change when this is approved.
+    alternative: >
+      No tenant named outside MCP, so other surfaces only ever reach the
+      default. Better only while nobody is in two tenants.
+  - key: refused-body-limit
+    kind: provisional
+    on: requirements.auth.refused-before-body
+    level: high
+    text: >
+      You chose a bounded discard of a refused request's body. The
+      bounds are mine: one second and 1 MiB, whichever comes first, then
+      the request is ended. A second matches the case that was already
+      there; 1 MiB is the body limit, so a refused caller costs no more
+      than an allowed one. Tighter bounds lose the refusal for more
+      clients that don't read while they write.
+  - key: test-mode-counts
+    kind: provisional
+    on: requirements.auth.valid-token
+    text: >
+      You chose fail closed: plain-http keys and the local issuer only in
+      a named mode. I named two, development and test, because the
+      packages' own tests use the local issuer. Any other mode, or none,
+      is production, compared exactly as written. The alternative is
+      development alone, with tests setting it.
+  - key: host-holds-continue
+    kind: provisional
+    on: solution-spec.components.service-surfaces-host
+    text: >
+      The host owns holding back `100 Continue` until a surface has
+      checked the token, because it owns the HTTP server, which would
+      otherwise send it by itself. So it now shares
+      {requirements.auth.refused-before-body}.
+  - key: http2-unspiked
+    kind: unresolved
+    on: solution-spec.components.connect-surface
+    level: high
+    text: >
+      Decided on 1 Dec: over HTTP/2 a refusal ends only its own stream,
+      with the full refusal and then a reset, and the connection stays
+      open. {requirements.auth.refused-before-body} now says the request
+      is ended, not the connection. Still open: nothing has been tested
+      over HTTP/2. The spike runs before the Connect step, and the gRPC
+      rows are added to that requirement after it.
 
 attention:
   - on: solution-spec.components.pg-tenant-guard.does-not
@@ -517,6 +568,15 @@ attention:
   - on: requirements.tenancy
     level: high
     why: These four define what the wall guarantees.
+  - on: requirements.auth
+    level: high
+    why: The token check. A lenient case here lets a caller in.
+  - on: requirements.memberships.fixed-household
+    level: high
+    why: A stub that matches too widely hands out the household.
+  - on: requirements.idempotency.retry-returns-first-result
+    level: high
+    why: A replay must not skip the role and scope checks.
   - on: solution-spec.components.rest-surface
     level: low
   - on: solution-spec.components.jsonrpc-surface

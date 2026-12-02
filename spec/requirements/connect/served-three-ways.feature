@@ -2,11 +2,12 @@ Feature: connect.served-three-ways
 
 Every operation is a Connect method that can be called over the
 Connect protocol with JSON or binary messages, over gRPC and over
-gRPC-Web. A query can also be called with a cacheable GET, and a
-mutation can't. A method returns the same data the operation gives
-on the other surfaces, and its response message is the operation's
-result itself, not a message wrapping it. A field or argument the
-schema lets be null keeps null apart from its zero value.
+gRPC-Web. A query can also be called with a GET, whose answer only
+the caller's own cache may keep, and a mutation can't. A method
+returns the same data the operation gives on the other surfaces,
+and its response message is the operation's result itself, not a
+message wrapping it. A field or argument the schema lets be null
+keeps null apart from its zero value.
 
 Scenario Outline: one query, every protocol
 When a caller lists items over <protocol>
@@ -35,6 +36,10 @@ Examples:
 | protocol            |
 | Connect with binary |
 | gRPC                |
+
+Example: a GET's answer is for its caller alone
+When a caller in household A lists items over Connect with GET
+Then the answer forbids shared caches from storing it
 
 Example: no GET for a mutation
 When a caller sends a GET for a method that adds an item

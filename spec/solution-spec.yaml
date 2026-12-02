@@ -52,15 +52,22 @@ components:
     purpose: >
       Turns a request's bearer token into the caller it speaks for
     owns:
-      - which tokens are valid
-      - the list of trusted issuers
+      - which tokens are valid, and how far ahead one may expire
+      - the list of trusted issuers, matched exactly as written
+      - checking each token against the keys of the issuer it names
+      - when an issuer's keys are fetched, kept and dropped
       - the caller's user, tenant and roles as the token gives them
+      - the Tenant-Id header as how a request names its tenant
       - the tenant a request may run in
       - the default tenant the token marks
+      - refusing a token with no user, no tenant or a stray default
+      - checking for the user before the tenant
       - moving a caller into another tenant its token lists
       - the scopes handed on with the caller
       - mapping each provider's claims to the caller
       - a local token issuer for development and tests
+      - plain-http keys and that issuer only in a named mode
+      - that issuer's signing key, made afresh each time it starts
     does-not:
       - decide which operations a role may call
       - issue tokens outside development and tests
@@ -89,7 +96,8 @@ components:
       - rolling back on any error, declared or not
       - the idempotency key on each mutation not declared idempotent
       - remembering each keyed result in its operation's transaction
-      - the definition of the key table, for services' migrations
+      - the key table's definition, walled off by tenant
+      - checking a keyed repeat like any first call
       - the argument names the framework reserves
       - checking the caller's roles and scopes before a handler runs
       - dropping roles the schema doesn't declare
@@ -132,9 +140,14 @@ components:
     owns:
       - starting a service from its schema, handlers and settings
       - setting up the token check from the service's settings
+      - the MCP endpoint's address as the service's one audience
       - routing each request to its surface
+      - refusing a tokenless request to a path no surface serves
+      - how long a request may take to arrive
+      - no go-ahead for a body until a surface has checked the token
       - hiding the details of failures outside an operation
-      - the login discovery document
+      - keeping callers' tokens out of the log
+      - the login discovery document, at the address the settings give
       - switching a surface off for one service
     does-not:
       - run operations itself
@@ -142,6 +155,9 @@ components:
       - verify tokens itself
     requirements:
       - requirements.author.schema-and-handlers
+      - requirements.auth.valid-token
+      - requirements.auth.refused-before-body
+      - requirements.limits.request-body
       - requirements.errors.no-internals
       - requirements.mcp.login-discovery
       - requirements.integrations.first-service
@@ -156,7 +172,8 @@ components:
       Serves a GraphQL schema's operations over GraphQL
     owns:
       - the GraphQL endpoint
-      - the token check, before any body is read
+      - the token check, before any body or query text is read
+      - no explorer page or preflight answer without a token
       - each outcome's form on GraphQL
       - registered documents only in production
       - its request body limit and no multipart uploads
@@ -188,6 +205,8 @@ components:
       - converting messages to operation variables and back
       - Connect codes for each outcome
       - the token check in Connect's own hook, before any body is read
+      - the same refusal for a method that doesn't exist
+      - a GET's answer marked as its caller's alone
       - Connect's body limit
     does-not:
       - choose response fields
@@ -214,11 +233,13 @@ components:
     owns:
       - one tool per operation, with its name, description and hints
       - the tenant argument for a caller in several tenants
+      - refusing a call whose tenant argument and header disagree
       - the server's instructions
       - calling an operation from a tool call
       - declared errors as tool errors with a message
       - the token check, before any body is read
       - login challenges in MCP's own form
+      - the scope challenge for a tool call, before the call runs
       - MCP's body limit
     does-not:
       - keep sessions
@@ -228,6 +249,8 @@ components:
       - requirements.mcp.tool-per-operation
       - requirements.mcp.login-discovery
       - requirements.auth.valid-token
+      - requirements.auth.caller-from-token
+      - requirements.auth.scope-by-effect
       - requirements.auth.refused-before-body
       - requirements.errors.codes-per-surface
       - requirements.limits.request-body
@@ -247,7 +270,8 @@ components:
       - the parameter parser's limits
       - the OpenAPI document
       - the JSON body and HTTP status of each outcome
-      - the token check, before any body is read
+      - the token check, before a route is found or a body read
+      - a GET's answer marked as its caller's alone
       - bearer tokens as the only credential
       - its request body limit
     does-not:
@@ -319,6 +343,7 @@ components:
       - the fixed user ID for each known login
       - the fixed household and its roles
       - the household as each token's default tenant
+      - leaving every other login's token without user or household
     does-not:
       - store memberships
       - check who someone is
@@ -371,6 +396,7 @@ connections:
     uses:
       - set up the token check from the settings
       - list the trusted issuers
+      - authenticate a request's headers
     contract-owner: components.jwt-tenant-auth
   host-mounts-graphql:
     from: components.service-surfaces-host
@@ -527,10 +553,12 @@ constraints:
   one-authenticate:
     statement: >
       One authenticate function, given a request's headers, returns
-      the caller. Each surface calls it from its own library's hook;
-      nothing passes the caller alongside the request. Over MCP, a
-      tenant a tool call names then moves the caller into that tenant
-      through the same token check.
+      the caller, in the tenant the Tenant-Id header names or else the
+      token's default. Each surface calls it from its own library's
+      hook; nothing passes the caller alongside the request. Over MCP,
+      a tenant a tool call names then moves the caller into that
+      tenant through the same token check, unless the header names a
+      different one.
   verify-only:
     statement: >
       Services only verify JWTs from a list of trusted issuers, Auth0
@@ -604,6 +632,10 @@ no-gos:
   idempotency-key-header:
     statement: >
       An Idempotency-Key header as a second way to send the key
+  cross-origin-browsers:
+    statement: >
+      Answering browser preflight requests, so a page on another
+      origin can't call a service
   mcp-overrides:
     statement: >
       Operation documents that override a generated MCP tool

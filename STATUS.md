@@ -17,6 +17,60 @@ contradictions between vault notes, and the planner problems.
 starting with whether to keep protographic (see SPIKES.md). That
 choice changes `connect-surface`, the next package to build.
 
+## 2026-12-01: auth revision, approved and committed
+
+Reviewed on the page that evening: every note accepted, every auth
+case marked reviewed. Applied with it, from the review comments and
+three answers given in chat:
+
+- A token with no user is unauthenticated, checked first; a user with
+  no household is not allowed.
+- A refused request's body is never parsed or kept. The service may
+  throw away up to 1 MiB of it for up to a second, so the refusal
+  arrives, then ends the request. `100 Continue` waits for the token
+  check, which the host holds back.
+- Plain-http keys from the service's own machine, and the local
+  issuer, only in development or test mode. Any other mode, or none,
+  is production.
+- Over MCP the tenant argument names the tenant as well as the header
+  does, and the statement now says so.
+- Outlines whose rows were different scenarios are plain cases now.
+- Over HTTP/2 a refusal ends its stream, not the connection. The
+  spike before the Connect step is still owed.
+
+Cases added or changed after the review, not yet read by the owner, in
+`auth/caller-from-token`, `auth/refused-before-body`,
+`auth/valid-token`, `idempotency/retry-returns-first-result` and
+`mcp/tool-per-operation`. Three new provisional notes are on the page.
+
+What follows is the revision as first proposed.
+
+From a security review of the auth cases (three reviewers, then one
+over their output). Uncommitted, for review as a diff. Auth only: the
+three files in `findings/` wait for one later revision.
+
+- A request names its tenant in a `Tenant-Id` header on every surface.
+  Over MCP the argument stays, and a call whose argument and header
+  disagree is refused. The built code reads `X-Tenant-Id` and lets the
+  MCP argument ignore the header; the implementer changes both on
+  approval (`findings/tenant-header-built-outside-mcp.md`).
+- Provisional, each a note on the page: the stub puts nothing in a
+  stranger's token; the one audience is the MCP endpoint's address;
+  nothing but the discovery document is answered without a token; keys
+  are refetched every 10 minutes and last an hour if the issuer is
+  down; an expiry over a day ahead is refused; odd role names are
+  dropped; over MCP a missing scope is the 403 challenge.
+- Statements changed in 12 requirements, so their cases are drafts
+  again. `auth`, the stub and idempotency are now rated high.
+- The new cases run against code that already exists
+  (`jwt-tenant-auth`, `graphql-surface`, `service-surfaces-host`).
+- Staying as built, with no requirement: zero clock tolerance, no
+  `typ` check, and GraphQL taking only a JSON POST. The stub has to
+  emit the claim names `jwt-tenant-auth` documents.
+- Unresolved: the refusal before the body relies on `Connection:
+  close`, which HTTP/2 forbids, and real gRPC needs HTTP/2. Spike it
+  before the Connect step. gRPC rows were left out until then.
+
 ## 2026-11-28: plan revised from the first review
 
 - GraphQL is now its own surface package, `graphql-surface`. The
