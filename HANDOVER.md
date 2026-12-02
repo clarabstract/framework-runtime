@@ -628,12 +628,8 @@ before it changed anything).
 ## Resume point, 2026-12-02 packages public, spikes gone (latest)
 
 - The owner made the twelve runtime packages public on GitHub, one
-  repo each under `clarabstract`, MIT licensed, all on `main`. Ten
-  are pushed. `service-surfaces-host` and `auth0-membership-stub`
-  were refused by GitHub's limit on creating repositories quickly:
-  both are committed locally with no remote. Create them with
-  `gh repo create clarabstract/<name> --public --source . --remote
-  origin --push` and check they're up before saying so.
+  repo each under `clarabstract`, MIT licensed, all on `main`, all
+  pushed.
 - Nothing is on npm and every `package.json` is still `private`. The
   packages depend on each other by local folder path.
 - Pointers to local folders (the ideas vault, this plan, the spikes)
