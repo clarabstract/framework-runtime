@@ -640,7 +640,7 @@ before it changed anything).
   were removed from the packages' READMEs and one source comment.
   They remain in the public git history; the owner was told and has
   not asked for a rewrite.
-- `C:gents\packagesuntime-spikes` is deleted, at the owner's
+- `C:\agents\packages\runtime-spikes` is deleted, at the owner's
   request. The two HTTP/2 write-ups were copied whole into
   `SPIKES.md` first. STATUS.md and older sections here still name
   paths in it.
