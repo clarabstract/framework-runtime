@@ -15,7 +15,7 @@ Everything here except `findings/` belongs to the solution-planner skill. Don't 
 
 Unless you're the solution-planner skill or editing cases at the user's request:
 
-- Don't open or search files under `spec/requirements/` or `review/`. The review page shows the same cases.
+- Don't open or search files under `spec/requirements/`, `review/` or `acceptance/`. The review page shows the same cases, and `acceptance/` holds the tests that run them.
 - To get the requirement statements, run the script for your system from this folder. It prints all of them at once, without the cases.
   - Windows: `powershell -ExecutionPolicy Bypass -File scripts\list-requirement-statements.ps1`
   - macOS or Linux: `sh scripts/list-requirement-statements.sh`

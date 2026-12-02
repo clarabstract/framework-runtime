@@ -1,0 +1,23 @@
+{
+  "name": "framework-runtime-acceptance",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Holdout acceptance tests: runs the framework-runtime requirement features against the framework packages",
+  "type": "module",
+  "engines": {
+    "node": ">=22.15"
+  },
+  "scripts": {
+    "test": "cucumber-js",
+    "test:dry": "cucumber-js --dry-run",
+    "typecheck": "tsc -p tsconfig.json",
+    "vocabulary": "node scripts/step-vocabulary.ts"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "13.3.0",
+    "@cucumber/gherkin": "42.0.1",
+    "@cucumber/messages": "34.2.1",
+    "@types/node": "22.20.7",
+    "typescript": "6.0.3"
+  }
+}
