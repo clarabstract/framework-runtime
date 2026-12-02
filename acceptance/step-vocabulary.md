@@ -8,12 +8,12 @@ Counts are over executable steps: each Scenario Outline row counts as one scenar
 
 ## Totals
 
-- Features: 32
-- Step lines written in the files (outlines unexpanded): 447
-- Executable steps (outlines expanded): 1194
-- Distinct patterns: 588
-- Shared candidates (pattern in 2+ areas): 25 patterns, covering 204 steps (17.1%)
-- Patterns used once: 455
+- Features: 33
+- Step lines written in the files (outlines unexpanded): 554
+- Executable steps (outlines expanded): 1447
+- Distinct patterns: 684
+- Shared candidates (pattern in 2+ areas): 24 patterns, covering 242 steps (16.7%)
+- Patterns used once: 518
 
 Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / snake_case / dotted names and numbers become `{string}`, `{identifier}`, `{url}`, `{date}`, `{number}`. Free-prose Examples cells are not parameterised, so many patterns differ only by an example value.
 
@@ -21,83 +21,100 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 
 | Area | Steps |
 | --- | ---: |
-| auth | 339 |
-| errors | 125 |
-| tenancy | 98 |
+| auth | 436 |
+| errors | 177 |
+| tenancy | 128 |
+| responses | 103 |
 | mcp | 97 |
-| idempotency | 82 |
-| responses | 73 |
+| idempotency | 84 |
+| graphql | 81 |
 | rest | 65 |
+| limits | 64 |
 | values | 63 |
-| limits | 59 |
 | connect | 51 |
 | author | 33 |
 | jsonrpc | 27 |
-| graphql | 24 |
 | memberships | 22 |
-| integrations | 20 |
 | transactions | 16 |
 
-## Given (124 patterns, 367 steps)
+## Given (153 patterns, 455 steps)
 
 | Count | Shared | Pattern | Areas |
 | ---: | :---: | --- | --- |
-| 25 |  | an operation that can return NotFound and SlotTaken | errors (25) |
+| 30 |  | an operation that can return NotFound and SlotTaken | errors (30) |
 | 21 |  | an item with ID {identifier} | values (21) |
 | 20 |  | a mutation {identifier} that isn't declared idempotent | idempotency (20) |
+| 14 | yes | households H and G each have one item | mcp (8), auth (6) |
 | 13 |  | a caller with a valid token | limits (13) |
 | 13 |  | a service with a body limit of {number} MiB | limits (13) |
-| 13 | yes | households H and G each have one item | mcp (8), auth (5) |
+| 10 |  | a Booking with a start, a price in Money, one room, two guests | responses (10) |
+| 10 |  | a notes field that takes a format argument | responses (10) |
 | 10 |  | a service named notes | auth (10) |
+| 10 |  | Money a value type | responses (10) |
+| 10 |  | the entity specs make Booking, Room and Guest entities | responses (10) |
+| 9 |  | households A and B each have two items | tenancy (9) |
+| 9 |  | no handler's SQL mentions a tenant | tenancy (9) |
 | 9 |  | then keeps the body open without sending it | auth (9) |
 | 8 |  | a service set up with the MCP address {url} | mcp (8) |
-| 8 |  | households A and B each have two items | tenancy (8) |
-| 8 |  | no handler's SQL mentions a tenant | tenancy (8) |
+| 8 |  | a token listing households H and G, with G as the default | auth (8) |
+| 8 |  | a trusted list holding {url} | auth (8) |
 | 7 |  | a contract built from a schema whose item has id, title, kind | connect (7) |
-| 7 |  | a token listing households H and G, with G as the default | auth (7) |
 | 7 | yes | an operation that is a query | auth (5), idempotency (1), mcp (1) |
-| 6 |  | a Booking with a start, a price in Money, one room, two guests | responses (6) |
-| 6 |  | a notes field that takes a format argument | responses (6) |
 | 6 |  | a service with one registered document, {identifier} | graphql (6) |
 | 6 |  | a token listing household H only | auth (6) |
 | 6 |  | a token listing households H and G, with H as the default | mcp (6) |
 | 6 | yes | an operation that is a write | auth (4), idempotency (1), mcp (1) |
-| 6 |  | Money a value type | responses (6) |
-| 6 |  | the entity specs make Booking, Room and Guest entities | responses (6) |
 | 5 |  | a client that sends its headers with no token | auth (5) |
+| 5 |  | a client with no token that states a {number} MiB body | auth (5) |
 | 5 |  | a declared error TitleTaken that carries the existing item | errors (5) |
 | 5 |  | a handler that fails with a unique-key error quoting a value | errors (5) |
+| 5 |  | an add mutation whose handler refuses a title it can't take | errors (5) |
 | 5 |  | households H and K each have one item | auth (5) |
+| 5 |  | the handler wrote a note before refusing | errors (5) |
 | 5 |  | the trusted list holds only {url} | auth (5) |
 | 4 |  | a batch cap of {number} calls | jsonrpc (4) |
 | 4 |  | an operation that allows CHAT | auth (4) |
 | 4 |  | the service runs in production | graphql (4) |
-| 3 |  | a client with no token that states a {number} MiB body | auth (3) |
+| 4 |  | waits to be told before it sends its body | auth (4) |
+| 3 |  | a handler that returns a note's tag as the bare ID | graphql (3) |
+| 3 |  | a handler that returns a note's tag as the whole tag | graphql (3) |
+| 3 |  | a note linked to a tag | graphql (3) |
 | 3 | yes | a token listing households H and G and marking no default | mcp (2), auth (1) |
+| 3 |  | a token that carries a user ID | auth (3) |
+| 3 |  | a trusted list holding the local development issuer | auth (3) |
 | 3 | yes | an operation that is destructive | auth (1), idempotency (1), mcp (1) |
 | 3 |  | an operation that writes a note and then a tag | transactions (3) |
 | 3 |  | the issuer has been unreachable for {number} minutes | auth (3) |
+| 3 |  | the service has fetched the issuer's keys | auth (3) |
+| 3 |  | the service holds a single database connection | tenancy (3) |
 | 2 |  | a caller added the note Milk with key k1 | idempotency (2) |
+| 2 |  | a client that sends Expect: {number}-continue with no token | auth (2) |
 | 2 |  | a mutation {identifier} with an argument named {identifier} | author (2) |
 | 2 |  | a query with an optional first argument and a nullable next | connect (2) |
 | 2 |  | a schema declaring the roles CHAT and SCRIPT | auth (2) |
 | 2 |  | a schema with the operations list, add | author (2) |
 | 2 |  | a service that turns MCP off | author (2) |
 | 2 | yes | an operation that is an idempotent write | idempotency (1), mcp (1) |
-| 2 |  | the service has fetched the issuer's keys | auth (2) |
 | 2 |  | the trusted list holds issuers X and Y | auth (2) |
 | 1 |  | {identifier} ends in a declared error the first time only | idempotency (1) |
+| 1 |  | {url} as where its keys are | auth (1) |
 | 1 |  | a Booking whose room links to a Room entity | responses (1) |
+| 1 |  | a caller has just sent a token naming a made-up key | auth (1) |
+| 1 |  | a client that sends Expect: {number}-continue with a valid token | auth (1) |
+| 1 |  | a client that sends Expect: {number}-continue with an expired token | auth (1) |
 | 1 |  | a client that sends its headers with a signed token listing no household | auth (1) |
 | 1 |  | a client that sends its headers with a signed token with no user claim | auth (1) |
 | 1 |  | a client that sends its headers with a token that expired a minute ago | auth (1) |
 | 1 |  | a client that sends its headers with a token whose signature was altered | auth (1) |
 | 1 |  | a client whose token lists household H only | mcp (1) |
-| 1 |  | a client whose token lists households H, G | mcp (1) |
+| 1 |  | a client whose token lists households H and G | mcp (1) |
+| 1 |  | a client with no token | auth (1) |
+| 1 |  | a correctly walled notes table | tenancy (1) |
 | 1 |  | a declared error that carries the conflicting booking | responses (1) |
 | 1 |  | a filter input whose range input holds from and to | mcp (1) |
 | 1 |  | a global currencies table with a foreign key to notes | tenancy (1) |
 | 1 |  | a handler for each of the three | author (1) |
+| 1 |  | a materialized view over notes | tenancy (1) |
 | 1 |  | a mutation {identifier} with an argument named tenant | author (1) |
 | 1 |  | a mutation whose handler inserts a note | transactions (1) |
 | 1 |  | a mutation whose payload's errors are NotFound or SlotTaken | responses (1) |
@@ -109,6 +126,7 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 1 |  | a notes table that is correct except that its primary key is id alone | tenancy (1) |
 | 1 |  | a notes table that is correct except that its restrictive policy has WITH CHECK (true) | tenancy (1) |
 | 1 |  | a notes table that is correct except that its restrictive policy is USING (true) | tenancy (1) |
+| 1 |  | a notes table that is correct except that its tenant column is text | tenancy (1) |
 | 1 |  | a notes table that is correct except that row-level security is not enabled | tenancy (1) |
 | 1 |  | a notes table that is correct except that row-level security is not forced | tenancy (1) |
 | 1 |  | a notes table with the tenant in every key | tenancy (1) |
@@ -118,7 +136,11 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 1 |  | a query whose response would hold a grid typed [[Int!]!]! | responses (1) |
 | 1 |  | a query whose response would hold a party typed by the interface Contact | responses (1) |
 | 1 |  | a query whose response would hold a payer that is a Person or a Company | responses (1) |
+| 1 |  | a query whose response would hold a payload field typed Mutation | responses (1) |
+| 1 |  | a query whose response would hold a payload field typed Query | responses (1) |
 | 1 |  | a query whose response would hold tags typed [String]! | responses (1) |
+| 1 |  | a registered document that lists notes and lists tags | graphql (1) |
+| 1 |  | a registered document that reads a note's tag name | graphql (1) |
 | 1 |  | a restrictive policy on the tenant and a permissive one | tenancy (1) |
 | 1 |  | a schema with a mutation that declares no allowed roles | auth (1) |
 | 1 |  | a schema with a query that declares no allowed roles | auth (1) |
@@ -126,37 +148,43 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 1 |  | a schema with the operations list | author (1) |
 | 1 |  | a service named notes and an operation that adds a note | auth (1) |
 | 1 |  | a service with a request timeout of {number} seconds | limits (1) |
+| 1 |  | a signed token with no user claim that lists no household | auth (1) |
+| 1 |  | a table {identifier} with no tenant column that notes inherits | tenancy (1) |
 | 1 |  | a token issued for the resource the metadata names | mcp (1) |
-| 1 |  | a token listing H and G and marking K as default | auth (1) |
-| 1 |  | a token listing H only and marking G as default | auth (1) |
 | 1 |  | a token listing H with SCRIPT and G with CHAT, H the default | auth (1) |
+| 1 |  | a token listing household H with its roles given as one word | auth (1) |
 | 1 |  | a token listing household H with role CHAT | auth (1) |
 | 1 |  | a token listing household H with roles CHAT and ADMIN | auth (1) |
 | 1 |  | a token listing household H with roles CHAT and house-admin | auth (1) |
-| 1 |  | a token listing no household and marking none as default | auth (1) |
 | 1 |  | a token that grants only the read scope | mcp (1) |
 | 1 |  | a token whose audience lists this service and another | auth (1) |
 | 1 |  | a token whose subject is google-oauth2\|{number} | auth (1) |
+| 1 |  | a trusted list giving {url} as an issuer | auth (1) |
 | 1 |  | a view over notes made without caller's rights | tenancy (1) |
 | 1 |  | an enum with the values NEW, SEARCHING and OBTAINED | connect (1) |
 | 1 |  | an operation taking a required title, an optional tag list | mcp (1) |
 | 1 |  | an operation that adds a note and allows only CHAT | auth (1) |
 | 1 |  | an operation that allows CHAT, SCRIPT | auth (1) |
 | 1 |  | an otherwise valid token with no user claim | auth (1) |
-| 1 |  | Dune ({number}) has been marked obtained over Connect | integrations (1) |
 | 1 |  | handlers for list | author (1) |
 | 1 |  | handlers for list, archive | author (1) |
 | 1 |  | handlers for lists, add | author (1) |
+| 1 |  | lists H and G, marking K as default | auth (1) |
+| 1 |  | lists H only, marking G as default | auth (1) |
+| 1 |  | lists no household, marking none as default | auth (1) |
+| 1 |  | notes is partitioned, with one partition in schema archive | tenancy (1) |
 | 1 |  | one mutation allowed to CHAT and another only to SCRIPT | auth (1) |
 | 1 |  | Room has a union-typed field | responses (1) |
 | 1 |  | row-level security enabled and forced | tenancy (1) |
+| 1 |  | that partition's row-level security is not forced | tenancy (1) |
 | 1 |  | the issuer has since started signing with a newly published key | auth (1) |
+| 1 |  | the issuer then starts signing with a newly published key | auth (1) |
 | 1 |  | the issuer then withdraws one of them | auth (1) |
 | 1 |  | the service fetched the issuer's keys a minute ago | auth (1) |
-| 1 |  | the service holds a single database connection | tenancy (1) |
 | 1 |  | the service runs in development | graphql (1) |
 | 1 |  | the service runs in no mode set | graphql (1) |
 | 1 |  | the service's login is a member of the role that owns notes | tenancy (1) |
+| 1 |  | the service's login is a role that may truncate notes | tenancy (1) |
 | 1 |  | the service's login is a role whose settings give it a default tenant | tenancy (1) |
 | 1 |  | the service's login is a role with BYPASSRLS | tenancy (1) |
 | 1 |  | the service's login is a superuser | tenancy (1) |
@@ -167,56 +195,71 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 1 |  | users U1 and U2 in household A each wrote one note | tenancy (1) |
 | 1 |  | whose user claim is {identifier} | auth (1) |
 
-## When (282 patterns, 357 steps)
+## When (326 patterns, 426 steps)
 
 | Count | Shared | Pattern | Areas |
 | ---: | :---: | --- | --- |
-| 34 | yes | the service starts | tenancy (17), author (9), responses (6), auth (2) |
+| 43 | yes | the service starts | tenancy (21), author (9), responses (8), auth (3), graphql (2) |
 | 6 |  | a client lists the tools | mcp (6) |
 | 6 |  | the request names no tenant | auth (6) |
 | 5 |  | a caller looks up the item by {identifier} | values (5) |
 | 4 |  | a caller calls it with an idempotency key | idempotency (4) |
 | 4 |  | a caller presents a token naming the issuer {url} | auth (4) |
+| 4 |  | it calls REST | auth (4) |
+| 4 |  | the service starts in development | auth (4) |
 | 3 |  | a caller holding SCRIPT calls it | auth (3) |
 | 3 |  | a caller whose token grants notes:write calls it | auth (3) |
+| 3 |  | it calls GraphQL | auth (3) |
+| 3 |  | the request runs | auth (3) |
+| 2 |  | a caller gets the booking over Connect | responses (2) |
+| 2 |  | a caller gets the booking over JSON-RPC | responses (2) |
+| 2 |  | a caller gets the booking over MCP | responses (2) |
+| 2 |  | a caller gets the booking over REST | responses (2) |
 | 2 | yes | a caller in household A lists items over REST | rest (1), tenancy (1) |
 | 2 |  | a caller presents a token signed with a key fetched earlier | auth (2) |
+| 2 |  | a caller reads the note over GraphQL | graphql (2) |
+| 2 |  | a caller reads the note over REST | graphql (2) |
 | 2 |  | a caller sends ?first={number} to a query route | rest (2) |
 | 2 |  | a caller sends {date} as a date | values (2) |
 | 2 |  | a caller sends any query text | graphql (2) |
 | 2 |  | a caller whose token grants notes:read calls it | auth (2) |
 | 2 | yes | a caller with no token calls an operation over MCP | auth (1), mcp (1) |
 | 2 |  | it calls Connect | auth (2) |
-| 2 |  | it calls GraphQL | auth (2) |
+| 2 |  | it calls JSON-RPC | auth (2) |
 | 2 |  | it calls MCP | auth (2) |
-| 2 |  | it calls REST | auth (2) |
+| 2 |  | the caller sends the same call with key k1 | idempotency (2) |
 | 2 |  | the client calls the list tool with no tenant | mcp (2) |
 | 2 |  | the client calls the list tool with tenant G | mcp (2) |
 | 2 |  | the client lists the tools | mcp (2) |
-| 2 |  | the request runs | auth (2) |
 | 2 |  | the request runs in H | auth (2) |
-| 2 |  | the script credential marks it searching over Connect | integrations (2) |
+| 2 |  | the service starts in no mode | auth (2) |
+| 2 |  | the service starts in staging | auth (2) |
 | 2 |  | user U1 in household A adds the note Milk with key k1 | idempotency (2) |
+| 1 |  | a call over Connect ends in an unexpected failure | errors (1) |
 | 1 |  | a call over Connect ends in bad input | errors (1) |
 | 1 |  | a call over Connect ends in no valid token | errors (1) |
 | 1 |  | a call over Connect ends in NotFound | errors (1) |
 | 1 |  | a call over Connect ends in role not allowed | errors (1) |
 | 1 |  | a call over Connect ends in SlotTaken | errors (1) |
+| 1 |  | a call over GraphQL ends in an unexpected failure | errors (1) |
 | 1 |  | a call over GraphQL ends in bad input | errors (1) |
 | 1 |  | a call over GraphQL ends in no valid token | errors (1) |
 | 1 |  | a call over GraphQL ends in NotFound | errors (1) |
 | 1 |  | a call over GraphQL ends in role not allowed | errors (1) |
 | 1 |  | a call over GraphQL ends in SlotTaken | errors (1) |
+| 1 |  | a call over JSON-RPC ends in an unexpected failure | errors (1) |
 | 1 |  | a call over JSON-RPC ends in bad input | errors (1) |
 | 1 |  | a call over JSON-RPC ends in no valid token | errors (1) |
 | 1 |  | a call over JSON-RPC ends in NotFound | errors (1) |
 | 1 |  | a call over JSON-RPC ends in role not allowed | errors (1) |
 | 1 |  | a call over JSON-RPC ends in SlotTaken | errors (1) |
+| 1 |  | a call over MCP ends in an unexpected failure | errors (1) |
 | 1 |  | a call over MCP ends in bad input | errors (1) |
 | 1 |  | a call over MCP ends in no valid token | errors (1) |
 | 1 |  | a call over MCP ends in NotFound | errors (1) |
 | 1 |  | a call over MCP ends in role not allowed | errors (1) |
 | 1 |  | a call over MCP ends in SlotTaken | errors (1) |
+| 1 |  | a call over REST ends in an unexpected failure | errors (1) |
 | 1 |  | a call over REST ends in bad input | errors (1) |
 | 1 |  | a call over REST ends in no valid token | errors (1) |
 | 1 |  | a call over REST ends in NotFound | errors (1) |
@@ -255,10 +298,6 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 1 |  | a caller calls it over MCP | errors (1) |
 | 1 |  | a caller calls it over REST | errors (1) |
 | 1 |  | a caller calls its method | connect (1) |
-| 1 |  | a caller gets the booking over Connect | responses (1) |
-| 1 |  | a caller gets the booking over JSON-RPC | responses (1) |
-| 1 |  | a caller gets the booking over MCP | responses (1) |
-| 1 |  | a caller gets the booking over REST | responses (1) |
 | 1 |  | a caller gets the item over Connect | values (1) |
 | 1 |  | a caller gets the item over GraphQL | values (1) |
 | 1 |  | a caller gets the item over JSON-RPC | values (1) |
@@ -292,6 +331,9 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 1 |  | a caller presents a token signed with a key published since | auth (1) |
 | 1 |  | a caller presents a token signed with it {number} minutes later | auth (1) |
 | 1 |  | a caller presents a token signed with the new key | auth (1) |
+| 1 |  | a caller presents a token signed with the new key at once | auth (1) |
+| 1 |  | a caller reads the note over Connect | graphql (1) |
+| 1 |  | a caller reads the note over MCP | graphql (1) |
 | 1 |  | a caller runs the mutation | transactions (1) |
 | 1 |  | a caller runs the query | transactions (1) |
 | 1 |  | a caller sends ?__proto__[admin]=true to a query route | rest (1) |
@@ -314,7 +356,7 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 1 |  | a caller sends {identifier} as query text | graphql (1) |
 | 1 |  | a caller sends {identifier} by its ID | graphql (1) |
 | 1 |  | a caller sends {number} as a decimal | values (1) |
-| 1 |  | a caller sends {number} tokens in {number} seconds, each naming a key the issuer never published | auth (1) |
+| 1 |  | a caller sends {number} tokens in {number} seconds | auth (1) |
 | 1 |  | a caller sends {number},{number} as a decimal | values (1) |
 | 1 |  | a caller sends {number},{number} distinct keys to a query route | rest (1) |
 | 1 |  | a caller sends {number}/{number}/{number} as a date | values (1) |
@@ -323,6 +365,18 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 1 |  | a caller sends a batch adding Dune, Dune again, then Alien | jsonrpc (1) |
 | 1 |  | a caller sends a batch of {number} calls that each add an item | jsonrpc (1) |
 | 1 |  | a caller sends a call to an adding operation with no id | jsonrpc (1) |
+| 1 |  | a caller sends a document of {number},{number} fields | graphql (1) |
+| 1 |  | a caller sends a document of fragments nested {number},{number} deep | graphql (1) |
+| 1 |  | a caller sends a document that adds a note and removes another | graphql (1) |
+| 1 |  | a caller sends a document that adds a note under {number} aliases | graphql (1) |
+| 1 |  | a caller sends a document that adds one note | graphql (1) |
+| 1 |  | a caller sends a document that adds one note as first | graphql (1) |
+| 1 |  | a caller sends a document that lists notes and lists tags | graphql (1) |
+| 1 |  | a caller sends a document that reads a note's own text and ID | graphql (1) |
+| 1 |  | a caller sends a document that reads the note's tag ID | graphql (1) |
+| 1 |  | a caller sends a document that reads the note's tag name | graphql (1) |
+| 1 |  | a caller sends a document whose fragment reads the tag's name | graphql (1) |
+| 1 |  | a caller sends a document whose two root fields sit in a fragment | graphql (1) |
 | 1 |  | a caller sends a GET for a method that adds an item | connect (1) |
 | 1 |  | a caller sends a list of {number},{number} values to a query route | rest (1) |
 | 1 |  | a caller sends an empty batch | jsonrpc (1) |
@@ -334,6 +388,11 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 1 |  | a caller sends no parameters to a query route | rest (1) |
 | 1 |  | a caller sends POST to the route of a mutation | rest (1) |
 | 1 |  | a caller sends POST to the route of a query | rest (1) |
+| 1 |  | a caller sends such a title over Connect | errors (1) |
+| 1 |  | a caller sends such a title over GraphQL | errors (1) |
+| 1 |  | a caller sends such a title over JSON-RPC | errors (1) |
+| 1 |  | a caller sends such a title over MCP | errors (1) |
+| 1 |  | a caller sends such a title over REST | errors (1) |
 | 1 |  | a caller whose token grants no scope at all calls it | auth (1) |
 | 1 |  | a caller whose token grants notes:read xnotes:write calls it | auth (1) |
 | 1 |  | a caller whose token grants notes:readall calls it | auth (1) |
@@ -347,30 +406,39 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 1 |  | a caller with a valid token sends a call to an operation, params by name | jsonrpc (1) |
 | 1 |  | a caller with a valid token sends a call with params given by position | jsonrpc (1) |
 | 1 |  | a caller with a valid token sends an object with no jsonrpc member | jsonrpc (1) |
+| 1 |  | a caller with a valid token sends GraphQL a GET naming a registered query | errors (1) |
+| 1 |  | a caller with a valid token sends GraphQL a POST that accepts only text/html | errors (1) |
+| 1 |  | a caller with a valid token sends GraphQL a POST whose body is text/plain | errors (1) |
+| 1 |  | a caller with a valid token sends GraphQL a PUT with a JSON body | errors (1) |
 | 1 |  | a caller with no token calls an operation over Connect | auth (1) |
 | 1 |  | a caller with no token calls an operation over GraphQL | auth (1) |
 | 1 |  | a caller with no token calls an operation over JSON-RPC | auth (1) |
 | 1 |  | a caller with no token calls an operation over REST | auth (1) |
-| 1 |  | a caller with no token sends ?__proto__[admin]=true to a REST query route | auth (1) |
-| 1 |  | a caller with no token sends {number},{number} distinct keys to a REST query route | auth (1) |
-| 1 |  | a caller with no token sends a body that isn't valid JSON to JSON-RPC | auth (1) |
-| 1 |  | a caller with no token sends a body that isn't valid JSON to MCP | auth (1) |
 | 1 |  | a caller with no token sends a browser's GET for the GraphQL endpoint's page | auth (1) |
 | 1 |  | a caller with no token sends a call to a Connect method that doesn't exist | auth (1) |
 | 1 |  | a caller with no token sends a CORS preflight for the GraphQL endpoint | auth (1) |
 | 1 |  | a caller with no token sends a GET for the OpenAPI document | auth (1) |
 | 1 |  | a caller with no token sends a GET to a REST route that names no operation | auth (1) |
-| 1 |  | a caller with no token sends a GET with an invalid message to a Connect query | auth (1) |
-| 1 |  | a caller with no token sends a GET with query text that doesn't parse to GraphQL | auth (1) |
+| 1 |  | a caller with no token sends Connect a GET with an invalid message | auth (1) |
+| 1 |  | a caller with no token sends GraphQL a GET with query text that can't parse | auth (1) |
+| 1 |  | a caller with no token sends JSON-RPC a body that isn't valid JSON | auth (1) |
+| 1 |  | a caller with no token sends MCP a body that isn't valid JSON | auth (1) |
+| 1 |  | a caller with no token sends REST a query of ?__proto__[admin]=true | auth (1) |
+| 1 |  | a caller with no token sends REST a query of {number},{number} distinct keys | auth (1) |
 | 1 |  | a client calls a tool with an argument it doesn't declare | mcp (1) |
 | 1 |  | a client fetches the metadata, sending Host: {identifier} | mcp (1) |
 | 1 |  | a client fetches the metadata, sending X-Forwarded-Host: {identifier} | mcp (1) |
 | 1 |  | a client fetches the metadata, sending X-Forwarded-Proto: http | mcp (1) |
 | 1 |  | a client with no token fetches the protected-resource metadata | mcp (1) |
+| 1 |  | a handler for household A copies A's notes to a temporary table | tenancy (1) |
 | 1 |  | a handler for household A inserts a row carrying B's tenant | tenancy (1) |
+| 1 |  | a handler for household A leaves a cursor open past its commit | tenancy (1) |
+| 1 |  | a handler for household A sets the tenant to B and adds an item | tenancy (1) |
 | 1 |  | a handler for household B reads every remembered result | idempotency (1) |
 | 1 |  | a request naming G in its header calls a SCRIPT-only operation | auth (1) |
 | 1 |  | a status field is added to the item and the contract rebuilt | connect (1) |
+| 1 |  | a token granting only the read scope | idempotency (1) |
+| 1 |  | a token that no longer lists the role | idempotency (1) |
 | 1 |  | an add over Connect ends in TitleTaken | errors (1) |
 | 1 |  | an add over GraphQL ends in TitleTaken | errors (1) |
 | 1 |  | an add over JSON-RPC ends in TitleTaken | errors (1) |
@@ -379,15 +447,17 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 1 |  | another client credential allowed the first service gets a token for the first service | memberships (1) |
 | 1 |  | ARCHIVED is inserted before SEARCHING and the contract rebuilt | connect (1) |
 | 1 |  | callers present valid tokens from X and from Y | auth (1) |
-| 1 |  | it calls JSON-RPC | auth (1) |
+| 1 |  | each names a key the issuer never published | auth (1) |
 | 1 |  | it returns a declared error after writing both | transactions (1) |
+| 1 |  | it sends {number},{number} GraphQL requests on one connection at once | auth (1) |
+| 1 |  | it sends the body to REST as fast as the service takes it | auth (1) |
 | 1 |  | it starts sending the body to Connect | auth (1) |
 | 1 |  | it starts sending the body to GraphQL | auth (1) |
+| 1 |  | it starts sending the body to GraphQL over HTTP/{number} | auth (1) |
 | 1 |  | it starts sending the body to MCP | auth (1) |
 | 1 |  | it succeeds | transactions (1) |
 | 1 |  | kind is removed and the contract rebuilt | connect (1) |
 | 1 |  | SEARCHING is removed from the enum and the contract rebuilt | connect (1) |
-| 1 |  | sends the same call again with key a1 | integrations (1) |
 | 1 |  | sends the same call again with key k1 | idempotency (1) |
 | 1 |  | sends the same call again with key k1 over Connect | idempotency (1) |
 | 1 |  | sends the same call again with key k1 over GraphQL | idempotency (1) |
@@ -398,6 +468,8 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 1 |  | someone signing up another way with the owner's email gets a token for the first service | memberships (1) |
 | 1 |  | SQL runs on the service's login with no tenant set | tenancy (1) |
 | 1 |  | the caller calls an operation | auth (1) |
+| 1 |  | the caller calls an operation that allows CHAT | auth (1) |
+| 1 |  | the caller calls the list tool with tenant H and no header | auth (1) |
 | 1 |  | the caller lists items over Connect, naming H in the header | auth (1) |
 | 1 |  | the caller lists items over Connect, passing argument tenant K | auth (1) |
 | 1 |  | the caller lists items over GraphQL, naming H in the header | auth (1) |
@@ -416,17 +488,11 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 1 |  | the caller sends a multipart request to GraphQL | limits (1) |
 | 1 |  | the caller sends a valid {number} MiB body to REST | limits (1) |
 | 1 |  | the caller sends half of a body and then nothing | limits (1) |
-| 1 |  | the caller sends the same call with key k1 and a token granting only the read scope | idempotency (1) |
-| 1 |  | the caller sends the same call with key k1 and a token that no longer lists the role | idempotency (1) |
 | 1 |  | the caller streams {number} MiB to Connect with no Content-Length | limits (1) |
 | 1 |  | the caller streams {number} MiB to GraphQL with no Content-Length | limits (1) |
 | 1 |  | the caller streams {number} MiB to JSON-RPC with no Content-Length | limits (1) |
 | 1 |  | the caller streams {number} MiB to MCP with no Content-Length | limits (1) |
 | 1 |  | the caller streams {number} MiB to REST with no Content-Length | limits (1) |
-| 1 |  | the chat credential adds Alien ({number}) over MCP with key a1 | integrations (1) |
-| 1 |  | the chat credential adds the movie Dune ({number}) over MCP | integrations (1) |
-| 1 |  | the chat credential lists items over MCP | integrations (1) |
-| 1 |  | the chat credential tries to mark an item over MCP | integrations (1) |
 | 1 |  | the client calls a tool | mcp (1) |
 | 1 |  | the client calls a tool allowed only to SCRIPT, with tenant G | mcp (1) |
 | 1 |  | the client calls a tool that writes | mcp (1) |
@@ -435,15 +501,21 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 1 |  | the client calls the list tool with tenant K | mcp (1) |
 | 1 |  | the contract is rebuilt from the same schema | connect (1) |
 | 1 |  | the item's fields are reordered in the schema | connect (1) |
+| 1 |  | the local development issuer is started in development | auth (1) |
+| 1 |  | the local development issuer is started in no mode | auth (1) |
+| 1 |  | the local development issuer is started in prod | auth (1) |
+| 1 |  | the local development issuer is started in production | auth (1) |
+| 1 |  | the local development issuer is started in test | auth (1) |
 | 1 |  | the local development issuer is started twice | auth (1) |
 | 1 |  | the owner gets a token for another service's audience | memberships (1) |
 | 1 |  | the owner logs in for the first service | memberships (1) |
 | 1 |  | the request's Tenant-Id header names household G | auth (1) |
 | 1 |  | the request's Tenant-Id header names household H | auth (1) |
-| 1 |  | the script credential lists new items over Connect | integrations (1) |
-| 1 |  | the script credential marks an ID that matches no item | integrations (1) |
-| 1 |  | the script credential tries to add an item over Connect | integrations (1) |
 | 1 |  | the script gets a token with its client credential | memberships (1) |
+| 1 |  | the service starts in production | auth (1) |
+| 1 |  | the service starts in Production | auth (1) |
+| 1 |  | the service starts in test | auth (1) |
+| 1 |  | the service starts, told to check only schema public | tenancy (1) |
 | 1 |  | the tag write fails after the note was written | transactions (1) |
 | 1 |  | then adds the tag urgent with key k1 | idempotency (1) |
 | 1 |  | title is renamed to name and the contract rebuilt | connect (1) |
@@ -451,98 +523,112 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 1 |  | two items are created one after the other | values (1) |
 | 1 |  | U1 lists notes | tenancy (1) |
 | 1 |  | U1 lists notes and then U2 lists notes | tenancy (1) |
-| 1 |  | user U1 acting in household B adds the note Milk with key k1 | idempotency (1) |
+| 1 |  | user U1, acting in household B, adds the note Milk with key k1 | idempotency (1) |
 | 1 |  | user U2 in household A adds the note Milk with key k1 | idempotency (1) |
 
-## Then (182 patterns, 470 steps)
+## Then (205 patterns, 566 steps)
 
 | Count | Shared | Pattern | Areas |
 | ---: | :---: | --- | --- |
-| 41 |  | the call is refused as unauthenticated | auth (41) |
-| 31 | yes | the operation never runs | auth (21), limits (6), mcp (4) |
-| 15 | yes | the call is refused as not allowed | auth (13), idempotency (2) |
+| 42 |  | the call is refused as unauthenticated | auth (42) |
+| 40 | yes | the operation never runs | auth (21), limits (11), errors (4), mcp (4) |
+| 20 | yes | the call is refused as bad input | graphql (8), rest (6), mcp (3), idempotency (2), auth (1) |
+| 16 | yes | the call is refused as not allowed | auth (14), idempotency (2) |
 | 15 | yes | the call runs | auth (10), graphql (2), idempotency (2), mcp (1) |
-| 12 | yes | the call is refused as bad input | rest (6), mcp (3), idempotency (2), auth (1) |
-| 11 | yes | the caller gets {number} | errors (5), limits (4), mcp (2) |
+| 12 |  | it refuses to start | auth (12) |
+| 11 | yes | the caller gets error code {number} | errors (7), jsonrpc (4) |
+| 10 | yes | it starts | auth (5), responses (2), tenancy (2), author (1) |
 | 9 |  | it gets the surface's refusal while the body is still unsent | auth (9) |
-| 9 | yes | the caller gets error code {number} | errors (5), jsonrpc (4) |
-| 8 | yes | the caller gets {identifier} | errors (4), integrations (3), limits (1) |
+| 9 | yes | no note was added | errors (5), auth (2), graphql (1), transactions (1) |
+| 9 | yes | the caller gets {number} | errors (7), mcp (2) |
+| 8 |  | the caller gets {number} or a closed connection | limits (8) |
+| 7 | yes | it gets H's item only | auth (6), mcp (1) |
 | 6 |  | both replies hold the same note | idempotency (6) |
-| 6 | yes | it gets H's item only | auth (5), mcp (1) |
+| 6 |  | it refuses to start, naming the query and the field | responses (6) |
+| 6 |  | it refuses to start, saying why | tenancy (6) |
+| 6 | yes | no operation runs | auth (5), graphql (1) |
+| 6 | yes | the call fails as an internal error | tenancy (3), auth (2), transactions (1) |
+| 6 |  | the note's tag is the tag's ID | graphql (6) |
 | 6 |  | the operation gets nothing: bad input | rest (6) |
 | 6 |  | there is one note Milk | idempotency (6) |
 | 5 |  | it holds the error's message and the existing item's fields | errors (5) |
 | 5 |  | it is refused as bad input | values (5) |
-| 5 |  | it refuses to start, saying why | tenancy (5) |
-| 5 | yes | it starts | responses (2), tenancy (2), author (1) |
 | 5 |  | its ID reads {identifier} | values (5) |
 | 5 |  | K's item is not in the answer | auth (5) |
 | 5 |  | no object in the process has gained an admin property | rest (5) |
 | 5 |  | nothing in the response mentions the constraint or the value | errors (5) |
 | 5 |  | the body names TitleTaken | errors (5) |
 | 5 | yes | the call is refused | graphql (4), connect (1) |
+| 5 |  | the caller gets {identifier} | errors (5) |
+| 5 |  | the caller gets a tool error with a message | errors (5) |
 | 5 |  | the log holds no part of the caller's token | errors (5) |
 | 5 |  | the server's log records the failure | errors (5) |
 | 5 |  | the service made no request to that issuer | auth (5) |
 | 5 |  | they get A's two items and none of B's | tenancy (5) |
 | 5 |  | they get the same items, fields and IDs as over REST | connect (5) |
-| 4 |  | it refuses to start, naming the query and the field | responses (4) |
 | 4 |  | its guests as a list of two guest IDs | responses (4) |
 | 4 |  | its price with both amount and currency | responses (4) |
 | 4 |  | its room as the room's ID | responses (4) |
 | 4 |  | no notes | responses (4) |
-| 4 |  | the caller gets {number} once the body passes {number} MiB | limits (4) |
-| 4 |  | the caller gets a tool error with a message | errors (4) |
+| 4 |  | the caller gets {number} and a bad-input error | errors (4) |
 | 4 |  | the caller gets HTTP {number} | errors (4) |
 | 4 |  | the response has the booking's ID, start and status | responses (4) |
 | 4 |  | the result is bad input | values (4) |
+| 4 |  | the service closes the connection within a second | auth (4) |
 | 4 |  | the token lists no household | memberships (4) |
 | 3 |  | every call with it is refused as unauthenticated | memberships (3) |
 | 3 |  | it carries no internal user ID | memberships (3) |
 | 3 |  | it gets {url} as the resource | mcp (3) |
 | 3 |  | it gets G's item only | mcp (3) |
-| 3 |  | it gets the surface's unauthenticated answer | auth (3) |
-| 3 | yes | no note was added | auth (2), transactions (1) |
-| 3 | yes | the call fails as an internal error | auth (2), transactions (1) |
-| 3 | yes | the caller gets a tool error saying it is not allowed | mcp (2), integrations (1) |
-| 3 |  | the service closes the connection within a second | auth (3) |
-| 2 |  | each of them has their own note Milk | idempotency (2) |
+| 3 |  | it gets the refusal and no {number} Continue | auth (3) |
+| 3 |  | its room is the room's ID as a string | responses (3) |
+| 3 |  | no transaction was opened | graphql (3) |
 | 2 |  | it marks the household as the default | memberships (2) |
 | 2 |  | it refuses to start, naming {identifier} and it | author (2) |
 | 2 |  | it refuses to start, naming notes and no tenant policy | tenancy (2) |
+| 2 |  | it refuses to start, naming the view | tenancy (2) |
 | 2 |  | it runs | rest (2) |
 | 2 | yes | no item is added | connect (1), jsonrpc (1) |
 | 2 |  | on the last page next is unset, not an empty string | connect (2) |
 | 2 | yes | the answer forbids shared caches from storing it | connect (1), rest (1) |
+| 2 |  | the caller gets {identifier} or a closed connection | limits (2) |
+| 2 |  | the caller gets a tool error saying it failed | errors (2) |
+| 2 |  | the caller gets a tool error saying it is not allowed | mcp (2) |
+| 2 |  | the caller gets a top-level error and no data | errors (2) |
+| 2 |  | the caller gets a top-level unexpected error | errors (2) |
+| 2 |  | the caller gets internal | errors (2) |
 | 2 |  | the caller's roles are CHAT only | auth (2) |
 | 2 |  | the challenge's {identifier} points at the metadata | mcp (2) |
+| 2 |  | the note is added | graphql (2) |
 | 2 |  | the operation gets tags as a and b | rest (2) |
 | 2 |  | the page holds the default number of items, not none | connect (2) |
 | 2 | yes | the result is not found | tenancy (1), values (1) |
 | 2 |  | the result is the item | values (2) |
 | 2 |  | the second call is refused as bad input | idempotency (2) |
+| 1 |  | a handler for household B can't fetch from that cursor | tenancy (1) |
+| 1 |  | a handler for household B finds no such table | tenancy (1) |
 | 1 |  | a request to MCP is answered as not found | author (1) |
-| 1 |  | Alien ({number}) is on the list once | integrations (1) |
+| 1 |  | a second call on the same connection is still answered | auth (1) |
 | 1 |  | ARCHIVED gets a number none of them had | connect (1) |
 | 1 |  | B still has both items | tenancy (1) |
 | 1 |  | both calls run | auth (1) |
-| 1 |  | both replies hold the same new item, with no TitleTaken | integrations (1) |
-| 1 |  | Dune ({number}) is among them, marked new | integrations (1) |
-| 1 |  | Dune ({number}) shows as searching | integrations (1) |
 | 1 |  | Dune and Alien are on the list | jsonrpc (1) |
 | 1 |  | Dune isn't on the list | jsonrpc (1) |
 | 1 |  | each booking on the page comes in full, with its room as an ID | responses (1) |
+| 1 |  | each household has its own note Milk | idempotency (1) |
 | 1 |  | each of the three can be called on all five surfaces | author (1) |
+| 1 |  | each of them has their own note Milk | idempotency (1) |
 | 1 |  | each route lists its declared errors with their status codes | rest (1) |
 | 1 |  | each tool has its operation's name and description | mcp (1) |
 | 1 |  | each tool's input has an optional tenant, H or G | mcp (1) |
-| 1 |  | each tool's input has no tenant argument | mcp (1) |
-| 1 |  | every call is refused as unauthenticated | auth (1) |
 | 1 |  | id, title and kind keep their numbers | connect (1) |
 | 1 |  | it carries the owner's internal user ID | memberships (1) |
 | 1 |  | it carries the script's internal user ID | memberships (1) |
+| 1 |  | it gets {number} Continue, and the call runs | auth (1) |
+| 1 |  | it gets no more than one answer, the unauthenticated one | auth (1) |
 | 1 |  | it gets none | idempotency (1) |
 | 1 |  | it gets the MCP endpoint's URL as the resource | mcp (1) |
+| 1 |  | it gets the unauthenticated answer and that call is ended | auth (1) |
 | 1 |  | it is not found | rest (1) |
 | 1 |  | it is refused and no operation runs | limits (1) |
 | 1 |  | it is refused, and nothing changes | rest (1) |
@@ -551,6 +637,7 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 1 |  | it lists every operation's route with its parameters | rest (1) |
 | 1 |  | it reads {date} | values (1) |
 | 1 |  | it reads {number} | values (1) |
+| 1 |  | it refuses to start, naming {identifier} | tenancy (1) |
 | 1 |  | it refuses to start, naming {identifier} and tenant | author (1) |
 | 1 |  | it refuses to start, naming add | author (1) |
 | 1 |  | it refuses to start, naming archive | author (1) |
@@ -561,36 +648,40 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 1 |  | it refuses to start, naming notes and not enabled | tenancy (1) |
 | 1 |  | it refuses to start, naming notes and not forced | tenancy (1) |
 | 1 |  | it refuses to start, naming notes and primary key | tenancy (1) |
+| 1 |  | it refuses to start, naming notes and tenant column type | tenancy (1) |
 | 1 |  | it refuses to start, naming notes and unique key on title | tenancy (1) |
+| 1 |  | it refuses to start, naming the document | graphql (1) |
+| 1 |  | it refuses to start, naming the document and the field | graphql (1) |
 | 1 |  | it refuses to start, naming the mutation | auth (1) |
+| 1 |  | it refuses to start, naming the partition and not forced | tenancy (1) |
 | 1 |  | it refuses to start, naming the query | auth (1) |
-| 1 |  | it refuses to start, naming the view | tenancy (1) |
 | 1 |  | it runs, with its JSON body as input | rest (1) |
 | 1 |  | it spells out filter and range in place, with no $ref | mcp (1) |
 | 1 |  | its {identifier} points at the metadata | mcp (1) |
 | 1 |  | its number and name are reserved in the enum | connect (1) |
 | 1 |  | its operations can be called on the other four surfaces | author (1) |
 | 1 |  | its room as an ID | responses (1) |
+| 1 |  | its room is a message whose only field is that ID | responses (1) |
 | 1 |  | its tool's hints are false, false, false | mcp (1) |
 | 1 |  | its tool's hints are false, false, true | mcp (1) |
 | 1 |  | its tool's hints are false, true, false | mcp (1) |
 | 1 |  | its tool's hints are true, false, true | mcp (1) |
 | 1 |  | kind's number and name are reserved in the item message | connect (1) |
 | 1 |  | name gets a new number | connect (1) |
+| 1 |  | neither household has a new item | tenancy (1) |
 | 1 |  | neither the note nor the tag exists | transactions (1) |
 | 1 |  | NEW, SEARCHING and OBTAINED keep their numbers | connect (1) |
+| 1 |  | no call runs | auth (1) |
+| 1 |  | no note was added or removed | graphql (1) |
 | 1 |  | no reply comes back | jsonrpc (1) |
 | 1 |  | no row from either household comes back | tenancy (1) |
+| 1 |  | no tool's input has a tenant argument | mcp (1) |
 | 1 |  | nothing is written in either household | tenancy (1) |
 | 1 |  | status gets a number none of them had | connect (1) |
-| 1 |  | the caller gets {identifier} once the body passes {number} MiB | limits (1) |
+| 1 |  | the call fails as an internal error, not as unauthenticated | auth (1) |
 | 1 |  | the caller gets {number} with an {identifier} challenge | mcp (1) |
 | 1 |  | the caller gets a single error with code {number} | jsonrpc (1) |
-| 1 |  | the caller gets a tool error saying it failed | errors (1) |
-| 1 |  | the caller gets a top-level error and no data | errors (1) |
 | 1 |  | the caller gets a top-level PERMISSION_DENIED error | errors (1) |
-| 1 |  | the caller gets a top-level unexpected error | errors (1) |
-| 1 |  | the caller gets internal | errors (1) |
 | 1 |  | the caller gets its result | jsonrpc (1) |
 | 1 |  | the caller gets NotFound in the payload's errors | errors (1) |
 | 1 |  | the caller gets SlotTaken in the payload's errors | errors (1) |
@@ -598,7 +689,6 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 1 |  | the challenge names the write scope | mcp (1) |
 | 1 |  | the contract and the lock file are byte for byte the same | connect (1) |
 | 1 |  | the error holds the conflicting booking's fields | responses (1) |
-| 1 |  | the error names SearchingAfterObtained | integrations (1) |
 | 1 |  | the handler sees user {identifier} | auth (1) |
 | 1 |  | the insert fails | tenancy (1) |
 | 1 |  | the item is added | jsonrpc (1) |
@@ -622,12 +712,15 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 1 |  | the rebuilt contract and lock file are unchanged | connect (1) |
 | 1 |  | the reply for the second call is the declared duplicate error | jsonrpc (1) |
 | 1 |  | the response message's own fields are items and next | connect (1) |
+| 1 |  | the same token runs {number} seconds later | auth (1) |
 | 1 |  | the second one's ID sorts after the first one's | values (1) |
 | 1 |  | the server's instructions are the schema's description | mcp (1) |
 | 1 |  | the service drops the connection within {number} seconds | limits (1) |
 | 1 |  | the service fetched the issuer's keys at most once more | auth (1) |
+| 1 |  | the service has taken no more than {number} MiB when it closes | auth (1) |
 | 1 |  | the service's read and write scopes as the scopes supported | mcp (1) |
 | 1 |  | the statement fails | tenancy (1) |
+| 1 |  | the token is not refused as unauthenticated | auth (1) |
 | 1 |  | the token lists the household with the CHAT role only | memberships (1) |
 | 1 |  | the token lists the household with the SCRIPT role only | memberships (1) |
 | 1 |  | the tool's input schema requires title and not tags | mcp (1) |
@@ -636,7 +729,9 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 1 |  | the whole batch is refused | jsonrpc (1) |
 | 1 |  | there are two notes Milk | idempotency (1) |
 | 1 |  | there is no note Eggs | idempotency (1) |
+| 1 |  | they get both | graphql (1) |
 | 1 |  | they get every note in their household | tenancy (1) |
+| 1 |  | they get the tag's ID | graphql (1) |
 | 1 |  | title's number and name are reserved | connect (1) |
 | 1 |  | U1 gets only their own note | tenancy (1) |
 | 1 |  | U2's transaction sees U2 as the user, never U1 | tenancy (1) |
