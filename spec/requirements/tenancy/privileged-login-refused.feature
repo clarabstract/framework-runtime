@@ -18,6 +18,7 @@ Examples:
 | the owner of the notes table                 |
 | a member of the role that owns notes         |
 | a role whose settings give it a default tenant |
+| a role that may truncate notes               |
 
 Example: an ordinary login
 Given the service's login only has table privileges on notes

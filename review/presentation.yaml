@@ -545,13 +545,17 @@ notes:
       was then simplified to match, with your go-ahead: a refusal now
       closes the connection where it used to read and discard the body
       for a second, so a caller who is mid-upload may see a reset and
-      not the 401; and the startup check lost what only mattered
-      against hostile handler SQL (rights to create objects or
-      temporary ones, server file readers, the activity view, grants
-      to truncate, add triggers or reference, definer functions and
-      rules, foreign tables and server mappings, the look-alike policy
-      rule, the pinned search path). A service's database needs no
-      extra migration lines. The cases for all of that are gone.
+      not the 401 or, for a body over the limit, the 413 (you chose
+      on 2 Dec to drop that promise and keep the code simple); and the
+      startup check lost what only mattered against hostile handler
+      SQL (rights to create objects or temporary ones, server file
+      readers, the activity view, grants to add triggers or reference,
+      definer functions and rules, foreign tables and server mappings,
+      the look-alike policy rule, the pinned search path). The check
+      on a login that may truncate stays: truncating skips the wall,
+      and granting every right on a table is an easy slip. A
+      service's database needs no extra migration lines. The cases
+      for what came out are gone.
     alternative: >
       Keep the statements exact and the checks in. Better against a
       handler written to get round the wall, which the plan rules out.
