@@ -5,24 +5,24 @@ Authorization header: signed with a published key of the issuer it
 names, which is on the service's trusted list exactly as written,
 for the service's audience, already valid and not expired. A token
 with no expiry, or one more than a day ahead, is not valid. Anything
-else is refused as
-unauthenticated before the handler runs, and neither a cookie nor a
-query string carries a token. Only the login discovery document is
-served without one: every other request, whether or not it names an
-operation, is refused alike. Keys are fetched only from issuers on
-the list, over https. A service started in development or test
-mode may also fetch them over plain http from its own machine, and
-only such a service can list the local development issuer, which
-itself starts in no other mode. A service started in any other
-mode, or told none, is in production. A key the service doesn't
-know makes it fetch that
-issuer's keys again at most once every 30 seconds, and it fetches
-them afresh at least every 10 minutes, so a key the issuer
-withdraws stops working. While an issuer can't be reached, the keys
-last fetched from it keep working for up to an hour; a token whose
-key can't be fetched then fails as an internal error, not as
-unauthenticated. The local development issuer signs with a key made
-when it starts.
+else is refused as unauthenticated before the handler runs, and
+neither a cookie nor a query string carries a token. Only the login
+discovery document is served without one: every other request,
+whether or not it names an operation, is refused alike. Keys are
+fetched only from issuers on the list, each from its own address and
+no other, over https. A service started in development or test mode
+may also fetch them over plain http from its own machine, and only
+such a service can list the local development issuer, which itself
+starts in no other mode. A service started in any other mode, or
+told none, is in production. A key the service doesn't know makes it
+fetch that issuer's keys again at most once every 30 seconds; a
+token naming an unknown key before it may fetch again fails as an
+internal error, since the key may be new, and it fetches them afresh
+at least every 10 minutes, so a key the issuer withdraws stops
+working. While an issuer can't be reached, the keys last fetched
+from it keep working for up to an hour; a token whose key can't be
+fetched then fails as an internal error, not as unauthenticated. The
+local development issuer signs with a key made when it starts.
 
 Scenario Outline: bad tokens are refused
 When a caller calls an operation over GraphQL with <token>
@@ -112,8 +112,22 @@ Example: made-up keys don't force fetches
 Given the service has fetched the issuer's keys
 When a caller sends 100 tokens in 10 seconds
 And each names a key the issuer never published
-Then every call is refused as unauthenticated
+Then no call runs
 And the service fetched the issuer's keys at most once more
+
+Example: a made-up key can't lock out a new one
+Given the service has fetched the issuer's keys
+And a caller has just sent a token naming a made-up key
+And the issuer then starts signing with a newly published key
+When a caller presents a token signed with the new key at once
+Then the call fails as an internal error, not as unauthenticated
+And the same token runs 30 seconds later
+
+Example: keys come from the issuer's own address
+Given a trusted list giving https://id.example/ as an issuer
+And https://keys.other.example/ as where its keys are
+When the service starts
+Then it refuses to start
 
 Example: a withdrawn key stops working
 Given the service has fetched the issuer's keys

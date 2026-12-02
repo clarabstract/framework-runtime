@@ -1,21 +1,22 @@
 Feature: auth.caller-from-token
 
 The caller's user, tenant and roles come only from the token. The
-user is the internal user ID the token carries, never the
-provider's own subject, and a token that carries none is refused as
+user is the internal user ID the token carries, never the provider's
+own subject, and a token that carries none is refused as
 unauthenticated, whatever else it holds: that is checked first. A
 request may name the tenant it is for, and runs only if the token
-lists the caller in that tenant. Every surface takes the name in
-the request's Tenant-Id header. An MCP client often can't set a
-header, so over MCP the tenant argument of a tool call names it
-just as well. Nothing else in a request picks the tenant. A request
-that names none runs in the tenant the token marks as the default,
-or in its only tenant; if the token lists several and marks none,
-the call is refused as bad input. A token that carries a user but
-lists no tenant, or marks a default it doesn't list, is refused as
-not allowed. The caller's roles are those the token lists for that
+lists the caller in that tenant. Every surface takes the name in the
+request's Tenant-Id header. An MCP client often can't set a header,
+so over MCP the tenant argument of a tool call names it just as
+well. Nothing else in a request picks the tenant. A request that
+names none runs in the tenant the token marks as the default, or in
+its only tenant; if the token lists several and marks none, the call
+is refused as bad input. A token that carries a user but lists no
+tenant, or marks a default it doesn't list, is refused as not
+allowed. The caller's roles are those the token lists for that
 tenant that the service's schema declares. Any other role name is
 dropped, whatever it looks like, and never makes the token invalid.
+Roles that aren't given as a list count as none for that tenant.
 
 Example: one tenant, none named
 Given a token listing household H with role CHAT
@@ -106,6 +107,12 @@ Given a schema declaring the roles CHAT and SCRIPT
 And a token listing household H with roles CHAT and house-admin
 When the request runs in H
 Then the caller's roles are CHAT only
+
+Example: roles that aren't a list
+Given a token listing household H with its roles given as one word
+When the caller calls an operation that allows CHAT
+Then the call is refused as not allowed
+And the token is not refused as unauthenticated
 
 Example: the user is the internal ID
 Given a token whose subject is google-oauth2|1234

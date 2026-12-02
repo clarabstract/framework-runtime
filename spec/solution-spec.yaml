@@ -28,6 +28,8 @@ components:
     owns:
       - transaction-local tenant, user and role settings
       - opening each transaction, read-only when asked
+      - refusing work that ends its transaction or resets its tenant
+      - refusing work that leaves anything behind on the connection
       - the check that every tenant table is walled off by tenant
       - the check that the service's login can't see past the wall
     does-not:
@@ -99,6 +101,8 @@ components:
       - the key table's definition, walled off by tenant
       - checking a keyed repeat like any first call
       - the argument names the framework reserves
+      - one operation per document, sent or registered
+      - a handler's way to refuse its arguments as bad input
       - checking the caller's roles and scopes before a handler runs
       - dropping roles the schema doesn't declare
       - declared errors as the payload's error list
@@ -120,6 +124,7 @@ components:
       - requirements.transactions.all-or-nothing
       - requirements.idempotency.retry-returns-first-result
       - requirements.transactions.reads-cannot-write
+      - requirements.graphql.one-operation-per-document
       - requirements.auth.caller-from-token
       - requirements.auth.roles-allowed
       - requirements.auth.scope-by-effect
@@ -175,6 +180,7 @@ components:
       - the token check, before any body or query text is read
       - no explorer page or preflight answer without a token
       - each outcome's form on GraphQL
+      - a JSON POST as the only request it takes
       - registered documents only in production
       - its request body limit and no multipart uploads
     does-not:
@@ -203,6 +209,7 @@ components:
       - each response message as the operation's result itself
       - calling each method over gRPC, gRPC-Web, Connect and GET
       - converting messages to operation variables and back
+      - a link as a message holding the linked entity's ID
       - Connect codes for each outcome
       - the token check in Connect's own hook, before any body is read
       - the same refusal for a method that doesn't exist
@@ -237,6 +244,7 @@ components:
       - the server's instructions
       - calling an operation from a tool call
       - declared errors as tool errors with a message
+      - a link as the linked entity's bare ID
       - the token check, before any body is read
       - login challenges in MCP's own form
       - the scope challenge for a tool call, before the call runs
@@ -270,6 +278,7 @@ components:
       - the parameter parser's limits
       - the OpenAPI document
       - the JSON body and HTTP status of each outcome
+      - a link as the linked entity's bare ID
       - the token check, before a route is found or a body read
       - a GET's answer marked as its caller's alone
       - bearer tokens as the only credential
@@ -299,6 +308,7 @@ components:
       - a method per operation
       - batches, their cap and their order
       - the result or JSON-RPC error of each call
+      - a link as the linked entity's bare ID
       - the token check, before any body is read
       - its request body limit
     does-not:
@@ -575,7 +585,9 @@ constraints:
       every tenant table and in every key, (tenant_id, id) as the
       primary key, a forced restrictive policy on each table, and the
       tenant, user and role set per transaction. The service connects
-      as a role that owns no tables; migrations run as another.
+      as a role that owns no tables and is read-only by default, so
+      only a transaction the guard opens for a mutation can write;
+      migrations run as another.
   no-orm:
     statement: >
       No ORM or query builder is required; handlers send parameterized
@@ -588,8 +600,8 @@ constraints:
   error-table:
     statement: >
       One framework-wide table gives each outcome's code per surface:
-      NotFound, any other declared error, bad input, no valid token
-      and a role not allowed
+      NotFound, any other declared error, bad input, no valid token,
+      a role not allowed and an unexpected failure
   stateless:
     statement: >
       Each service is a stateless process in a small Docker image
@@ -656,6 +668,12 @@ no-gos:
     statement: >
       The service template repo and its lint rule against SQL built
       from strings
+  hostile-handler-sql:
+    statement: >
+      A wall against handler SQL written to get round it, such as SQL
+      that switches tenant and switches back. Handlers and the
+      service's own database are trusted; the wall is there to stop
+      their mistakes.
   command-audit-record:
     statement: >
       An audit record of every command, saying who ran what, in which

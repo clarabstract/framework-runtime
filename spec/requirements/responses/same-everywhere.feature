@@ -6,7 +6,9 @@ Scalars and enums are included, and so are value types, in full.
 An entity the operation returns, directly or inside its payload,
 page or error, is included in full. A link from that entity to
 another entity is that entity's ID, and a list of links is a list
-of IDs. Fields that take arguments are left out.
+of IDs. Over Connect each of those IDs sits in a message of its
+own, so the contract can later grow without breaking; everywhere
+else it is the bare ID. Fields that take arguments are left out.
 
 Background:
 Given the entity specs make Booking, Room and Guest entities
@@ -38,3 +40,14 @@ And its room as an ID
 Example: a page of entities
 When a caller lists bookings over REST
 Then each booking on the page comes in full, with its room as an ID
+
+Scenario Outline: the form of a link
+When a caller gets the booking over <surface>
+Then its room is <form>
+
+Examples:
+| surface  | form                                   |
+| REST     | the room's ID as a string              |
+| JSON-RPC | the room's ID as a string              |
+| MCP      | the room's ID as a string              |
+| Connect  | a message whose only field is that ID  |

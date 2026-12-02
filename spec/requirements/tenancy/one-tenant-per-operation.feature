@@ -2,7 +2,10 @@ Feature: tenancy.one-tenant-per-operation
 
 An operation sees and changes only the rows of the tenant its
 request is for, on every surface, however its SQL is written,
-including SQL with no tenant condition at all.
+including SQL with no tenant condition at all. The one thing its
+SQL must not do is set the tenant, user or roles itself: an
+operation that ends with any of them changed is refused, and nothing
+it wrote remains.
 
 Background:
 Given households A and B each have two items
@@ -34,3 +37,8 @@ Example: no tenant set means no rows, not all rows
 When SQL runs on the service's login with no tenant set
 Then the statement fails
 And no row from either household comes back
+
+Example: SQL that switches the tenant is refused
+When a handler for household A sets the tenant to B and adds an item
+Then the call fails as an internal error
+And neither household has a new item

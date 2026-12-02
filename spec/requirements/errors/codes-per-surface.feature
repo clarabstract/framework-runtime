@@ -4,6 +4,12 @@ Each outcome of a call comes out with the code one table gives for
 its surface, and a declared error also carries its type name and
 its fields in the body on every surface. A caller branches on the
 type name, which is the same everywhere; the code is only coarse.
+An unexpected failure has a row in the table like any other
+outcome. A handler can refuse its arguments as bad input, which
+comes out with the bad-input code and keeps nothing it wrote. A
+request a surface can't take at all, by its method, its media type
+or what the caller will accept back, is bad input too, sent with
+the HTTP status that names the reason.
 
 Scenario Outline: the table
 Given an operation that can return NotFound and SlotTaken
@@ -37,6 +43,11 @@ Examples:
 | role not allowed | JSON-RPC | error code -32003                   |
 | role not allowed | MCP      | a tool error with a message         |
 | role not allowed | GraphQL  | a top-level PERMISSION_DENIED error |
+| an unexpected failure | Connect  | internal                       |
+| an unexpected failure | REST     | 500                            |
+| an unexpected failure | JSON-RPC | error code -32603              |
+| an unexpected failure | MCP      | a tool error saying it failed  |
+| an unexpected failure | GraphQL  | a top-level unexpected error   |
 
 Scenario Outline: a declared error keeps its type and fields
 Given a declared error TitleTaken that carries the existing item
@@ -51,3 +62,30 @@ Examples:
 | JSON-RPC |
 | MCP      |
 | GraphQL  |
+
+Scenario Outline: a handler refuses its arguments
+Given a list query whose handler refuses a cursor it can't read
+And the handler wrote a note before refusing
+When a caller sends such a cursor over <surface>
+Then the caller gets <answer>
+And no note was added
+
+Examples:
+| surface  | answer                        |
+| Connect  | invalid_argument              |
+| REST     | 400                           |
+| JSON-RPC | error code -32602             |
+| MCP      | a tool error with a message   |
+| GraphQL  | a top-level error and no data |
+
+Scenario Outline: requests GraphQL can't take
+When a caller with a valid token sends GraphQL <request>
+Then the caller gets <status> and a bad-input error
+And the operation never runs
+
+Examples:
+| request                                | status |
+| a GET naming a registered query        | 405    |
+| a PUT with a JSON body                 | 405    |
+| a POST whose body is text/plain        | 415    |
+| a POST that accepts only text/html     | 406    |

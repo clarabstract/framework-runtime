@@ -4,7 +4,9 @@ A service whose generated response for some operation would hold a
 shape that not every surface can carry faithfully refuses to start,
 naming the operation and the field: a union or an interface other
 than the payload's declared errors, a list of lists, or a list whose
-items may be null.
+items may be null. So does a service with any field that returns
+the schema's own query or mutation type, since one document could
+then run several operations.
 
 Scenario Outline: refused shapes
 Given a query whose response would hold <shape>
@@ -17,6 +19,8 @@ Examples:
 | a party typed by the interface Contact         |
 | a grid typed [[Int!]!]!                        |
 | tags typed [String]!                           |
+| a payload field typed Query                    |
+| a payload field typed Mutation                 |
 
 Example: a refused shape behind a link is fine
 Given a Booking whose room links to a Room entity

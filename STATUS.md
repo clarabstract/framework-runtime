@@ -17,6 +17,25 @@ contradictions between vault notes, and the planner problems.
 starting with whether to keep protographic (see SPIKES.md). That
 choice changes `connect-surface`, the next package to build.
 
+## 2026-12-01: revision two, from the build's findings, approved
+
+Reviewed on the page late that evening; every note accepted. It dealt
+with all four findings, which are deleted, and with two security
+reviews run the same day.
+
+- Threat model, as the owner put it: handlers and the service's own
+  database are trusted. The wall stops their mistakes. Now a no-go.
+- The service's login is read-only by default, so a write after a
+  handler's own commit fails. Not built yet.
+- The startup check names every route the reviews proved. The cases
+  in all four tenancy files changed and are not yet re-read.
+- A document runs one operation (new requirement).
+- A handler can refuse its arguments as bad input.
+- A link is a bare ID, except over Connect, where it is a message.
+- Token check, settled without the owner at her request: an unknown
+  key inside the refetch limit is an internal error; keys come from
+  the issuer's own address; roles not given as a list count as none.
+
 ## 2026-12-01: auth revision, approved and committed
 
 Reviewed on the page that evening: every note accepted, every auth

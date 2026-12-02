@@ -483,34 +483,6 @@ notes:
     alternative: >
       No tenant named outside MCP, so other surfaces only ever reach the
       default. Better only while nobody is in two tenants.
-  - key: refused-body-limit
-    kind: provisional
-    on: requirements.auth.refused-before-body
-    level: high
-    text: >
-      You chose a bounded discard of a refused request's body. The
-      bounds are mine: one second and 1 MiB, whichever comes first, then
-      the request is ended. A second matches the case that was already
-      there; 1 MiB is the body limit, so a refused caller costs no more
-      than an allowed one. Tighter bounds lose the refusal for more
-      clients that don't read while they write.
-  - key: test-mode-counts
-    kind: provisional
-    on: requirements.auth.valid-token
-    text: >
-      You chose fail closed: plain-http keys and the local issuer only in
-      a named mode. I named two, development and test, because the
-      packages' own tests use the local issuer. Any other mode, or none,
-      is production, compared exactly as written. The alternative is
-      development alone, with tests setting it.
-  - key: host-holds-continue
-    kind: provisional
-    on: solution-spec.components.service-surfaces-host
-    text: >
-      The host owns holding back `100 Continue` until a surface has
-      checked the token, because it owns the HTTP server, which would
-      otherwise send it by itself. So it now shares
-      {requirements.auth.refused-before-body}.
   - key: http2-unspiked
     kind: unresolved
     on: solution-spec.components.connect-surface
@@ -522,6 +494,47 @@ notes:
       is ended, not the connection. Still open: nothing has been tested
       over HTTP/2. The spike runs before the Connect step, and the gRPC
       rows are added to that requirement after it.
+  - key: handler-ends-transaction
+    kind: choice
+    level: high
+    on: requirements.transactions.reads-cannot-write
+    text: >
+      A handler's SQL can commit by itself and then write, and the
+      guard only notices afterwards. I took the review's third option:
+      the service's login is read-only by default and the startup check
+      refuses one that isn't, so a write after a handler's own commit
+      fails, in a query and a mutation alike. One login stays one. Not
+      built or tested yet. The statements also now say a handler leaves
+      the transaction to the framework.
+    alternative: >
+      A second login with no write grants for queries. It closes the
+      same hole for queries only and makes one login two.
+  - key: one-operation-per-document
+    kind: choice
+    on: requirements.graphql.one-operation-per-document
+    text: >
+      New requirement. One document could name many root fields, and
+      200 aliases of one mutation opened 200 transactions. A document
+      with more than one root field is now refused. A caller who wants
+      several operations sends several requests, or a JSON-RPC batch.
+    alternative: >
+      Allow several, each in its own transaction, up to a cap. Better
+      if a GraphQL client that batches queries into one document is
+      ever a caller.
+  - key: link-form-per-surface
+    kind: choice
+    level: high
+    on: requirements.responses.same-everywhere
+    text: >
+      A link to another entity is its bare ID on REST, JSON-RPC and
+      MCP. Over Connect it is a message holding only the ID, as the
+      spike recommended: when expansion arrives the message gains
+      fields, where a string field could never become a message without
+      breaking the contract. Each surface owns its own form; the runner
+      selects only the ID.
+    alternative: >
+      A bare ID string on Connect too. Simpler now, and expansion later
+      needs a second field beside it.
 
 attention:
   - on: solution-spec.components.pg-tenant-guard.does-not
