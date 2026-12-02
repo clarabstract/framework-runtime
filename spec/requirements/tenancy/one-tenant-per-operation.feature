@@ -1,11 +1,9 @@
 Feature: tenancy.one-tenant-per-operation
 
 An operation sees and changes only the rows of the tenant its
-request is for, on every surface, however its SQL is written,
-including SQL with no tenant condition at all. The one thing its
-SQL must not do is set the tenant, user or roles itself: an
-operation that ends with any of them changed is refused, and nothing
-it wrote remains.
+request is for, on every surface, even when its handler's SQL
+forgets the tenant altogether. Handlers are trusted: this guards
+against their mistakes, not against SQL written to get round it.
 
 Background:
 Given households A and B each have two items

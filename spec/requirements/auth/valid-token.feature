@@ -1,28 +1,23 @@
 Feature: auth.valid-token
 
-Every operation on every surface needs a valid bearer token in the
-Authorization header: signed with a published key of the issuer it
-names, which is on the service's trusted list exactly as written,
-for the service's audience, already valid and not expired. A token
-with no expiry, or one more than a day ahead, is not valid. Anything
-else is refused as unauthenticated before the handler runs, and
-neither a cookie nor a query string carries a token. Only the login
-discovery document is served without one: every other request,
-whether or not it names an operation, is refused alike. Keys are
-fetched only from issuers on the list, each from its own address and
-no other, over https. A service started in development or test mode
-may also fetch them over plain http from its own machine, and only
-such a service can list the local development issuer, which itself
-starts in no other mode. A service started in any other mode, or
-told none, is in production. A key the service doesn't know makes it
-fetch that issuer's keys again at most once every 30 seconds; a
-token naming an unknown key before it may fetch again fails as an
-internal error, since the key may be new, and it fetches them afresh
-at least every 10 minutes, so a key the issuer withdraws stops
-working. While an issuer can't be reached, the keys last fetched
-from it keep working for up to an hour; a token whose key can't be
-fetched then fails as an internal error, not as unauthenticated. The
-local development issuer signs with a key made when it starts.
+Only a caller holding a token that one of the service's trusted
+issuers issued for this service, and that is still in date, can run
+an operation or learn anything from the service, on any surface. The
+token travels as a bearer token in the Authorization header and
+nowhere else. A request without a valid one is refused as
+unauthenticated, in its surface's own form, the same whether or not
+what it names exists; only the login discovery document is served
+without one. Nobody gets a token accepted by forging it, by
+borrowing one meant for another issuer or another service, by
+pointing the service at keys of their own, or by making one that
+never lapses, and a key its issuer withdraws stops working soon
+after. A service can't end up trusting development keys by accident:
+unless it is explicitly started for development or testing, it is in
+production. When the service can't tell whether a token is good,
+because its issuer can't be reached or its key may be new, the call
+fails as an internal error and not as unauthenticated, so the caller
+retries and doesn't log in again; and a caller can't make the
+service pester an issuer for keys.
 
 Scenario Outline: bad tokens are refused
 When a caller calls an operation over GraphQL with <token>

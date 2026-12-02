@@ -535,6 +535,27 @@ notes:
     alternative: >
       A bare ID string on Connect too. Simpler now, and expansion later
       needs a second field beside it.
+  - key: statements-as-problems
+    kind: choice
+    level: high
+    text: >
+      Ten protective requirements now state the harm and who causes it,
+      as you asked on 1 Dec, where they used to state limits, timings
+      and lists of mechanisms. Their cases are unchanged and still carry
+      the numbers, as examples. Contracts a caller codes against, such
+      as codes per surface, wire forms and the tenant header, are
+      untouched. The new wording no longer requires several things that
+      are built: delivering the 401 to a caller who is mid-upload (the
+      bounded discard and the connection handling under it); the
+      startup refusals that only matter against hostile handler SQL
+      (the right to create objects or temporary ones, server file
+      readers, the activity view, column-level reference grants,
+      foreign tables and server mappings); a login that is read-only by
+      default; and the pinned search path. Nothing has been removed.
+      Which of those to take out of the code is a separate decision.
+    alternative: >
+      Keep the statements exact. Better where a number is a promise to
+      callers, which is why the contracts stay as they were.
 
 attention:
   - on: solution-spec.components.pg-tenant-guard.does-not

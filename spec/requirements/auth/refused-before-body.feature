@@ -1,14 +1,10 @@
 Feature: auth.refused-before-body
 
-A request without a valid token is refused before any of its body
-or query string is parsed, on every surface, so the request parsers
-only ever see callers who hold a valid token. The same holds for a
-token that carries no user or lists no tenant. None of a refused
-request's body is ever parsed or kept. So that the refusal reaches
-a caller who is already sending, the service may throw away what
-arrives of the body, for no more than a second and no more than
-1 MiB, and then ends the request. A caller that asks before sending
-its body is told to go on only once its token has been checked.
+Someone without a valid token can't reach a service's request
+parsers or make it do meaningful work. Nothing they send beyond a
+request's headers is parsed or kept, on any surface, and they are
+refused without the service waiting for, or asking for, the rest.
+The same holds for a token that carries no user or lists no tenant.
 
 Scenario Outline: a held-open body
 Given a client that sends its headers with <token>

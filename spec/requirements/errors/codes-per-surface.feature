@@ -64,9 +64,9 @@ Examples:
 | GraphQL  |
 
 Scenario Outline: a handler refuses its arguments
-Given a list query whose handler refuses a cursor it can't read
+Given an add mutation whose handler refuses a title it can't take
 And the handler wrote a note before refusing
-When a caller sends such a cursor over <surface>
+When a caller sends such a title over <surface>
 Then the caller gets <answer>
 And no note was added
 

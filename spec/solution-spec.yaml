@@ -389,6 +389,8 @@ components:
       - row-level security, including restrictive and forced policies
       - transaction-local settings
       - read-only transactions
+      - a session of its own per connection, with no pooler that
+        hands a connection on between transactions
     replace-with: >
       Any Postgres 15 or later host by changing the connection
       string; a database without row-level security would mean a new

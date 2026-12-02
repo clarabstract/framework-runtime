@@ -1,9 +1,7 @@
 Feature: transactions.reads-cannot-write
 
-An operation the schema declares as a query runs where it can't
-change anything: any write it attempts fails, and nothing changes,
-even when its SQL ends the transaction it was given and writes
-after that.
+An operation the schema declares as a query can't change anything,
+even when its handler tries to.
 
 Example: a query that tries to write
 Given a query whose handler inserts a note

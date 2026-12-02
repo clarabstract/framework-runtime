@@ -2,11 +2,9 @@ Feature: tenancy.caller-in-transaction
 
 Inside every operation's transaction, the database can read the
 caller's tenant, user and roles, so a policy finer than the tenant
-can be added to a table without changing any handler. None of it
-carries over to the next transaction on the same connection, and
-neither does anything an operation makes there: one that leaves a
-temporary table or an open cursor behind, or a changed database
-role, is refused, and nothing it wrote remains.
+can be added to a table without changing any handler. Nothing of one
+caller, or of what their operation left on the connection, is there
+for the next caller who is given the same connection.
 
 Example: a policy on the caller's user
 Given a notes policy that shows each note only to its writer

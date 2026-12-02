@@ -1,17 +1,10 @@
 Feature: tenancy.privileged-login-refused
 
-A service refuses to start when the database login it serves with
-could see past or switch off the tenant wall: a superuser, a role
-that bypasses row-level security, a role that owns a tenant table
-or its schema, directly or through a role it belongs to, or a role
-with a default tenant of its own, which would stand in for a
-missing one. The same goes for a login that may empty a tenant
-table, add a trigger to one or point a foreign key at one, or that
-may read the server's files or run programs on it, that may create
-anything in the database, temporary objects included, or that may
-read the server's record of what other sessions are running. The
-login must also be read-only by default, so that nothing it runs
-outside a transaction the framework opened can write.
+A service doesn't start with a database login the tenant wall
+doesn't hold, such as one that owns the tables or is exempt from
+row-level security. Every operation would then see every tenant's
+rows, and nothing would show it. The refusal says which login and
+why.
 
 Scenario Outline: privileged logins
 Given the service's login is <login>

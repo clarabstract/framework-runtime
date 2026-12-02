@@ -1,21 +1,11 @@
 Feature: tenancy.unguarded-table-refused
 
-Before a service serves anything, every table with a tenant column
-is checked: row-level security enabled and forced, a restrictive
-policy comparing the row's tenant with the transaction's for both
-reads and writes, and the tenant in its primary key and in every
-unique and foreign key. The tenant column is a uuid, and the
-policy's comparison depends on nothing but its own table. A view
-over such a table must run with its caller's rights, and a table
-with no tenant column must not reference one that has it or be the
-parent of one. Partitions and child tables are checked wherever they
-are, and no materialized view is readable by the service's login,
-since no wall can be put on one. Nothing else in the database may
-give a way round the wall: a foreign table with a tenant column, a
-mapping to another server, a function that runs with the rights of a
-role the wall doesn't hold, or a rule on such a role's table that
-reaches a tenant table. Anything that fails stops the service,
-naming what it found and the gap.
+A table that holds tenants' rows isn't served unless the wall is
+really on it. A service author's slip, such as a policy that was
+never forced, a key that leaves out the tenant, or a view or copy
+that sidesteps the policy, stops the service before it serves
+anything, naming the table and the slip, where it would otherwise
+quietly show one household another's rows.
 
 Example: a correctly walled table passes
 Given a notes table with the tenant in every key

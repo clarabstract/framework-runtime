@@ -2,9 +2,7 @@ Feature: transactions.all-or-nothing
 
 Everything one operation writes commits together. If the operation
 returns a declared error or fails in any other way, none of its
-writes remain. A handler leaves the transaction to the framework:
-an operation whose SQL commits or rolls back by itself is refused,
-and nothing it writes after that point is kept.
+writes remain.
 
 Background:
 Given an operation that writes a note and then a tag

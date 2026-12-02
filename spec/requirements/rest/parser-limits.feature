@@ -1,10 +1,8 @@
 Feature: rest.parser-limits
 
 The parameter parser can't be used to reach object prototypes or to
-exhaust the server. Keys named __proto__, constructor or prototype
-are refused, and the nesting depth, the number of keys and the
-length of any list are capped. Anything over a cap is refused as
-bad input before the operation runs.
+exhaust the server. A request that tries is refused as bad input
+before the operation runs.
 
 Scenario Outline: refused
 When a caller sends <query> to a query route

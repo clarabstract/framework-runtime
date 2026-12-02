@@ -1,12 +1,11 @@
 Feature: limits.request-body
 
-Every surface refuses a request body over the service's limit,
-which defaults to well below the libraries' own defaults, without
-parsing it, and answers in its own form for a body that is too
-large. The limit holds whether or not the request states its
-length. A request whose body hasn't fully arrived within the
-service's time limit, 30 seconds by default, is dropped. GraphQL
-refuses multipart uploads.
+A caller can't exhaust a service's memory, or tie it up, with a
+request body. What a surface will hold or parse of one is bounded,
+whether or not the request says how long it is, and a body that
+stops arriving doesn't keep its request open for long. The service's
+settings give both bounds, and the defaults suit a small service. A
+caller who goes over is told so in the surface's own form.
 
 Background:
 Given a service with a body limit of 1 MiB
