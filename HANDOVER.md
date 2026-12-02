@@ -610,3 +610,17 @@ before it changed anything).
   not answered on expansion. Also hers: reading the code (start with
   the tenant guard, the token check, node-http-refusal/src/admit.ts);
   a Node bug report for the http2 same-tick abort.
+
+## Resume point, 2026-12-02 pushed and cleaned (latest)
+
+- Owner asked: commit and push what there is, clean up, no npm
+  publish. Done: acceptance/ and this file committed and the solution
+  repo pushed to its private GitHub remote. Removed: finished review
+  probe folders in C:\agents\data (kept http2-review-probes),
+  acceptance/.pgdata and reports, temp files.
+- NOT pushed: the twelve runtime packages have no git remote. Asked
+  the owner whether to create private GitHub repos for them.
+  runtime-spikes is not a git repo.
+- Node crash: still aborts on 26.14.0. Reproduction posted, at the
+  owner's request, as a comment on nodejs/node#41458 (closed as
+  stale; same assertion).
