@@ -27,7 +27,8 @@ story:
              solution-spec.components.rest-surface,
              solution-spec.components.jsonrpc-surface,
              solution-spec.components.jwt-tenant-auth]
-          - [~, ~, {item: solution-spec.components.graphql-input-json-schema, span: 2}, ~,
+          - [{item: solution-spec.components.node-http-refusal, span: 2},
+             {item: solution-spec.components.graphql-input-json-schema, span: 2}, ~,
              solution-spec.components.auth0-membership-stub]
           - [{item: solution-spec.components.graphql-command-runner, span: 5},
              solution-spec.components.auth0]
@@ -37,7 +38,8 @@ story:
         subtitles:
           solution-spec.components.service-surfaces-host: the entry point; starts the service, routes requests
           solution-spec.components.graphql-surface: Yoga, registered documents
-          solution-spec.components.connect-surface: Connect and gRPC
+          solution-spec.components.connect-surface: Connect, gRPC-Web and GET
+          solution-spec.components.node-http-refusal: refuses before the body
           solution-spec.components.mcp-tools-surface: a tool per operation
           solution-spec.components.rest-surface: routes and OpenAPI
           solution-spec.components.jsonrpc-surface: methods and batches
@@ -52,7 +54,7 @@ story:
         labels:
           solution-spec.connections.host-runs-operations: prepares the service
           solution-spec.connections.host-mounts-graphql: /graphql
-          solution-spec.connections.host-mounts-connect: /rpc
+          solution-spec.connections.host-mounts-connect: /package.Service/
           solution-spec.connections.host-mounts-mcp: /mcp
           solution-spec.connections.host-mounts-rest: /api
           solution-spec.connections.host-mounts-jsonrpc: /jsonrpc
@@ -81,7 +83,7 @@ story:
               - solution-spec.components.rest-surface
               - solution-spec.components.jsonrpc-surface
         caption: >
-          Ten libraries, the Auth0 membership stub and two external
+          Eleven libraries, the Auth0 membership stub and two external
           services. Every surface makes the same call into the runner and
           checks the token itself. The handlers are the only code a
           service author writes.
@@ -206,8 +208,9 @@ story:
              solution-spec.components.mcp-tools-surface,
              solution-spec.components.rest-surface,
              solution-spec.components.jsonrpc-surface]
-          - [~, ~, {item: solution-spec.components.graphql-input-json-schema,
-                 span: 2}]
+          - [{item: solution-spec.components.node-http-refusal, span: 2},
+             {item: solution-spec.components.graphql-input-json-schema,
+              span: 2}]
         groups:
           - title: Surfaces
             items:
@@ -228,6 +231,7 @@ story:
           - solution-spec.components.rest-surface
           - solution-spec.components.jsonrpc-surface
           - solution-spec.components.graphql-input-json-schema
+          - solution-spec.components.node-http-refusal
       - block: requirements
         items:
           - requirements.graphql.registered-documents-only
@@ -269,29 +273,30 @@ story:
               - solution-spec.components.pg-tenant-guard
               - solution-spec.components.jwt-tenant-auth
             text: >
-              The host, the runner and the guard exist as an unreviewed
-              slice, with GraphQL still inside the host.
+              Built. No person has read any of the code yet.
           - title: Idempotency keys
             components: [solution-spec.components.graphql-command-runner]
             text: >
-              Before the other surfaces, so each one gets the key from the
-              schema when it's built.
-          - title: Connect
-            components:
-              - solution-spec.components.connect-surface
-          - title: MCP
+              Built before the other surfaces, so each one got the key
+              from the schema.
+          - title: The four other surfaces
             components:
               - solution-spec.components.graphql-input-json-schema
               - solution-spec.components.mcp-tools-surface
-              - solution-spec.components.auth0-membership-stub
-          - title: REST
-            components:
               - solution-spec.components.rest-surface
-          - title: JSON-RPC
-            components:
               - solution-spec.components.jsonrpc-surface
-      - block: requirements
-        items: [requirements.integrations.first-service]
+              - solution-spec.components.connect-surface
+              - solution-spec.components.auth0-membership-stub
+            text: >
+              Built side by side on 2 Dec, each reviewed on its own.
+              Connect serves everything but native gRPC.
+          - title: One refusal, and every surface mounted
+            components:
+              - solution-spec.components.node-http-refusal
+              - solution-spec.components.service-surfaces-host
+            text: >
+              The helpers each surface had copied moved into one library,
+              and the host now serves all five.
       - block: no-gos
 
   - title: What needs your decision
@@ -483,32 +488,6 @@ notes:
     alternative: >
       No tenant named outside MCP, so other surfaces only ever reach the
       default. Better only while nobody is in two tenants.
-  - key: http2-unspiked
-    kind: unresolved
-    on: solution-spec.components.connect-surface
-    level: high
-    text: >
-      Decided on 1 Dec: over HTTP/2 a refusal ends only its own stream,
-      with the full refusal and then a reset, and the connection stays
-      open. {requirements.auth.refused-before-body} now says the request
-      is ended, not the connection. Still open: nothing has been tested
-      over HTTP/2. The spike runs before the Connect step, and the gRPC
-      rows are added to that requirement after it.
-  - key: handler-ends-transaction
-    kind: choice
-    level: high
-    on: requirements.transactions.all-or-nothing
-    text: >
-      A handler whose SQL commits by itself is refused afterwards, but
-      what it wrote before or after that commit stays. Handlers are
-      trusted and one that issues its own COMMIT is not a slip anyone
-      makes by accident, so on 1 Dec the read-only-by-default login
-      that closed this came out with the rest of the simplification,
-      and so did the two cases that tested it.
-    alternative: >
-      Keep the login read-only by default. It closes the hole and costs
-      every service a migration line and a startup refusal that a
-      freshly made hosted database trips.
   - key: one-operation-per-document
     kind: choice
     on: requirements.graphql.one-operation-per-document
@@ -535,30 +514,70 @@ notes:
     alternative: >
       A bare ID string on Connect too. Simpler now, and expansion later
       needs a second field beside it.
-  - key: statements-as-problems
+  - key: shared-refusal-library
+    kind: choice
+    on: solution-spec.components.node-http-refusal
+    text: >
+      A new component, added on 2 Dec without asking. The four new
+      surfaces were built side by side and each copied the refusal and
+      body-limit helpers that lived in the GraphQL surface. They now sit
+      in one library that depends on nothing but Node.
+    alternative: >
+      Leave them in the GraphQL surface. One package fewer, but every
+      other surface would install GraphQL Yoga to refuse a request.
+  - key: stub-matches-user-id
     kind: choice
     level: high
+    on: solution-spec.components.auth0-membership-stub
     text: >
-      Ten protective requirements state the harm and who causes it,
-      as you asked on 1 Dec, with the numbers left to their cases.
-      Contracts a caller codes against are exact, as before. The code
-      was then simplified to match, with your go-ahead: a refusal now
-      closes the connection where it used to read and discard the body
-      for a second, so a caller who is mid-upload may see a reset and
-      not the 401 or, for a body over the limit, the 413 (you chose
-      on 2 Dec to drop that promise and keep the code simple); and the
-      startup check lost what only mattered against hostile handler
-      SQL (rights to create objects or temporary ones, server file
-      readers, the activity view, grants to add triggers or reference,
-      definer functions and rules, foreign tables and server mappings,
-      the look-alike policy rule, the pinned search path). The check
-      on a login that may truncate stays: truncating skips the wall,
-      and granting every right on a table is an easy slip. A
-      service's database needs no extra migration lines. The cases
-      for what came out are gone.
+      The stub knows the owner by Auth0's own user ID, held in a secret,
+      and never by email. Auth0's "email verified" flag only repeats what
+      the identity provider said, so a careless provider vouching for
+      your address would have got the household. You set your Auth0 user
+      ID when you install it. It has not run inside real Auth0.
     alternative: >
-      Keep the statements exact and the checks in. Better against a
-      handler written to get round the wall, which the plan rules out.
+      Match a verified email. Easier to set up, and only as safe as every
+      login connection the tenant ever enables.
+  - key: surfaces-as-built
+    kind: choice
+    on: solution-spec.components.rest-surface
+    text: >
+      Choices the plan left open, made while building. REST routes are
+      `/api/<operation>`: a query takes GET or POST, a mutation POST
+      only; the OpenAPI document is at `/api/openapi.json` and needs a
+      token; an unknown JSON key is bad input; a list of input objects
+      can only be sent as JSON. JSON-RPC is at `/jsonrpc`, runs a batch
+      one call at a time, and caps it at 20 with no setting. MCP refuses
+      batches, which its spec dropped, and takes the tenant argument as
+      plain text listing the caller's tenants. Connect accepts and sends
+      no compression. Input types that contain themselves, such as a
+      filter with `and` and `or`, are refused when the service starts,
+      because the plan writes input schemas out in full.
+    alternative: >
+      Any of these can change; none is hard to reverse yet, because no
+      caller exists.
+  - key: empty-result-not-found
+    kind: choice
+    on: requirements.errors.codes-per-surface
+    text: >
+      An empty result means not found only when the operation returns
+      one entity. A nullable list, value or enum that comes back empty is
+      an ordinary success on every surface. Before 2 Dec all of them
+      were answered as not found.
+    alternative: >
+      Treat every empty result as not found. One rule, and wrong for an
+      operation that takes no ID.
+  - key: links-loaded-in-full
+    kind: unresolved
+    on: solution-spec.components.graphql-command-runner
+    text: >
+      A handler has to return every required field of a linked entity,
+      at any depth, because a GraphQL caller may select any of them and
+      nothing loads a link later. The other four surfaces only ever send
+      the link's ID. Left as it is. The ways out are letting a handler
+      return only the ID (a GraphQL caller selecting more then gets an
+      internal error), resolvers that load links on demand, or typing
+      links as ID fields in service specs.
 
 attention:
   - on: solution-spec.components.pg-tenant-guard.does-not
@@ -601,7 +620,7 @@ attention:
     why: Every operation on every surface runs through it.
   - on: solution-spec.components.connect-surface
     level: high
-    why: Its generator has faults the adapter must cover; this is next to build.
+    why: Its generator has faults the adapter covers.
   - on: requirements.tenancy
     level: high
     why: These four define what the wall guarantees.

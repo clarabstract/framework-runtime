@@ -43,7 +43,6 @@ components:
       - requirements.tenancy.privileged-login-refused
       - requirements.tenancy.caller-in-transaction
       - requirements.transactions.reads-cannot-write
-      - requirements.integrations.first-service
     why-separate: >
       A different trust boundary: the tenant wall is the part whose
       failure leaks data, so it is reviewed and tested on its own. Its
@@ -66,6 +65,8 @@ components:
       - checking for the user before the tenant
       - moving a caller into another tenant its token lists
       - the scopes handed on with the caller
+      - turning a check's result into a caller or a refusal
+      - logging a check that failed, without flooding the log
       - mapping each provider's claims to the caller
       - a local token issuer for development and tests
       - plain-http keys and that issuer only in a named mode
@@ -80,7 +81,6 @@ components:
       - requirements.auth.caller-from-token
       - requirements.auth.refused-before-body
       - requirements.auth.scope-by-effect
-      - requirements.integrations.first-service
     why-separate: >
       A different trust boundary, and a change of token provider
       changes only this component and its claims mapping
@@ -108,6 +108,9 @@ components:
       - declared errors as the payload's error list
       - the wire forms of IDs and the framework's scalars
       - the generated response for each operation
+      - that response as a plain result, each link as its ID
+      - a service's schema and operations, with no database
+      - when an empty result means not found
       - refusing response shapes not every surface can carry
       - the table of each outcome's code on each surface
       - hiding the details of unexpected failures
@@ -133,7 +136,6 @@ components:
       - requirements.values.wire-forms
       - requirements.responses.same-everywhere
       - requirements.responses.unsupported-shapes-refused
-      - requirements.integrations.first-service
     why-separate: >
       Every surface depends on it and none of their protocols does,
       so it changes at its own rate and is tested without HTTP
@@ -149,6 +151,9 @@ components:
       - routing each request to its surface
       - refusing a tokenless request to a path no surface serves
       - how long a request may take to arrive
+      - listening for HTTP/1.1, HTTP/2 or both, each on its own port
+      - how long an HTTP/2 call may run and a connection sit idle
+      - how many calls one HTTP/2 connection may have open
       - no go-ahead for a body until a surface has checked the token
       - hiding the details of failures outside an operation
       - keeping callers' tokens out of the log
@@ -165,7 +170,6 @@ components:
       - requirements.limits.request-body
       - requirements.errors.no-internals
       - requirements.mcp.login-discovery
-      - requirements.integrations.first-service
     why-separate: >
       It is the only piece that knows every surface and the process,
       and it changes with the deployment rather than with any one
@@ -228,7 +232,6 @@ components:
       - requirements.errors.codes-per-surface
       - requirements.limits.request-body
       - requirements.responses.same-everywhere
-      - requirements.integrations.first-service
     why-separate: >
       It wraps a protocol library and a code generator that change on
       their own schedule, and its interface names no framework nouns
@@ -263,7 +266,6 @@ components:
       - requirements.errors.codes-per-surface
       - requirements.limits.request-body
       - requirements.responses.same-everywhere
-      - requirements.integrations.first-service
     why-separate: >
       It wraps the MCP SDK, which changes on its own schedule along
       with the MCP auth spec
@@ -326,6 +328,29 @@ components:
     why-separate: >
       A different protocol with rules of its own on batches, and no
       dependency on any other adapter
+  node-http-refusal:
+    kind: library
+    action: build
+    purpose: >
+      Refuses a Node HTTP request without reading its body
+    owns:
+      - answering a refusal and then closing the connection
+      - over HTTP/2, ending only the refused call
+      - one request at a time on a connection, and how many may wait
+      - no go-ahead for a body until its caller has been checked
+      - reading a body up to a limit, stated length or not
+      - the default request body limit
+      - reading a request's headers, path and media types
+    does-not:
+      - verify tokens
+      - speak any surface's protocol
+      - decide what a refusal says
+    requirements:
+      - requirements.auth.refused-before-body
+      - requirements.limits.request-body
+    why-separate: >
+      The host and all five surfaces need the same connection
+      handling, and it names no framework nouns
   graphql-input-json-schema:
     kind: library
     action: build
@@ -360,7 +385,6 @@ components:
       - serve any other service's roles
     requirements:
       - requirements.memberships.fixed-household
-      - requirements.integrations.first-service
     why-separate: >
       A different trust boundary: it runs inside the token issuer, not
       in the service, and the membership store replaces it whole
@@ -501,6 +525,36 @@ connections:
     to: components.jwt-tenant-auth
     uses: [authenticate a request's headers]
     contract-owner: components.jwt-tenant-auth
+  host-refuses:
+    from: components.service-surfaces-host
+    to: components.node-http-refusal
+    uses: [refuse and close, take requests in turn]
+    contract-owner: components.node-http-refusal
+  graphql-refuses:
+    from: components.graphql-surface
+    to: components.node-http-refusal
+    uses: [refuse and close, read a bounded body]
+    contract-owner: components.node-http-refusal
+  connect-refuses:
+    from: components.connect-surface
+    to: components.node-http-refusal
+    uses: [refuse and close]
+    contract-owner: components.node-http-refusal
+  mcp-refuses:
+    from: components.mcp-tools-surface
+    to: components.node-http-refusal
+    uses: [refuse and close]
+    contract-owner: components.node-http-refusal
+  rest-refuses:
+    from: components.rest-surface
+    to: components.node-http-refusal
+    uses: [refuse and close, read a bounded body]
+    contract-owner: components.node-http-refusal
+  jsonrpc-refuses:
+    from: components.jsonrpc-surface
+    to: components.node-http-refusal
+    uses: [refuse and close, read a bounded body]
+    contract-owner: components.node-http-refusal
   mcp-describes-inputs:
     from: components.mcp-tools-surface
     to: components.graphql-input-json-schema
@@ -538,7 +592,7 @@ connections:
 constraints:
   typescript-on-node:
     statement: >
-      TypeScript throughout, on Node 22.15 or later with no HTTP
+      TypeScript throughout, on Node 22.18 or later with no HTTP
       framework: Node's built-in http and a dispatch that only routes
   one-contract:
     statement: >
@@ -611,9 +665,10 @@ constraints:
     statement: >
       Built in this order: the host and the GraphQL surface, with the
       command runner, the tenant guard and token checks under them;
-      then idempotency keys in the runner; then Connect; then the
-      input JSON Schema converter and MCP, with the membership stub;
-      then REST; then JSON-RPC
+      then idempotency keys in the runner; then the input JSON Schema
+      converter; then MCP, REST, JSON-RPC and Connect side by side,
+      with the membership stub; then the shared refusal library and
+      every surface mounted in the host
   first-service:
     statement: >
       The first service to run on it is media-wishlist-service, from

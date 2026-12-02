@@ -37,7 +37,7 @@ Examples:
 | Connect  | a GET with an invalid message          |
 | GraphQL  | a GET with query text that can't parse |
 
-Scenario Outline: the refusal ends the connection
+Scenario Outline: over HTTP/1.1 the refusal ends the connection
 Given a client with no token that states a 100 MiB body
 When it starts sending the body to <surface>
 Then the service closes the connection within a second
@@ -59,6 +59,13 @@ Given a client with no token
 When it sends 10,000 GraphQL requests on one connection at once
 Then it gets no more than one answer, the unauthenticated one
 And the service closes the connection within a second
+And no operation runs
+
+Example: over HTTP/2 the refusal ends only its call
+Given a client with no token that states a 100 MiB body
+When it starts sending the body to GraphQL over HTTP/2
+Then it gets the unauthenticated answer and that call is ended
+And a second call on the same connection is still answered
 And no operation runs
 
 Scenario Outline: asking before sending
