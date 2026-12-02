@@ -109,6 +109,9 @@ components:
       - the wire forms of IDs and the framework's scalars
       - the generated response for each operation
       - that response as a plain result, each link as its ID
+      - taking a link from a handler as an ID or a whole entity
+      - refusing a document that reads past a link's ID
+      - refusing a document too large or too deep to check
       - a service's schema and operations, with no database
       - when an empty result means not found
       - refusing response shapes not every surface can carry
@@ -128,6 +131,7 @@ components:
       - requirements.idempotency.retry-returns-first-result
       - requirements.transactions.reads-cannot-write
       - requirements.graphql.one-operation-per-document
+      - requirements.graphql.links-are-ids
       - requirements.auth.caller-from-token
       - requirements.auth.roles-allowed
       - requirements.auth.scope-by-effect

@@ -235,6 +235,7 @@ story:
       - block: requirements
         items:
           - requirements.graphql.registered-documents-only
+          - requirements.graphql.links-are-ids
           - requirements.connect.served-three-ways
           - requirements.connect.stable-numbers
           - requirements.mcp.tool-per-operation
@@ -567,17 +568,6 @@ notes:
     alternative: >
       Treat every empty result as not found. One rule, and wrong for an
       operation that takes no ID.
-  - key: links-loaded-in-full
-    kind: unresolved
-    on: solution-spec.components.graphql-command-runner
-    text: >
-      A handler has to return every required field of a linked entity,
-      at any depth, because a GraphQL caller may select any of them and
-      nothing loads a link later. The other four surfaces only ever send
-      the link's ID. Left as it is. The ways out are letting a handler
-      return only the ID (a GraphQL caller selecting more then gets an
-      internal error), resolvers that load links on demand, or typing
-      links as ID fields in service specs.
 
 attention:
   - on: solution-spec.components.pg-tenant-guard.does-not
