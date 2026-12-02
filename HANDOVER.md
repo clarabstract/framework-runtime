@@ -611,7 +611,7 @@ before it changed anything).
   the tenant guard, the token check, node-http-refusal/src/admit.ts);
   a Node bug report for the http2 same-tick abort.
 
-## Resume point, 2026-12-02 pushed and cleaned (latest)
+## Resume point, 2026-12-02 pushed and cleaned
 
 - Owner asked: commit and push what there is, clean up, no npm
   publish. Done: acceptance/ and this file committed and the solution
@@ -624,3 +624,30 @@ before it changed anything).
 - Node crash: still aborts on 26.14.0. Reproduction posted, at the
   owner's request, as a comment on nodejs/node#41458 (closed as
   stale; same assertion).
+
+## Resume point, 2026-12-02 packages public, spikes gone (latest)
+
+- The owner made the twelve runtime packages public on GitHub, one
+  repo each under `clarabstract`, MIT licensed, all on `main`. Ten
+  are pushed. `service-surfaces-host` and `auth0-membership-stub`
+  were refused by GitHub's limit on creating repositories quickly:
+  both are committed locally with no remote. Create them with
+  `gh repo create clarabstract/<name> --public --source . --remote
+  origin --push` and check they're up before saying so.
+- Nothing is on npm and every `package.json` is still `private`. The
+  packages depend on each other by local folder path.
+- Pointers to local folders (the ideas vault, this plan, the spikes)
+  were removed from the packages' READMEs and one source comment.
+  They remain in the public git history; the owner was told and has
+  not asked for a rewrite.
+- `C:gents\packagesuntime-spikes` is deleted, at the owner's
+  request. The two HTTP/2 write-ups were copied whole into
+  `SPIKES.md` first. STATUS.md and older sections here still name
+  paths in it.
+- Node crash (nodejs/node#41458): reopening failed, since only the
+  issue's author or a maintainer can. Three one-time cloud runs
+  check back and report, posting nothing: 2026-12-16, 2027-02-02
+  and 2027-06-02, at https://claude.ai/code/routines. If nobody has
+  answered, the run drafts a new issue for the owner to file.
+- Still waiting on the owner: whether to plan link expansion next,
+  and when to build media-wishlist-service (not yet).
