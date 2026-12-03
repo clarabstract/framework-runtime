@@ -648,7 +648,7 @@ before it changed anything).
 - Still waiting on the owner: whether to plan link expansion next,
   and when to build media-wishlist-service (not yet).
 
-## Resume point, 2026-12-03 media-wishlist-service built, unreviewed (latest)
+## Resume point, 2026-12-03 media-wishlist-service built, unreviewed
 
 The owner said (2 Dec evening) to build the wishlist service
 "optimistically" overnight on likely answers, so the earlier "do not build
@@ -685,3 +685,37 @@ done: reviewed or approved the plan revision.
   with a `TitleTaken` detail.
 - A test of the paging fix hangs rather than fails if the cursor condition
   is broken.
+
+## Resume point, 2026-12-03 wishlist plan revision approved (latest)
+
+The owner reviewed and approved the media-wishlist plan revision; it is
+committed and pushed (`clarabstract/media-wishlist`, 8c39acd). The four
+findings are gone. What changed against the section above:
+
+- `requirements.fetch.by-status` is removed; `manage.list` now covers the
+  script reading the combined list. The built service's optional status
+  filter is an extra the plan doesn't need; its `spec/schema.graphql` still
+  cites the removed requirement (lines ~72 and ~27): fix when the service
+  spec is next revisited. Three older requirement files still use the dead
+  statuses `pending`/`failed` (separate planner change).
+- New constraint `auth0-checked-first`: a real Auth0 tenant check comes
+  first (sign-in from claude.ai and Claude Code, then the script credential,
+  then household and role in tokens; confirm the token limit and lifetime).
+- A status diagram was added to the review page. The owner said new to
+  obtained is rare; the arrow is labelled so.
+- Her cases for `access.separate-roles` are marked reviewed again.
+- Open: the stale "its cases need your review" attention text on that
+  requirement in `review/presentation.yaml`; the owner's decision on
+  pushing `media-wishlist-service`; first-service holdout cases (hers to
+  allow); hosting; the skill (no spec yet); Auth0 setup.
+- Skill (`clarabstract/solution-planner`, branch `review-page`), pushed:
+  using a proposed answer fills the answer box; map renderer fixes (crash on
+  opposite arrows, `both: true` arrows, `kind: states` maps and legend);
+  the planner now draws a state diagram for constrained lifecycles.
+  The skill folder under `~/.claude/skills` is a junction to
+  `C:\agents\skills\solution-planner`: start the review server and its
+  wake command with the real `C:\agents\skills` path, or the wake script
+  exits silently. Start the review server with
+  `--wake-command "node C:\agents\skills\solution-planner\scripts\wake-claude-code.mjs"`
+  and `--allow-host glorbius.laperm-harmonic.ts.net`, port 8788; tailnet
+  port 8443 proxies it.
