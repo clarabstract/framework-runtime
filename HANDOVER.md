@@ -625,7 +625,7 @@ before it changed anything).
   owner's request, as a comment on nodejs/node#41458 (closed as
   stale; same assertion).
 
-## Resume point, 2026-12-02 packages public, spikes gone (latest)
+## Resume point, 2026-12-02 packages public, spikes gone
 
 - The owner made the twelve runtime packages public on GitHub, one
   repo each under `clarabstract`, MIT licensed, all on `main`, all
@@ -647,3 +647,41 @@ before it changed anything).
   answered, the run drafts a new issue for the owner to file.
 - Still waiting on the owner: whether to plan link expansion next,
   and when to build media-wishlist-service (not yet).
+
+## Resume point, 2026-12-03 media-wishlist-service built, unreviewed (latest)
+
+The owner said (2 Dec evening) to build the wishlist service
+"optimistically" overnight on likely answers, so the earlier "do not build
+media-wishlist-service until the owner says" is lifted. What she has NOT
+done: reviewed or approved the plan revision.
+
+- Plan, `C:\agents\solutions\media-wishlist`: four findings written
+  (built on the runtime; sign-in and service credentials; MCP and Connect
+  only on HTTP/1.1; generated Connect contract replaces the 9 Nov baseline)
+  and a planner revision made in place, UNCOMMITTED and unapproved, findings
+  still present. Review page needs the review server started again (it was
+  reaped for memory): `node review-server.mjs C:\agents\solutions\media-wishlist
+  --port 8788 ...`, tailnet port 8443 is already proxied to 8788. One note
+  is hers to overrule: GraphQL, REST and JSON-RPC switched off. Most worth
+  checking: the reworded `access.separate-roles` (rated high).
+- Service, `C:\agents\packages\media-wishlist-service`: built by an
+  implementer that never saw a case; 90 tests passing (builder's report,
+  not re-run by me); Opus code review found no isolation or access defect;
+  its findings fixed. Eight commits ahead of `origin/main`, NOT pushed (the
+  repo's origin is `clarabstract/media-wishlist-service`, which may not
+  exist). `OPEN-QUESTIONS.md` in the package lists the choices the spec left
+  open (empty `statuses` = nothing, titles at most 500 characters, page
+  50/100, markItemObtained needs an idempotency key to retry).
+- New Connect contract: `contract/media_wishlist.proto`. The owner updates
+  the script's caller from it. The two old error behaviours still hold.
+- Not done: the runtime's pending first-service holdout cases (my command
+  searching `acceptance/` was blocked by the classifier; wiring them means
+  seeing case text, so it is the owner's call); real Auth0 (scopes
+  `media-wishlist:read` and `:write` must be granted to both clients); any
+  deployment; the skill (no spec yet); the stale `pending`/`failed` statuses
+  in three older requirement files (separate planner change).
+- Spec-stage note: the `AddItem` comment in the proto says the existing item
+  "comes back", but on Connect it comes back as a `failed_precondition`
+  with a `TitleTaken` detail.
+- A test of the paging fix hangs rather than fails if the cursor condition
+  is broken.
