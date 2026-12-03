@@ -686,7 +686,7 @@ done: reviewed or approved the plan revision.
 - A test of the paging fix hangs rather than fails if the cursor condition
   is broken.
 
-## Resume point, 2026-12-03 wishlist plan revision approved (latest)
+## Resume point, 2026-12-03 wishlist plan revision approved
 
 The owner reviewed and approved the media-wishlist plan revision; it is
 committed and pushed (`clarabstract/media-wishlist`, 8c39acd). The four
@@ -719,3 +719,33 @@ findings are gone. What changed against the section above:
   `--wake-command "node C:\agents\skills\solution-planner\scripts\wake-claude-code.mjs"`
   and `--allow-host glorbius.laperm-harmonic.ts.net`, port 8788; tailnet
   port 8443 proxies it.
+
+## Resume point, 2026-12-03 deployment setup finding written (latest)
+
+The owner wants Auth0 setup automated generically (a new public package,
+OpenTofu, local state under `C:\agents\data\<name>\`, one apply for Auth0,
+Cloud Run and Neon, a manifest generated from the service). A finding is in
+`findings/deployment-setup-package.md`: the framework-runtime plan is
+UNUSABLE until the solution-planner revises it (new session; restart there and
+run `/remote-control`). Decisions still hers: custom domain or `run.app`
+(fixed into each Auth0 API), a max-instance cap (now only a cost cap),
+whether Neon's beta provider is acceptable, the package name
+(`service-deployment-setup` suggested). She is setting up Google Cloud.
+
+- Pooler result: `pg-tenant-guard`'s database tests were run through a Neon
+  `-pooler` endpoint (97 tests; 84 pass; the 13 failures are the
+  `findWallGaps` tests, which can't run on Neon because its admin role can't
+  set `app.*` role defaults). The guard works through the transaction-mode
+  pooler for handlers; the startup wall-gap check and migrations should use
+  the direct connection. The guard README's "Connection poolers" section and
+  one test assertion were updated (`e151134`). The plan's "no pooler" line
+  (`spec/solution-spec.yaml:420-421`) is the planner's to relax.
+- The tests have an external-database mode (`GUARD_TEST_ADMIN_URL` direct,
+  `GUARD_TEST_APP_URL` pooled); see that package's README.
+- Auth0: tenant created by the owner (name kept out of repos);
+  `media-wishlist-service/AUTH0-SETUP.md` and `scripts/check-auth0.mjs` are
+  the checklist and checker; `jwt-tenant-auth` now allows 300 s of clock
+  drift on the 24 h expiry cap. Auth0's default 24 h lifetime works.
+- Hosting is decided in her vault (`ideas/framework/how-it-works/deployment.md`
+  and `storage.md`): Cloud Run scale to zero, Neon, Sablier at home.
+- `media-wishlist-service` is pushed and public. Commits go to `main` only.
