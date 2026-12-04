@@ -10,14 +10,18 @@ problem: >
   out slightly different and slightly wrong. A service author wants
   to write a GraphQL schema, entity specs and operation handlers and
   get a running service. Success means media-wishlist-service runs on
-  it with no code written per surface.
+  it with no code written per surface, and is put online, sign-in
+  included, by one run of a setup any later service can use too.
 budget: About a week of review, spread over the build
 stakes: >
   A fault in the tenant wall or the token check exposes one
   household's data to another household, or to anyone on the
   internet, and it does so in every service built on the runtime.
   The first service only holds a wishlist, but later services with
-  personal data will run on the same code unchanged.
+  personal data will run on the same code unchanged. A setup that
+  lets the wrong caller get a token, or leaves a credential lying
+  around, does the same harm from outside the code; one that runs
+  up a bill costs money the owner has ruled out spending.
 
 components:
   pg-tenant-guard:
@@ -163,6 +167,9 @@ components:
       - keeping callers' tokens out of the log
       - the login discovery document, at the address the settings give
       - switching a surface off for one service
+      - the startup wall check on its own direct database connection
+      - describing a service's name, scopes, roles and settings
+        without starting it
     does-not:
       - run operations itself
       - serve any surface itself
@@ -174,6 +181,9 @@ components:
       - requirements.limits.request-body
       - requirements.errors.no-internals
       - requirements.mcp.login-discovery
+      - requirements.tenancy.unguarded-table-refused
+      - requirements.tenancy.privileged-login-refused
+      - requirements.deploy.one-run-from-code
     why-separate: >
       It is the only piece that knows every surface and the process,
       and it changes with the deployment rather than with any one
@@ -376,8 +386,8 @@ components:
     kind: script
     action: build
     purpose: >
-      Puts one fixed household membership into the first service's
-      tokens until the membership store exists
+      Puts one fixed household membership into the tokens of the
+      service it is installed for, until the membership store exists
     owns:
       - the fixed user ID for each known login
       - the fixed household and its roles
@@ -392,6 +402,47 @@ components:
     why-separate: >
       A different trust boundary: it runs inside the token issuer, not
       in the service, and the membership store replaces it whole
+  service-deployment-setup:
+    kind: script
+    action: build
+    purpose: >
+      Puts one service built on the runtime online from its own code
+    owns:
+      - the service's address, worked out before anything exists
+      - an optional custom domain, fixed before the first run
+      - the service's API, scopes and roles in Auth0
+      - the owner's app, the script's app and what each may call
+      - installing the membership stub's Actions for the service
+      - the Auth0 tenant settings MCP sign-in needs
+      - the Cloud Run service, scaled to zero, and its caps
+      - the stop that keeps a Google Cloud project within its free tier
+      - the Neon project and the role that owns the tables
+      - the service's login, made without a way past the wall
+      - the pooled database address for handlers, the direct one for
+        migrations and the startup wall check
+      - the service's credentials, kept where the service reads them
+        and nowhere else
+      - running the service's own migrations
+      - checking from outside who can get a token the service accepts
+    does-not:
+      - change the service's handlers, schema or migrations
+      - keep a credential past a run, or write one into its state
+      - issue tokens
+      - store memberships
+      - give a service roles the membership stub doesn't give
+      - create the Auth0 tenant, the Google Cloud project, the Neon
+        account or the credentials it runs with
+      - build the service's image
+    requirements:
+      - requirements.deploy.one-run-from-code
+      - requirements.deploy.audience-is-address
+      - requirements.deploy.only-intended-callers
+      - requirements.deploy.no-credential-kept
+      - requirements.deploy.stays-free
+    why-separate: >
+      A different rate of change: it follows three vendors' APIs and
+      pricing, not the runtime, and nothing in a running service
+      imports it
   auth0:
     kind: service
     action: external
@@ -402,10 +453,12 @@ components:
       - published signing keys
       - client-credential tokens for scripts
       - running the stub's code when it issues a token
+      - a management API that sets up APIs, apps, grants and Actions
     replace-with: >
       Any OpenID Connect provider that can add custom claims, such as
       a self-run Better Auth service, changing only the claims
-      mapping, the trusted issuer list and the stub
+      mapping, the trusted issuer list, the stub and the setup's
+      sign-in part
   postgres:
     kind: service
     action: external
@@ -417,12 +470,30 @@ components:
       - row-level security, including restrictive and forced policies
       - transaction-local settings
       - read-only transactions
-      - a session of its own per connection, with no pooler that
-        hands a connection on between transactions
+      - a session of its own per connection for migrations and the
+        startup wall check
+      - for handlers, either a session of their own or a pooler that
+        hands a connection on only between transactions
     replace-with: >
       Any Postgres 15 or later host by changing the connection
-      string; a database without row-level security would mean a new
-      tenant guard and new policies
+      string, and the setup's database part if it is hosted
+      elsewhere than Neon; a database without row-level security
+      would mean a new tenant guard and new policies
+  google-cloud:
+    kind: service
+    action: external
+    purpose: Runs each hosted service's container
+    location: https://cloud.google.com/run
+    relied-on-for:
+      - running a container only while it has requests
+      - an address per service that can be worked out in advance
+      - a cap on how many copies of a service run at once
+      - holding the service's credentials where only it reads them
+      - telling a program when a project's spending crosses a budget
+    replace-with: >
+      Any host that runs a container at scale to zero behind a fixed
+      HTTPS address, such as Fly.io or the home server behind
+      Sablier, changing only the setup's hosting part
 
 connections:
   host-runs-operations:
@@ -592,6 +663,38 @@ connections:
     to: components.auth0
     uses: [add claims to a token being issued]
     contract-owner: components.auth0
+  setup-describes-service:
+    from: components.service-deployment-setup
+    to: components.service-surfaces-host
+    uses: [describe a service without starting it]
+    contract-owner: components.service-surfaces-host
+  setup-installs-stub:
+    from: components.service-deployment-setup
+    to: components.auth0-membership-stub
+    uses: [the stub's code, the secrets it reads]
+    contract-owner: components.auth0-membership-stub
+  setup-configures-auth0:
+    from: components.service-deployment-setup
+    to: components.auth0
+    uses:
+      - set up an API, its scopes, apps and grants
+      - install and bind Actions
+      - change tenant settings
+      - get tokens to check the result
+    contract-owner: components.auth0
+  setup-hosts-service:
+    from: components.service-deployment-setup
+    to: components.google-cloud
+    uses:
+      - run the service's image with caps
+      - store the service's credentials
+      - stop the service when the budget is spent
+    contract-owner: components.google-cloud
+  setup-creates-database:
+    from: components.service-deployment-setup
+    to: components.postgres
+    uses: [create a project, roles and the service's login]
+    contract-owner: components.postgres
 
 constraints:
   typescript-on-node:
@@ -672,11 +775,28 @@ constraints:
       then idempotency keys in the runner; then the input JSON Schema
       converter; then MCP, REST, JSON-RPC and Connect side by side,
       with the membership stub; then the shared refusal library and
-      every surface mounted in the host
+      every surface mounted in the host; then the deployment setup
   first-service:
     statement: >
       The first service to run on it is media-wishlist-service, from
       its spec as it stands, against a stub membership store
+  hosting:
+    statement: >
+      A hosted service runs on Google Cloud Run, scaled to zero, with
+      its database on Neon and its tokens from Auth0, each on its free
+      plan. Its address is Cloud Run's own run.app address unless the
+      service names a custom domain.
+  setup-with-opentofu:
+    statement: >
+      Setup is OpenTofu 1.11 or later, using only what Terraform 1.11
+      also supports apart from state encryption. Neon's beta provider
+      is allowed. The state stays on the owner's machine in a folder
+      under C:\agents\data\, never in a repo; it may move later.
+  setup-is-public:
+    statement: >
+      The setup is a public MIT package named
+      service-deployment-setup, and names no particular service,
+      tenant or account
 
 no-gos:
   generated-ui:
@@ -737,3 +857,7 @@ no-gos:
     statement: >
       An audit record of every command, saying who ran what, in which
       tenant and when. Wanted, and planned after the first build.
+  home-server-setup:
+    statement: >
+      Setting a service up on the home server; the setup covers the
+      hosted path only

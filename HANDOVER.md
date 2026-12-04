@@ -720,7 +720,7 @@ findings are gone. What changed against the section above:
   and `--allow-host glorbius.laperm-harmonic.ts.net`, port 8788; tailnet
   port 8443 proxies it.
 
-## Resume point, 2026-12-03 deployment setup finding written (latest)
+## Resume point, 2026-12-03 deployment setup finding written
 
 The owner wants Auth0 setup automated generically (a new public package,
 OpenTofu, local state under `C:\agents\data\<name>\`, one apply for Auth0,
@@ -749,3 +749,79 @@ whether Neon's beta provider is acceptable, the package name
 - Hosting is decided in her vault (`ideas/framework/how-it-works/deployment.md`
   and `storage.md`): Cloud Run scale to zero, Neon, Sablier at home.
 - `media-wishlist-service` is pushed and public. Commits go to `main` only.
+
+## Resume point, 2026-12-03 deployment setup revision drafted (latest)
+
+Cleanup the owner asked for is done: the scheduled task "Resume
+framework-runtime orchestration" is deleted, and so is
+`~/.config/neon/credentials.json` (only `anonymous_id` is left there).
+The owner deletes the Neon `pooler-test` project herself.
+
+The owner answered the finding's four decisions (3 Dec): run.app by
+default with an optional custom domain per service; stay on the free
+tiers "whatever that takes"; Neon's beta provider is fine; the package
+is `service-deployment-setup`.
+
+The planner revision is written IN PLACE, UNCOMMITTED and unapproved
+(`git diff` plus the new `spec/requirements/deploy/`). The finding stays
+until she approves. Review page: port 8787, `?changes=uncommitted`
+(server still runs from the frozen skill copy `live-skill-3`, wake
+command forks an old session; questions may get a weak answer).
+
+- New component `service-deployment-setup` (script) and external
+  `google-cloud`; five new connections; constraints `hosting`,
+  `setup-with-opentofu`, `setup-is-public`; no-go `home-server-setup`;
+  `problem`, `stakes`, `build-order` extended.
+- New requirements `deploy.one-run-from-code`, `.audience-is-address`,
+  `.only-intended-callers` (high), `.no-credential-kept` (high),
+  `.stays-free`. Their cases are drafts; the two high ones need her review.
+- Pooler relaxed: `postgres.relied-on-for` now allows a transaction-mode
+  pooler for handlers, direct connection for migrations and the startup
+  wall check. Knock-on: `service-surfaces-host` gains two owns lines (the
+  wall check on its own direct connection; describing a service without
+  starting it) and three requirements. That is a change to built code.
+- Free tier: the plan's mechanism is a Cloud Run spend cap ($1 list
+  price, chosen by the owner 3 Dec 12:02, all services in one project), concurrency 1, max 3 instances,
+  1 vCPU / 512 MiB, Neon 0.25 CU, newest image only, one secret per
+  service; two services per Auth0 Free tenant. Sources are in the notes
+  `free-by-spend-cap` and `free-not-guaranteed` in
+  `review/presentation.yaml`.
+- Hers to decide: `free-not-guaranteed` (accept a possible cents-sized
+  bill after a flood, or not); the other choices are overrulable notes.
+- The renderer warns: 25 of 121 items high (aim one in seven). Not checked
+  what it was before this revision.
+- Don't build `service-deployment-setup` yet. On approval: commit, delete
+  the finding, remove settled notes, mark the deploy high cases reviewed.
+
+### Update, 2026-12-04 04:20 UTC: her review applied, still uncommitted
+
+She accepted every note in this revision, answered `free-not-guaranteed`
+"try it and see", and marked the cases of both high deploy requirements
+reviewed. One overrule, applied: `memberships.fixed-household` now gives
+the household to tokens for the service the stub is installed for (not
+"the first service"), and the stub's purpose says the same; its cases
+need her review again because the statement changed. Outcomes are
+written in `review/answers.yaml`. Waiting for her go-ahead to commit;
+on commit, delete the finding and remove the settled notes.
+
+## Resume point, 2026-12-04 deployment setup revision approved and committed (latest)
+
+She approved the revision (3 Dec, 8:16 PM Pacific), including the reworded
+`memberships.fixed-household`. Committed locally, not pushed. The seven
+settled notes of this revision are removed from `review/presentation.yaml`;
+`image-not-built` (left-out) stays. Older accepted notes from earlier
+revisions were left as they were.
+
+- `findings/deployment-setup-package.md` is NOT yet deleted: the deletion
+  was blocked by the permission classifier (the file is git-ignored, so
+  deleting it can't be undone). Until it's gone, AGENTS.md says the plan
+  isn't usable. Delete it once she confirms.
+- Next, when she says so: the host changes (direct connection for the
+  startup wall check; describing a service), then build
+  `service-deployment-setup` as a public MIT package. Not started.
+- Components whose own specs may now be out of date:
+  `service-surfaces-host` (two new owns lines, three requirements),
+  `auth0-membership-stub` (purpose and requirement reworded), and
+  media-wishlist-service's deployment notes (`README.md:120` "As a
+  superuser" needs a Neon variant; `AUTH0-SETUP.md` and
+  `scripts/check-auth0.mjs` move into the setup).
