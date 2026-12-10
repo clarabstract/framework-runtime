@@ -14,7 +14,7 @@
         },
         "uncertainty": {
           "value": "low",
-          "why": "Each job traces to a tenancy requirement; the note on does-not matches"
+          "why": "Each job traces to a tenancy requirement; the new no-tables check matches security's decision on the setup's login"
         },
         "impact": {
           "value": "high",
@@ -60,11 +60,11 @@
         "decided": {
           "value": "partly",
           "origin": "specialist",
-          "why": "Security decided the wall-check conditions; scope names and the rest of the library go beyond that"
+          "why": "Security decided the wall-check and start-up conditions; the rest of the library goes beyond them"
         },
         "uncertainty": {
           "value": "medium",
-          "why": "The specialist says it did not check whether the wall check can pass wrongly through a pooler; the own-pool fallback could meet that"
+          "why": "Proving handlers and check reach the same database rests on a lock test the specialist says hasn't been run"
         },
         "impact": {
           "value": "high",
@@ -84,13 +84,12 @@
       "factors": {
         "decided": {
           "value": "partly",
-          "origin": "built-on",
-          "on": "solution-spec.components.graphql-command-runner",
-          "why": "Naming the connection follows the security decision; describing a service and the rest of the host go further"
+          "origin": "specialist",
+          "why": "Security decided the direct connection, settings and tokenless paths; serving and connection limits go further"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Refusing to start without the connection follows from the decision; the rest is built or follows requirements"
+          "why": "The rest is built or follows requirements, and describing without running matches the decision"
         },
         "impact": {
           "value": "medium",
@@ -98,12 +97,12 @@
         },
         "leverage": {
           "value": "medium",
-          "why": "Token handling is security's; the rest is an architecture call"
+          "why": "Access is settled by security; the rest is an architecture call"
         }
       },
-      "specialist": "security",
+      "specialist": null,
       "level": "skip",
-      "route": "specialist:security",
+      "route": "reviewer",
       "step": 4
     },
     "solution-spec.components.graphql-surface": {
@@ -311,26 +310,26 @@
     "solution-spec.components.service-deployment-setup": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "partly",
+          "origin": "specialist",
+          "why": "Security decided credentials, logins and access; hosting, cost stop, custom domain and the one-run scope go further"
         },
         "uncertainty": {
           "value": "medium",
-          "why": "One per-service script changes tenant-wide Auth0 and shared free-tier limits; how runs coexist isn't said"
+          "why": "How several services' setups share one project's free-tier stop still isn't said"
         },
         "impact": {
           "value": "high",
-          "why": "Sets up sign-in, credentials and cost limits for every hosted service"
+          "why": "Sets up hosting and cost limits for every hosted service"
         },
         "leverage": {
-          "value": "high",
-          "why": "Scope of the one-run setup is functionality and architecture; security covers only its credentials and access"
+          "value": "medium",
+          "why": "Sign-in and credentials are settled; the cost and one-run promises are rated as requirements, leaving an architecture call"
         }
       },
-      "specialist": "security",
-      "level": "review",
-      "route": "specialist:security",
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
       "step": 3
     },
     "solution-spec.components.auth0": {
@@ -1186,27 +1185,27 @@
     "solution-spec.connections.setup-configures-auth0": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security approved the connection, and it lists nothing outside Auth0 sign-in and access"
         },
         "uncertainty": {
           "value": "medium",
-          "why": "Binds Actions and changes tenant-wide settings per service; how one run avoids undoing another's isn't said"
+          "why": "The specialist says it did not check that Auth0's free plan includes every control"
         },
         "impact": {
           "value": "high",
-          "why": "One service's setup could change sign-in for all of them"
+          "why": "Wrong Auth0 settings let the wrong caller get a token"
         },
         "leverage": {
           "value": "low",
           "why": "Authentication setup; security's alone"
         }
       },
-      "specialist": "security",
-      "level": "maybe",
-      "route": "specialist:security",
-      "step": 3
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
     },
     "solution-spec.connections.setup-hosts-service": {
       "factors": {
@@ -1993,27 +1992,27 @@
     "solution-spec.no-gos.sensitive-fields": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "yes",
+          "origin": "specialist",
+          "why": "The new wording is security's: refuse sensitive and secret, tenant wall only for personal; the rest spells that out"
         },
         "uncertainty": {
-          "value": "medium",
-          "why": "\"Beyond what the first service needs\" is vague, and stakes say later personal data runs on this code"
+          "value": "low",
+          "why": "Clear refusal, and the runner's jobs now match it"
         },
         "impact": {
           "value": "medium",
-          "why": "Later services may hold personal data before this exists"
+          "why": "Later services with sensitive data can't run until this is lifted"
         },
         "leverage": {
           "value": "low",
-          "why": "Access to personal data; security's alone"
+          "why": "Protection of personal data; security's alone"
         }
       },
-      "specialist": "security",
-      "level": "maybe",
-      "route": "specialist:security",
-      "step": 3
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
     },
     "solution-spec.no-gos.finer-access-rules": {
       "factors": {
@@ -2421,13 +2420,13 @@
     "requirements.deploy.no-credential-kept": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "yes",
+          "origin": "specialist",
+          "why": "The new wording is security's and goes no further than its decision"
         },
         "uncertainty": {
-          "value": "medium",
-          "why": "OpenTofu state usually holds secrets; the plan names no way round it"
+          "value": "low",
+          "why": "The script's credential and the migration login are now covered, and the setup's jobs match"
         },
         "impact": {
           "value": "high",
@@ -2438,10 +2437,10 @@
           "why": "Secrets; security's alone"
         }
       },
-      "specialist": "security",
-      "level": "maybe",
-      "route": "specialist:security",
-      "step": 3
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
     },
     "requirements.deploy.one-run-from-code": {
       "factors": {
@@ -2473,13 +2472,13 @@
     "requirements.deploy.only-intended-callers": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security approved it as worded"
         },
         "uncertainty": {
           "value": "medium",
-          "why": "Open sign-up and client registration rest on one stub and grants; no source for the claim"
+          "why": "Free-plan controls weren't checked, and the wording still allows the client registration the decision turns off"
         },
         "impact": {
           "value": "high",
@@ -2490,10 +2489,10 @@
           "why": "Access; security's alone"
         }
       },
-      "specialist": "security",
-      "level": "maybe",
-      "route": "specialist:security",
-      "step": 3
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
     },
     "requirements.deploy.stays-free": {
       "factors": {

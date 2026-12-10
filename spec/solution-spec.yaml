@@ -35,7 +35,8 @@ components:
       - refusing work that ends its transaction or resets its tenant
       - refusing work that leaves a temporary table or cursor behind
       - the check that every tenant table is walled off by tenant
-      - the check that the service's login can't see past the wall
+      - the check that the service's login can't see past the wall or
+        make a table, a temporary one included
     does-not:
       - write tables or policies
       - decide which tenant a request is for
@@ -116,16 +117,19 @@ components:
       - taking a link from a handler as an ID or a whole entity
       - refusing a document that reads past a link's ID
       - refusing a document too large or too deep to check
-      - a service's schema and operations, with no database
+      - a service's schema and operations, with no database and no way
+        to run one
       - when an empty result means not found
       - refusing response shapes not every surface can carry
       - the table of each outcome's code on each surface
       - hiding the details of unexpected failures
       - running the startup wall check on a connection its caller
         names, or on its own pool if its caller names none
-      - refusing to start if a named connection is blank or fails
-      - checking the login and database its handlers use, whichever
-        connection the check runs on
+      - refusing to start if a named connection is undefined, blank,
+        fails or times out, without trying its own pool instead
+      - proving, before the check can pass, that its handlers reach
+        the database the check ran on, under the same login
+      - refusing a service with sensitive or secret properties
       - handing out nothing that can run an operation until the check
         passes
       - the scope names a service's operations need
@@ -182,7 +186,7 @@ components:
         runs on
       - refusing to start when that connection isn't set
       - describing a service's name, scopes, roles and settings
-        without starting it
+        without starting it or being able to run an operation
     does-not:
       - run operations itself
       - serve any surface itself
@@ -430,9 +434,10 @@ components:
       - the Cloud Run service, scaled to zero, and its caps
       - the stop that keeps a Google Cloud project within its free tier
       - the Neon project and the role that owns the tables
-      - the service's login, made without a way past the wall
-      - the pooled database address for handlers, the direct one for
-        migrations and the startup wall check
+      - the service's login, made without a way past the wall or the
+        right to make tables, temporary ones included
+      - the pooled and direct database addresses for the service's
+        login, and a direct one for migrations
       - keeping the migration login from the running service
       - the service's credentials, kept where the service reads them
         and nowhere else
@@ -852,8 +857,11 @@ no-gos:
       Expanding a linked entity in a response on request
   sensitive-fields:
     statement: >
-      Handling of personal, sensitive and secret properties beyond
-      what the first service needs
+      Handling of personal, sensitive and secret properties. A
+      service that marks a property sensitive or secret refuses to
+      start. Personal ones get the tenant wall and nothing more: no
+      masking, finer access or deletion, and keyed results keep
+      copies of them.
   finer-access-rules:
     statement: >
       Access rules finer than the tenant, such as owner-only records

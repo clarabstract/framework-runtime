@@ -877,3 +877,27 @@ for moving this plan to the current skills and then resuming.
 - Every item is rated in `review/attention.json`. Review for the owner:
   six. For security: service-deployment-setup.
 - Next: the slices, then a contract for each package, then the builds.
+
+## Resume point, 2026-12-10 security second pass applied (latest)
+
+Supersedes the section above where they differ. The security specialist,
+who decides alone, approved all six items and the runner question, with
+conditions; nothing came back to the owner. The decisions are in
+`review/provenance.yaml`.
+
+- The conditions are in
+  `C:\agents\data\review-bundles\framework-runtime-security-2\findings.md`.
+  Keep that file: it's the only full copy, and most conditions (D1, D2,
+  D4 to D7, H1 to H5, A1 to A6, S3, C2 to C4, O1 to O3, R1 to R4) go in
+  the packages' contracts rather than the plan. Hand each contract
+  writer the ones for its package; the file has no test cases in it.
+- Knock-on of R3: a login with Postgres's default `TEMPORARY` right will
+  be refused at startup, so every existing database, the test fixtures
+  included, needs that right revoked.
+- R3 overlaps the guard's existing refusal of work that leaves a
+  temporary table behind. The specialist doesn't mention that refusal.
+- Open: whether Auth0's free plan includes every control in A1 to A6,
+  and a test on two Neon branches for the same-database proof (R2). If a
+  control is missing, the build raises a finding.
+- The cases of `deploy.no-credential-kept` changed with its statement and
+  nobody has reviewed the new ones.

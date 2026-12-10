@@ -5,25 +5,27 @@ solution-spec.components.pg-tenant-guard:
 solution-spec.components.jwt-tenant-auth:
   origin: own
 solution-spec.components.graphql-command-runner:
-  # The specialist read the plan only, not the packages' code. Clara said to
-  # record it on 2026-12-10.
   origin: specialist
   specialist: security
   decision: >-
-    approved if the check covers the handlers' login and database, a blank or
-    failed named connection stops startup, the host always names one, and
-    nothing can run an operation before the check passes
+    approved if the wall check can't pass for a database or login the handlers don't use, a named connection that is blank, undefined, failing or timed out stops startup with no fallback, and nothing can run an operation before the check passes (R1 to R4, S1)
   why: >-
-    a caller that forgets a check it turned off would serve every tenant's
-    rows with no sign, in every service
+    a pooler can send the check and the handlers to different places, and a wrong pass serves every tenant's rows with no sign
   checked:
-    - "all four bundle files: the plan spec, the requirement statements, the ratings and the bundle README"
-    - "not checked: package code, or whether the check can pass wrongly through a pooler"
-  date: 2026-12-09
+    - "plan commit f24f4ea: the plan spec, requirement statements and ratings; conditions in C:/agents/data/review-bundles/framework-runtime-security-2/findings.md"
+    - "not checked: package code; that a Postgres advisory lock tells two Neon branches apart needs a test"
+  date: 2026-12-10
 solution-spec.components.service-surfaces-host:
-  origin: built-on
-  on: solution-spec.components.graphql-command-runner
-  added: the host opens the wall check's direct connection and refuses to start without it
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved with conditions H1 to H5, which go in the contract
+  why: >-
+    the direct connection and the settings must not leak through logs, descriptions or tokenless paths
+  checked:
+    - "plan commit f24f4ea: the plan spec, requirement statements and ratings; conditions in C:/agents/data/review-bundles/framework-runtime-security-2/findings.md"
+    - "not checked: package code"
+  date: 2026-12-10
 solution-spec.components.graphql-surface:
   origin: own
 solution-spec.components.connect-surface:
@@ -44,7 +46,16 @@ solution-spec.components.graphql-input-json-schema:
 solution-spec.components.auth0-membership-stub:
   origin: own
 solution-spec.components.service-deployment-setup:
-  origin: own
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved with conditions D1 to D7; the direct address carries the service's login, which can't make tables
+  why: >-
+    one misplaced credential or over-privileged login gets round the tenant wall
+  checked:
+    - "plan commit f24f4ea: the plan spec, requirement statements and ratings; conditions in C:/agents/data/review-bundles/framework-runtime-security-2/findings.md"
+    - "not checked: package code"
+  date: 2026-12-10
 solution-spec.components.auth0:
   origin: own
 solution-spec.components.postgres:
@@ -114,7 +125,16 @@ solution-spec.connections.setup-describes-service:
 solution-spec.connections.setup-installs-stub:
   origin: own
 solution-spec.connections.setup-configures-auth0:
-  origin: own
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved with conditions A1 to A6, which go in the contract
+  why: >-
+    Auth0's defaults let more apps get tokens than the plan intends
+  checked:
+    - "plan commit f24f4ea: the plan spec, requirement statements and ratings; conditions in C:/agents/data/review-bundles/framework-runtime-security-2/findings.md"
+    - "not checked: package code; that Auth0's free plan includes every control"
+  date: 2026-12-10
 solution-spec.connections.setup-hosts-service:
   origin: own
 solution-spec.connections.setup-creates-database:
@@ -191,7 +211,16 @@ solution-spec.no-gos.mcp-overrides:
 solution-spec.no-gos.expansion:
   origin: own
 solution-spec.no-gos.sensitive-fields:
-  origin: own
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved with a new wording: a service with sensitive or secret properties refuses to start; personal ones get the tenant wall only (S1 to S3)
+  why: >-
+    as written, nothing stopped a later service with sensitive data from running unprotected
+  checked:
+    - "plan commit f24f4ea: the plan spec, requirement statements and ratings; conditions in C:/agents/data/review-bundles/framework-runtime-security-2/findings.md"
+    - "not checked: package code"
+  date: 2026-12-10
 solution-spec.no-gos.finer-access-rules:
   origin: own
 solution-spec.no-gos.cross-tenant-reads:
@@ -229,7 +258,16 @@ requirements.connect.stable-numbers:
 requirements.deploy.audience-is-address:
   origin: own
 requirements.deploy.no-credential-kept:
-  origin: own
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved with a new wording: each credential is readable only by what uses it and through the owner's vendor accounts (C1 to C4)
+  why: >-
+    the old wording contradicted the script having a credential and left out the migration login
+  checked:
+    - "plan commit f24f4ea: the plan spec, requirement statements and ratings; conditions in C:/agents/data/review-bundles/framework-runtime-security-2/findings.md"
+    - "not checked: package code"
+  date: 2026-12-10
 requirements.deploy.one-run-from-code:
   # Asked: can OpenTofu, the public package, one-run setup and staying free be
   # recorded as already yours? The question did not repeat the plan's wording.
@@ -237,7 +275,16 @@ requirements.deploy.one-run-from-code:
   quote: yes to those 4
   date: 2026-12-09
 requirements.deploy.only-intended-callers:
-  origin: own
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved as worded, with client registration off and refusals tested (O1 to O3)
+  why: >-
+    open registration would let a stranger's app ask the owner for consent and hold their rights
+  checked:
+    - "plan commit f24f4ea: the plan spec, requirement statements and ratings; conditions in C:/agents/data/review-bundles/framework-runtime-security-2/findings.md"
+    - "not checked: package code; that Auth0's free plan includes every control"
+  date: 2026-12-10
 requirements.deploy.stays-free:
   # Asked: can OpenTofu, the public package, one-run setup and staying free be
   # recorded as already yours? The question did not repeat the plan's wording.
