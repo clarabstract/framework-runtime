@@ -1,0 +1,313 @@
+# The plan was approved before this record existed, so an item is told only where
+# the reviewer's own words are on file; own here can still mean an approved item.
+solution-spec.components.pg-tenant-guard:
+  origin: own
+solution-spec.components.jwt-tenant-auth:
+  origin: own
+solution-spec.components.graphql-command-runner:
+  # The specialist read the plan only, not the packages' code. Clara said to
+  # record it on 2026-12-10.
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved if the check covers the handlers' login and database, a blank or
+    failed named connection stops startup, the host always names one, and
+    nothing can run an operation before the check passes
+  why: >-
+    a caller that forgets a check it turned off would serve every tenant's
+    rows with no sign, in every service
+  checked:
+    - "all four bundle files: the plan spec, the requirement statements, the ratings and the bundle README"
+    - "not checked: package code, or whether the check can pass wrongly through a pooler"
+  date: 2026-12-09
+solution-spec.components.service-surfaces-host:
+  origin: built-on
+  on: solution-spec.components.graphql-command-runner
+  added: the host opens the wall check's direct connection and refuses to start without it
+solution-spec.components.graphql-surface:
+  origin: own
+solution-spec.components.connect-surface:
+  origin: own
+solution-spec.components.mcp-tools-surface:
+  origin: own
+solution-spec.components.rest-surface:
+  origin: own
+solution-spec.components.jsonrpc-surface:
+  origin: own
+solution-spec.components.node-http-refusal:
+  origin: told
+  quote: Make sure this is a good general purpose package not particular to our
+    framework runtime
+  date: 2026-12-02
+solution-spec.components.graphql-input-json-schema:
+  origin: own
+solution-spec.components.auth0-membership-stub:
+  origin: own
+solution-spec.components.service-deployment-setup:
+  origin: own
+solution-spec.components.auth0:
+  origin: own
+solution-spec.components.postgres:
+  origin: own
+solution-spec.components.google-cloud:
+  origin: own
+solution-spec.connections.host-runs-operations:
+  origin: own
+solution-spec.connections.host-sets-up-token-check:
+  origin: own
+solution-spec.connections.host-mounts-graphql:
+  origin: own
+solution-spec.connections.host-mounts-connect:
+  origin: own
+solution-spec.connections.host-mounts-mcp:
+  origin: own
+solution-spec.connections.host-mounts-rest:
+  origin: own
+solution-spec.connections.host-mounts-jsonrpc:
+  origin: own
+solution-spec.connections.graphql-runs-operations:
+  origin: own
+solution-spec.connections.connect-runs-operations:
+  origin: own
+solution-spec.connections.mcp-runs-operations:
+  origin: own
+solution-spec.connections.rest-runs-operations:
+  origin: own
+solution-spec.connections.jsonrpc-runs-operations:
+  origin: own
+solution-spec.connections.graphql-authenticates:
+  origin: own
+solution-spec.connections.connect-authenticates:
+  origin: own
+solution-spec.connections.mcp-authenticates:
+  origin: own
+solution-spec.connections.rest-authenticates:
+  origin: own
+solution-spec.connections.jsonrpc-authenticates:
+  origin: own
+solution-spec.connections.host-refuses:
+  origin: own
+solution-spec.connections.graphql-refuses:
+  origin: own
+solution-spec.connections.connect-refuses:
+  origin: own
+solution-spec.connections.mcp-refuses:
+  origin: own
+solution-spec.connections.rest-refuses:
+  origin: own
+solution-spec.connections.jsonrpc-refuses:
+  origin: own
+solution-spec.connections.mcp-describes-inputs:
+  origin: own
+solution-spec.connections.rest-describes-inputs:
+  origin: own
+solution-spec.connections.runner-scopes-transactions:
+  origin: own
+solution-spec.connections.guard-uses-postgres:
+  origin: own
+solution-spec.connections.auth-reads-issuer-keys:
+  origin: own
+solution-spec.connections.stub-adds-claims:
+  origin: own
+solution-spec.connections.setup-describes-service:
+  origin: own
+solution-spec.connections.setup-installs-stub:
+  origin: own
+solution-spec.connections.setup-configures-auth0:
+  origin: own
+solution-spec.connections.setup-hosts-service:
+  origin: own
+solution-spec.connections.setup-creates-database:
+  origin: own
+solution-spec.constraints.typescript-on-node:
+  origin: own
+solution-spec.constraints.one-contract:
+  origin: own
+solution-spec.constraints.every-surface-on:
+  origin: own
+solution-spec.constraints.one-execution-path:
+  origin: own
+solution-spec.constraints.chosen-libraries:
+  origin: own
+solution-spec.constraints.one-authenticate:
+  origin: own
+solution-spec.constraints.verify-only:
+  origin: own
+solution-spec.constraints.memberships-in-token:
+  origin: own
+solution-spec.constraints.tenant-wall:
+  origin: own
+solution-spec.constraints.no-orm:
+  origin: own
+solution-spec.constraints.ids:
+  origin: own
+solution-spec.constraints.error-table:
+  origin: own
+solution-spec.constraints.stateless:
+  origin: own
+solution-spec.constraints.build-order:
+  origin: own
+solution-spec.constraints.first-service:
+  origin: own
+solution-spec.constraints.hosting:
+  origin: told
+  quote: run.app stays the default, with domain mapping only for a service that
+    asks for a custom domain
+  date: 2026-12-03
+solution-spec.constraints.setup-with-opentofu:
+  # Asked: can OpenTofu, the public package, one-run setup and staying free be
+  # recorded as already yours? The question did not repeat the plan's wording.
+  origin: told
+  quote: yes to those 4
+  date: 2026-12-09
+solution-spec.constraints.setup-is-public:
+  # Asked: can OpenTofu, the public package, one-run setup and staying free be
+  # recorded as already yours? The question did not repeat the plan's wording.
+  origin: told
+  quote: yes to those 4
+  date: 2026-12-09
+solution-spec.no-gos.generated-ui:
+  origin: own
+solution-spec.no-gos.events:
+  origin: own
+solution-spec.no-gos.compose-layer:
+  origin: own
+solution-spec.no-gos.membership-store:
+  origin: own
+solution-spec.no-gos.immediate-revocation:
+  origin: own
+solution-spec.no-gos.schema-generation:
+  origin: built-on
+  on: notes.no-sql-generation
+  added: the no-go that states the note
+solution-spec.no-gos.idempotency-key-expiry:
+  origin: own
+solution-spec.no-gos.idempotency-key-header:
+  origin: own
+solution-spec.no-gos.cross-origin-browsers:
+  origin: own
+solution-spec.no-gos.mcp-overrides:
+  origin: own
+solution-spec.no-gos.expansion:
+  origin: own
+solution-spec.no-gos.sensitive-fields:
+  origin: own
+solution-spec.no-gos.finer-access-rules:
+  origin: own
+solution-spec.no-gos.cross-tenant-reads:
+  origin: own
+solution-spec.no-gos.service-template:
+  origin: own
+solution-spec.no-gos.hostile-handler-sql:
+  origin: told
+  quote: you don't need to treat handlers or ... host databases as adversarial
+  date: 2026-12-01
+solution-spec.no-gos.command-audit-record:
+  origin: built-on
+  on: notes.audit-record-later
+  added: the no-go that states the note
+solution-spec.no-gos.home-server-setup:
+  origin: own
+requirements.auth.caller-from-token:
+  origin: own
+requirements.auth.refused-before-body:
+  origin: own
+requirements.auth.roles-allowed:
+  origin: own
+requirements.auth.scope-by-effect:
+  origin: own
+requirements.auth.valid-token:
+  origin: own
+requirements.author.reserved-argument-names:
+  origin: own
+requirements.author.schema-and-handlers:
+  origin: own
+requirements.connect.served-three-ways:
+  origin: own
+requirements.connect.stable-numbers:
+  origin: own
+requirements.deploy.audience-is-address:
+  origin: own
+requirements.deploy.no-credential-kept:
+  origin: own
+requirements.deploy.one-run-from-code:
+  # Asked: can OpenTofu, the public package, one-run setup and staying free be
+  # recorded as already yours? The question did not repeat the plan's wording.
+  origin: told
+  quote: yes to those 4
+  date: 2026-12-09
+requirements.deploy.only-intended-callers:
+  origin: own
+requirements.deploy.stays-free:
+  # Asked: can OpenTofu, the public package, one-run setup and staying free be
+  # recorded as already yours? The question did not repeat the plan's wording.
+  origin: told
+  quote: yes to those 4
+  date: 2026-12-09
+requirements.errors.codes-per-surface:
+  origin: own
+requirements.errors.no-internals:
+  origin: own
+requirements.graphql.links-are-ids:
+  origin: told
+  quote: Links are returned as bare IDs on every surface ... A handler may return
+    either the ID or the object for a link field, and the runtime keeps only the
+    ID
+  date: 2026-12-02
+requirements.graphql.one-operation-per-document:
+  origin: own
+requirements.graphql.registered-documents-only:
+  origin: own
+requirements.idempotency.retry-returns-first-result:
+  origin: own
+requirements.jsonrpc.batches:
+  origin: own
+requirements.jsonrpc.method-per-operation:
+  origin: own
+requirements.limits.request-body:
+  origin: own
+requirements.mcp.login-discovery:
+  origin: own
+requirements.mcp.tool-per-operation:
+  origin: own
+requirements.memberships.fixed-household:
+  origin: told
+  quote: the household goes only into tokens for the service the stub is installed
+    for, with the same logins and the same chat and script roles
+  date: 2026-12-03
+requirements.responses.same-everywhere:
+  origin: own
+requirements.responses.unsupported-shapes-refused:
+  origin: own
+requirements.rest.parameter-conversion:
+  origin: own
+requirements.rest.parser-limits:
+  origin: own
+requirements.rest.route-per-operation:
+  origin: own
+requirements.tenancy.caller-in-transaction:
+  origin: own
+requirements.tenancy.one-tenant-per-operation:
+  origin: own
+requirements.tenancy.privileged-login-refused:
+  origin: own
+requirements.tenancy.unguarded-table-refused:
+  origin: own
+requirements.transactions.all-or-nothing:
+  origin: own
+requirements.transactions.reads-cannot-write:
+  origin: own
+requirements.values.wire-forms:
+  origin: own
+notes.no-sql-generation:
+  origin: told
+  quote: accept
+notes.no-wishlist-script:
+  origin: told
+  quote: accept
+notes.audit-record-later:
+  origin: told
+  quote: accept
+notes.image-not-built:
+  origin: told
+  quote: accept

@@ -1,0 +1,3234 @@
+{
+  "version": 1,
+  "reviewer": "clara",
+  "skill": "solution-planner",
+  "scope": "framework-runtime",
+  "rated": "2026-12-10",
+  "items": {
+    "solution-spec.components.pg-tenant-guard": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Each job traces to a tenancy requirement; the note on does-not matches"
+        },
+        "impact": {
+          "value": "high",
+          "why": "A fault here leaks one household's rows to another in every service"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Isolation mechanism; security decides alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.components.jwt-tenant-auth": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Verify-only design, and each owned job traces to an auth requirement"
+        },
+        "impact": {
+          "value": "high",
+          "why": "A wrong token check lets anyone in, in every service"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Authentication; security decides alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.components.graphql-command-runner": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "specialist",
+          "why": "Security decided the wall-check conditions; scope names and the rest of the library go beyond that"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "The specialist says it did not check whether the wall check can pass wrongly through a pooler; the own-pool fallback could meet that"
+        },
+        "impact": {
+          "value": "high",
+          "why": "Holds the startup wall check and the execution path every surface uses"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "The wall check is settled by security; the growing list of jobs in one library is an architecture point"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 3
+    },
+    "solution-spec.components.service-surfaces-host": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "built-on",
+          "on": "solution-spec.components.graphql-command-runner",
+          "why": "Naming the connection follows the security decision; describing a service and the rest of the host go further"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Refusing to start without the connection follows from the decision; the rest is built or follows requirements"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Changing how a service is described or started touches the setup and every service"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "Token handling is security's; the rest is an architecture call"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.components.graphql-surface": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Built, and the same shape as the other surfaces"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Wrong gating would open the main endpoint, but the rules sit in requirements"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Most of what it owns is access control, security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.components.connect-surface": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "Owns calls over gRPC, but the presentation says it serves everything but native gRPC"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "A surface without gRPC breaks a stated promise; contract numbers are hard to change"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "Surface split is architecture, outside the product choices"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 3
+    },
+    "solution-spec.components.mcp-tools-surface": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows the MCP SDK and spec, and the surface pattern"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Wrong login challenges stop clients signing in, but it's fixable in one package"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Login and scope challenges are security's; the tool rules are rated as requirements"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.components.rest-surface": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Standard route and OpenAPI shape, same pattern as the others"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Its parser is an attack surface, with its limits stated elsewhere"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Parser and token check are security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.components.jsonrpc-surface": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows a published protocol and the surface pattern"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Small package that can be changed or turned off"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "Splitting it out is an architecture call"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.components.node-http-refusal": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "told",
+          "quote": "Make sure this is a good general purpose package not particular to our framework runtime",
+          "date": "2026-12-02",
+          "why": "Quote asks only for a general-purpose package; the jobs it owns are the agent's"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Shared by six callers, with the connection rules spelled out"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "A body read before the check lets strangers tie up a service"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Protection before authentication is security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.components.graphql-input-json-schema": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "A plain conversion with two named consumers"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Small and easy to replace"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "Separate package is an architecture call"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.components.auth0-membership-stub": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Fixed household follows a recorded decision and is replaced whole later"
+        },
+        "impact": {
+          "value": "high",
+          "why": "Decides who gets a household inside the token issuer"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Access mechanism; security decides alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.components.service-deployment-setup": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "One per-service script changes tenant-wide Auth0 and shared free-tier limits; how runs coexist isn't said"
+        },
+        "impact": {
+          "value": "high",
+          "why": "Sets up sign-in, credentials and cost limits for every hosted service"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Scope of the one-run setup is functionality and architecture; security covers only its credentials and access"
+        }
+      },
+      "specialist": "security",
+      "level": "review",
+      "route": "specialist:security",
+      "step": 3
+    },
+    "solution-spec.components.auth0": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "External choice with a stated way out"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Swapping issuers touches the mapping, stub and setup"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Token issuing is security's area"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.components.postgres": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Pooler reliance is spelled out per connection type"
+        },
+        "impact": {
+          "value": "high",
+          "why": "A pooler that breaks transaction-local settings breaks the wall"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "What matters is the isolation it's relied on for; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.components.google-cloud": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "Relies on a budget alert to stop spending, with no word on how late alerts arrive"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Late alerts could let a bill through"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "Host choice is architecture; the cost promise is rated as a requirement"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 3
+    },
+    "solution-spec.connections.host-runs-operations": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows the runner's and host's stated jobs"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Carries the startup wall check between the two"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Wall-check wiring is security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.connections.host-sets-up-token-check": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Restates the token check's interface"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Bad wiring weakens the check"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Authentication wiring; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.connections.host-mounts-graphql": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Plain routing to a surface"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Wiring that is easy to change"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "No product or structural choice beyond the components"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.connections.host-mounts-connect": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Plain routing to a surface"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Wiring that is easy to change"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "No product or structural choice beyond the components"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.connections.host-mounts-mcp": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Plain routing to a surface"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Wiring that is easy to change"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "No product or structural choice beyond the components"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.connections.host-mounts-rest": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Plain routing, plus the OpenAPI document"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Wiring that is easy to change"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "No product or structural choice beyond the components"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.connections.host-mounts-jsonrpc": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Plain routing to a surface"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Wiring that is easy to change"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "No product or structural choice beyond the components"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.connections.graphql-runs-operations": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows the one-execution-path constraint"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Internal call, settled by that constraint"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Adds no choice of its own"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.connections.connect-runs-operations": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows the one-execution-path constraint"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Internal call, settled by that constraint"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Adds no choice of its own"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.connections.mcp-runs-operations": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows the one-execution-path constraint"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Internal call, settled by that constraint"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Adds no choice of its own"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.connections.rest-runs-operations": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows the one-execution-path constraint"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Internal call, settled by that constraint"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Adds no choice of its own"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.connections.jsonrpc-runs-operations": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows the one-execution-path constraint"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Internal call, settled by that constraint"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Adds no choice of its own"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.connections.graphql-authenticates": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows the one-authenticate constraint"
+        },
+        "impact": {
+          "value": "high",
+          "why": "A surface that skips this call is open to anyone"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Authentication; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.connections.connect-authenticates": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows the one-authenticate constraint"
+        },
+        "impact": {
+          "value": "high",
+          "why": "A surface that skips this call is open to anyone"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Authentication; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.connections.mcp-authenticates": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows the one-authenticate constraint, tenant argument included"
+        },
+        "impact": {
+          "value": "high",
+          "why": "A wrong tenant move crosses the wall"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Authentication; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.connections.rest-authenticates": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows the one-authenticate constraint"
+        },
+        "impact": {
+          "value": "high",
+          "why": "A surface that skips this call is open to anyone"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Authentication; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.connections.jsonrpc-authenticates": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows the one-authenticate constraint"
+        },
+        "impact": {
+          "value": "high",
+          "why": "A surface that skips this call is open to anyone"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Authentication; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.connections.host-refuses": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Uses the shared library as described"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Internal call, easy to change"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Adds no choice of its own"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.connections.graphql-refuses": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Uses the shared library as described"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Internal call, easy to change"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Adds no choice of its own"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.connections.connect-refuses": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Uses the shared library as described; bodies go through its own library"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Internal call, easy to change"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Adds no choice of its own"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.connections.mcp-refuses": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Uses the shared library as described; bodies go through its own SDK"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Internal call, easy to change"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Adds no choice of its own"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.connections.rest-refuses": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Uses the shared library as described"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Internal call, easy to change"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Adds no choice of its own"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.connections.jsonrpc-refuses": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Uses the shared library as described"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Internal call, easy to change"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Adds no choice of its own"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.connections.mcp-describes-inputs": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "One conversion, named consumer"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Internal call, easy to change"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Adds no choice of its own"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.connections.rest-describes-inputs": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "One conversion, named consumer"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Internal call, easy to change"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Adds no choice of its own"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.connections.runner-scopes-transactions": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Restates what the guard offers"
+        },
+        "impact": {
+          "value": "high",
+          "why": "The path every tenant-scoped transaction goes through"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Isolation; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.connections.guard-uses-postgres": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Restates what Postgres is relied on for"
+        },
+        "impact": {
+          "value": "high",
+          "why": "The wall rests on these features"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Isolation; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.connections.auth-reads-issuer-keys": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Standard key fetching"
+        },
+        "impact": {
+          "value": "high",
+          "why": "Wrong keys mean forged tokens get in"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Authentication; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.connections.stub-adds-claims": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Standard use of the issuer's Actions"
+        },
+        "impact": {
+          "value": "high",
+          "why": "These claims decide tenant and roles"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Access; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.connections.setup-describes-service": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows from reading the service's own code"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "The setup depends on this interface, but one caller uses it"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "Where the description lives is an architecture call"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.connections.setup-installs-stub": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows the stub's stated purpose"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "A bad install gives wrong claims, for one service"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Access and secrets; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.connections.setup-configures-auth0": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "Binds Actions and changes tenant-wide settings per service; how one run avoids undoing another's isn't said"
+        },
+        "impact": {
+          "value": "high",
+          "why": "One service's setup could change sign-in for all of them"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Authentication setup; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "maybe",
+      "route": "specialist:security",
+      "step": 3
+    },
+    "solution-spec.connections.setup-hosts-service": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "Stopping on spent budget acts on a whole project and alerts lag; neither is addressed"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "May stop other services too, or stop late"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "Hosting architecture; the cost promise is rated as a requirement"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 3
+    },
+    "solution-spec.connections.setup-creates-database": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows the rule that the service's login owns no tables"
+        },
+        "impact": {
+          "value": "high",
+          "why": "A login with too much power gets past the wall"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Isolation; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.constraints.typescript-on-node": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Matches the stack and is already built"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Changing it means rebuilding every package"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "Architecture, but nothing surprising"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.constraints.one-contract": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Restates the problem's aim of writing one schema"
+        },
+        "impact": {
+          "value": "high",
+          "why": "Every surface is generated from it, so reversing it undoes the plan"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "The product's central shape for service authors"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.constraints.every-surface-on": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Stated plainly, with a switch"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Each service exposes five surfaces unless its author acts"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "What a service does by default is functionality"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.constraints.one-execution-path": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Clear rule, with the rejected ways named"
+        },
+        "impact": {
+          "value": "high",
+          "why": "All five adapters and the runner are built around it"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Core architecture, a specialty"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.constraints.chosen-libraries": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Each named and pinned where it matters"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Swapping one is contained in one surface"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "Architecture, but mostly the standard library for each protocol"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.constraints.one-authenticate": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Detailed and consistent with the auth requirements"
+        },
+        "impact": {
+          "value": "high",
+          "why": "One mistake opens every surface"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Authentication; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.constraints.verify-only": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Conventional and consistent throughout"
+        },
+        "impact": {
+          "value": "high",
+          "why": "Issuing or forwarding tokens would change the trust model"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Authentication; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.constraints.memberships-in-token": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Consistent with the stub and the token check"
+        },
+        "impact": {
+          "value": "high",
+          "why": "Token shape is shared by issuer and every service"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Access; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.constraints.tenant-wall": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Complete, standard row-level security design"
+        },
+        "impact": {
+          "value": "high",
+          "why": "It is the wall, and it fixes every table's key"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Isolation; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.constraints.no-orm": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Simple rule; says required, not forbidden"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Shapes every handler, but authors can still choose"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "Architecture, and an uncontroversial one"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.constraints.ids": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Exact formats given, matching the wire-forms requirement"
+        },
+        "impact": {
+          "value": "high",
+          "why": "IDs are stored and public, so hard to change"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "A data format, not something people using a service decide on"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.constraints.error-table": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Same decision as the codes requirement; its list is just less complete"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Callers depend on the codes"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "The caller-facing half is rated as that requirement"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.constraints.stateless": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Conventional for scale-to-zero hosting"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Rules out background work until changed"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "Architecture, with no surprise in it"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.constraints.build-order": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Mostly already built in this order"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Only the last step is left"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Order of delivery is the reviewer's, but little is left to change"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.constraints.first-service": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Matches the problem statement"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Only names the first thing run on it"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Product scope"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.constraints.hosting": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "told",
+          "quote": "run.app stays the default, with domain mapping only for a service that asks for a custom domain",
+          "date": "2026-12-03",
+          "why": "Quote settles the address; Cloud Run, Neon and Auth0 on free plans go further"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Vendors are named throughout the plan"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Moving vendor changes one part of the setup"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Where services run and what it costs the owner"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.constraints.setup-with-opentofu": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "told",
+          "quote": "yes to those 4",
+          "date": "2026-12-09",
+          "why": "Yes covers using OpenTofu; version, Terraform limits, beta provider and where state lives are added"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "\"May move later\" hedges where state lives, and losing the one machine that holds it isn't mentioned"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Lost state means adopting everything again by hand"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "The tool is settled; what's left is architecture detail"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 3
+    },
+    "solution-spec.constraints.setup-is-public": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "told",
+          "quote": "yes to those 4",
+          "date": "2026-12-09",
+          "why": "Yes covers a public package; the MIT license, name and naming no service are added"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "The additions are conventional and fit a generic package"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "A published name is hard to take back"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "Publishing is settled; the name and license are details"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.no-gos.generated-ui": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Plain scope cut"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Can be added later"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Product scope"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.no-gos.events": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Plain scope cut"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Can be added later"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Product scope"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.no-gos.compose-layer": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Plain scope cut"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Can be added later"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Product scope"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.no-gos.membership-store": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "The stub stands in, as the plan says"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Can be added later by design"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Product scope"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.no-gos.immediate-revocation": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "States its consequence plainly"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "A removed user keeps access until the token is renewed"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Access; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.no-gos.schema-generation": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "built-on",
+          "on": "notes.no-sql-generation",
+          "why": "Note covers SQL generation; masked views and migration linting are added"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows the accepted note closely"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Can be added later"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Product scope"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.no-gos.idempotency-key-expiry": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Stated outright as every key kept"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Results, personal data included in later services, pile up for good"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "How long people's data is kept is a product choice"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.no-gos.idempotency-key-header": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Plain scope cut"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Can be added later"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Functionality"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.no-gos.cross-origin-browsers": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "States its consequence plainly"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Rules out a web page hosted anywhere else until lifted"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Who can use a service, and from where, is functionality"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.no-gos.mcp-overrides": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Plain scope cut"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Can be added later"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Functionality"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.no-gos.expansion": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Fits the decision that links are IDs"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Contract leaves room to add it"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Functionality"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.no-gos.sensitive-fields": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "\"Beyond what the first service needs\" is vague, and stakes say later personal data runs on this code"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Later services may hold personal data before this exists"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Access to personal data; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "maybe",
+      "route": "specialist:security",
+      "step": 3
+    },
+    "solution-spec.no-gos.finer-access-rules": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Transactions already carry what later rules need"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Everyone in a household sees everything until added"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Access; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.no-gos.cross-tenant-reads": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Plain scope cut on the safe side"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Can be added later"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Isolation; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.no-gos.service-template": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Plain scope cut"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Nothing guards against SQL built from strings meanwhile"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "The injection guard is the part that matters; security's"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "solution-spec.no-gos.hostile-handler-sql": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "told",
+          "quote": "you don't need to treat handlers or ... host databases as adversarial",
+          "date": "2026-12-01",
+          "why": "Quote says not to treat handlers or databases as adversarial; the item says no more"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Matches the quoted decision"
+        },
+        "impact": {
+          "value": "high",
+          "why": "Sets how far the wall goes"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Already settled, and isolation is security's"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 1
+    },
+    "solution-spec.no-gos.command-audit-record": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "built-on",
+          "on": "notes.audit-record-later",
+          "why": "Built on the accepted note; adds only what the record would hold"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows the accepted note"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Already agreed to come later"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Product scope"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.no-gos.home-server-setup": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Plain scope cut"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Can be added later"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Product scope"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "requirements.auth.caller-from-token": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Every case has a stated answer"
+        },
+        "impact": {
+          "value": "high",
+          "why": "A caller in the wrong tenant sees another household's data"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Access; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "requirements.auth.refused-before-body": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Clear rule, matched by the surfaces"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Strangers could tie up a service"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Authentication; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "requirements.auth.roles-allowed": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Conventional, and fails closed"
+        },
+        "impact": {
+          "value": "high",
+          "why": "Decides who may do what"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Access; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "requirements.auth.scope-by-effect": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Exact rule with no gaps"
+        },
+        "impact": {
+          "value": "high",
+          "why": "Scripts could write with a read scope"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Access; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "requirements.auth.valid-token": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Thorough, with key and outage behaviour stated"
+        },
+        "impact": {
+          "value": "high",
+          "why": "The gate on every service"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Authentication; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "requirements.author.reserved-argument-names": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Simple rule with a clear failure"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Authors rename an argument"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "What an author may write is functionality"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "requirements.author.schema-and-handlers": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Restates the problem's aim"
+        },
+        "impact": {
+          "value": "high",
+          "why": "This is the product's promise to service authors"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Core functionality"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 4
+    },
+    "requirements.connect.served-three-ways": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "Promises gRPC, but the presentation says everything but native gRPC is served"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Typed clients may depend on a protocol that isn't there"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "What callers can use is functionality"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 3
+    },
+    "requirements.connect.stable-numbers": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Standard protobuf compatibility rule"
+        },
+        "impact": {
+          "value": "high",
+          "why": "Reused numbers silently corrupt old clients"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "A protocol rule with one right answer"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "requirements.deploy.audience-is-address": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Reason for it is stated"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Changing address later means a new API"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Token audience; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "requirements.deploy.no-credential-kept": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "OpenTofu state usually holds secrets; the plan names no way round it"
+        },
+        "impact": {
+          "value": "high",
+          "why": "A leaked credential does harm from outside the code"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Secrets; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "maybe",
+      "route": "specialist:security",
+      "step": 3
+    },
+    "requirements.deploy.one-run-from-code": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "told",
+          "quote": "yes to those 4",
+          "date": "2026-12-09",
+          "why": "Yes covers one-run setup; no copying by hand, answering at the end and safe re-runs are added"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "The additions spell out one run, and the image step left to the owner is an accepted note"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Falling short means hand steps at each deploy, fixable later"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "How the owner deploys is functionality and usability"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 4
+    },
+    "requirements.deploy.only-intended-callers": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "Open sign-up and client registration rest on one stub and grants; no source for the claim"
+        },
+        "impact": {
+          "value": "high",
+          "why": "A wrong caller getting a token is a named stake"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Access; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "maybe",
+      "route": "specialist:security",
+      "step": 3
+    },
+    "requirements.deploy.stays-free": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "told",
+          "quote": "yes to those 4",
+          "date": "2026-12-09",
+          "why": "Yes covers staying free; never whatever the traffic, stopping service and shared allowances are added"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "Promises never, but budget alerts lag, and nothing in the plan says how that gap is closed"
+        },
+        "impact": {
+          "value": "high",
+          "why": "Spending money is ruled out in the stakes"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Stopping service, and one service stopping the others, is functionality"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 3
+    },
+    "requirements.errors.codes-per-surface": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "One table, with bad-input and refusal cases stated"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Callers depend on the codes"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "How failures look to callers is functionality"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 4
+    },
+    "requirements.errors.no-internals": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Conventional rule"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Leaked details help attackers"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Information leaks; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "requirements.graphql.links-are-ids": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "told",
+          "quote": "Links are returned as bare IDs on every surface ... A handler may return either the ID or the object for a link field, and the runtime keeps only the ID",
+          "date": "2026-12-02",
+          "why": "Quote covers IDs and handler freedom; refusing documents and startup is added"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Refusing deeper selections follows from links being IDs"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "GraphQL callers can't nest, and changing it is a contract change"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "What GraphQL callers can ask for is functionality"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 4
+    },
+    "requirements.graphql.one-operation-per-document": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Clear rule, consistent with one transaction per operation"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Ordinary GraphQL clients that combine queries won't work"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "What GraphQL callers can do is functionality"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 4
+    },
+    "requirements.graphql.registered-documents-only": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Common practice, with a safe default mode"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Opens or closes arbitrary queries in production"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Attack surface; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "requirements.idempotency.retry-returns-first-result": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Each retry case has a stated outcome"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Duplicate writes if wrong, and it's on most mutations"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "What a retry does is functionality"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 4
+    },
+    "requirements.jsonrpc.batches": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows the protocol's usual behaviour"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Contained in one surface"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "What callers get is functionality"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "requirements.jsonrpc.method-per-operation": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows the published spec"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Contained in one surface"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "Leaves little to choose"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "requirements.limits.request-body": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Bounds and defaults left to settings"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Unbounded bodies could take a service down"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Resource abuse; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "requirements.mcp.login-discovery": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows the MCP auth spec"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Clients can't log in if wrong"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Authentication; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "requirements.mcp.tool-per-operation": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Clear mapping from the schema"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Agents depend on tool names and arguments"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "How agents use a service is functionality and usability"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 4
+    },
+    "requirements.memberships.fixed-household": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "told",
+          "quote": "the household goes only into tokens for the service the stub is installed for, with the same logins and the same chat and script roles",
+          "date": "2026-12-03",
+          "why": "Quote covers service, logins and roles; user IDs and the default tenant are added"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows the quoted decision closely"
+        },
+        "impact": {
+          "value": "high",
+          "why": "Decides who gets into the household"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Access; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "requirements.responses.same-everywhere": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "Fields with arguments are dropped silently, and no alternative or reason is given"
+        },
+        "impact": {
+          "value": "high",
+          "why": "Response shape is public on four surfaces"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "What callers get back is functionality"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 3
+    },
+    "requirements.responses.unsupported-shapes-refused": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Fails early and names the field"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Limits what schemas authors can write"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "What an author may write is functionality"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 4
+    },
+    "requirements.rest.parameter-conversion": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Each type has a stated rule"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Contained in one surface"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "Conventional parsing with little to choose"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "requirements.rest.parser-limits": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Conventional protection"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "A parser attack reaches the server"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Injection and abuse; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "requirements.rest.route-per-operation": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Simple RPC-style mapping"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Route names and methods are public"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "The REST API's design is functionality"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 4
+    },
+    "requirements.tenancy.caller-in-transaction": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Clear, and covers pooled connections"
+        },
+        "impact": {
+          "value": "high",
+          "why": "Leftover caller state crosses tenants"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Isolation; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "requirements.tenancy.one-tenant-per-operation": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Core rule, with its trust limit stated"
+        },
+        "impact": {
+          "value": "high",
+          "why": "The main leak the stakes name"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Isolation; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "requirements.tenancy.privileged-login-refused": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Clear startup refusal"
+        },
+        "impact": {
+          "value": "high",
+          "why": "A missed login shows every tenant's rows"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Isolation; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "requirements.tenancy.unguarded-table-refused": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Names the slips it covers"
+        },
+        "impact": {
+          "value": "high",
+          "why": "A missed table leaks quietly"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Isolation; security's alone"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "requirements.transactions.all-or-nothing": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Standard transaction behaviour"
+        },
+        "impact": {
+          "value": "high",
+          "why": "Half-written data is hard to repair"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "One sensible answer, so a look adds little"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "requirements.transactions.reads-cannot-write": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Standard read-only transaction"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Stray writes from a query"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "One sensible answer, so a look adds little"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "requirements.values.wire-forms": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Exact forms given, all conventional"
+        },
+        "impact": {
+          "value": "high",
+          "why": "Public formats are hard to change"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "Data formats rather than product behaviour"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "notes.no-sql-generation": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "told",
+          "quote": "accept",
+          "why": "Her verdict on this note as worded; the item goes no further"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "A left-out item she accepted"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Nothing is built; generation can be added later"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Already settled by her"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "notes.no-wishlist-script": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "told",
+          "quote": "accept",
+          "why": "Her verdict on this note as worded; the item goes no further"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "A left-out item she accepted"
+        },
+        "impact": {
+          "value": "low",
+          "why": "A script outside this plan's scope; easy to add later"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Already settled by her"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "notes.audit-record-later": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "told",
+          "quote": "accept",
+          "why": "Her verdict on this note as worded; the item goes no further"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "She asked for it and accepted the timing"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "No record of who ran what until it is built, but writes already pass one place"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "Product scope call, already settled by her"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "notes.image-not-built": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "told",
+          "quote": "accept",
+          "why": "Her verdict on this note as worded; the item goes no further"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "A left-out item she accepted"
+        },
+        "impact": {
+          "value": "low",
+          "why": "The owner builds the image by hand; easy to change later"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Already settled by her"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    }
+  }
+}

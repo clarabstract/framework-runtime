@@ -1,6 +1,6 @@
 summary: >
   A service author writes a GraphQL schema, entity specs and one handler
-  per operation. Ten libraries turn that into a running service: a host
+  per operation. Eleven libraries turn that into a running service: a host
   that only routes, a command runner that puts every operation in one
   tenant-scoped Postgres transaction, a token check, and one package per
   surface, GraphQL's included. The first build is proven by running
@@ -87,9 +87,6 @@ story:
           services. Every surface makes the same call into the runner and
           checks the token itself. The handlers are the only code a
           service author writes.
-      - block: notes
-        on: solution-spec.components
-        remaining: true
 
   - title: One request, start to finish
     text: >
@@ -339,7 +336,7 @@ story:
               - solution-spec.components.auth0-membership-stub
             text: >
               Built side by side on 2 Dec, each reviewed on its own.
-              Connect serves everything but native gRPC.
+              Native gRPC came after, with HTTP/2.
           - title: One refusal, and every surface mounted
             components:
               - solution-spec.components.node-http-refusal
@@ -349,144 +346,21 @@ story:
               and the host now serves all five.
           - title: Putting a service online
             components:
+              - solution-spec.components.graphql-command-runner
               - solution-spec.components.service-surfaces-host
               - solution-spec.components.service-deployment-setup
             text: >
-              Not built. The host first gains its direct connection for the
-              startup check and its description of a service.
+              Not built. The runner and the host first gain a direct
+              connection for the startup check and a description of a
+              service.
       - block: no-gos
 
   - title: What needs your decision
-    text: >
-      Notes you answered stay this round so that their outcomes show under
-      them. They go once you've read them.
     blocks:
       - block: notes
         remaining: true
 
 notes:
-  - key: no-monorepo
-    kind: choice
-    on: solution-spec.components
-    text: >
-      No monorepo. Each package is its own folder under the packages
-      folder, linked with file dependencies while unpublished.
-    alternative: >
-      An npm-workspaces monorepo. Better if the packages keep changing
-      together, and the first slice already hit one cost of separate
-      folders: each got its own copy of graphql, which Yoga refuses.
-  - key: response-rules-in-runner
-    kind: choice
-    on: solution-spec.components.graphql-command-runner
-    text: >
-      The rule that picks each operation's response fields, and the
-      error-code table, live in the runner rather than in a package of
-      their own.
-    alternative: >
-      A separate response-documents package. Better if expansion or union
-      handling make that rule change often.
-  - key: key-table-in-migrations
-    kind: choice
-    on: solution-spec.components.graphql-command-runner
-    text: >
-      The runtime defines the table that keeps idempotency keys, and each
-      service's own migrations create it, because the service's login owns
-      no tables. The first service's hand-written SQL has to add it. It
-      is a tenant table like any other, so what it remembers sits behind
-      the wall and the startup check covers it.
-    alternative: >
-      The runtime creates it at startup with a login of its own. Better if
-      service authors shouldn't need to know the table exists, at the cost
-      of a second, privileged login in every service.
-  - key: graphql-in-host
-    kind: choice
-    on: solution-spec.components.graphql-surface
-    text: >
-      Overruled, and now applied: GraphQL is a surface package like the
-      others, {solution-spec.components.graphql-surface}, and the host only
-      starts the process and routes, so it is renamed
-      {solution-spec.components.service-surfaces-host}. Both names were free
-      on npm on 2026-11-28; `service-host` is taken.
-    alternative: >
-      GraphQL back inside the host, as before: one package fewer, but the
-      host is again the one place that treats one surface differently.
-  - key: surface-package-names
-    kind: choice
-    on: solution-spec.components
-    level: low
-    text: >
-      Every surface package is named `<protocol>-surface`, so
-      GraphQL's is {solution-spec.components.graphql-surface}. MCP's
-      is {solution-spec.components.mcp-tools-surface}, because
-      `mcp-surface` is taken on npm by an unrelated MCP tool. Each
-      purpose says it serves a GraphQL schema's operations.
-    alternative: >
-      `graphql-<protocol>-surface`, as before: it names what each
-      serves, but the shared prefix doesn't tell them apart.
-  - key: rest-jsonrpc-separate
-    kind: choice
-    on: solution-spec.components.jsonrpc-surface
-    text: REST and JSON-RPC are separate packages.
-    alternative: >
-      Fold both into the host, since neither wraps a library. JSON-RPC
-      is the weakest case for a package of its own.
-  - key: token-check-separate
-    kind: choice
-    on: solution-spec.components.jwt-tenant-auth
-    level: low
-    text: The token check is separate from the host.
-    alternative: >
-      A module of the host. Better if the token provider never changes.
-  - key: membership-stub-in-plan
-    kind: choice
-    on: solution-spec.components.auth0-membership-stub
-    text: >
-      The membership stub is a component of this plan, not part of
-      media-wishlist-service's deployment.
-    alternative: >
-      Leave it to the first service. Better if the stub's claim shape
-      weren't the runtime's contract.
-  - key: keep-protographic
-    kind: choice
-    on: solution-spec.components.connect-surface
-    level: high
-    text: >
-      The contract generator stays WunderGraph's protographic, as the
-      design notes decided, with the adapter covering what it doesn't
-      do: enum numbers, reserved fields, a response without a wrapper,
-      and now presence for nullable fields.
-    alternative: >
-      Our own generator. The spikes showed the cover work is a good part
-      of what that would have been.
-  - key: tenant-default-everywhere
-    kind: choice
-    on: requirements.auth.caller-from-token
-    text: >
-      The default tenant applies on every surface, not only MCP: a request
-      naming no tenant runs in the one the token marks. The tenant argument
-      offers the token's tenant IDs as its choices, which is how an agent
-      learns them. The token carries no household names, so an agent can't
-      tell them apart until the membership store adds names.
-    alternative: >
-      The default over MCP only, with the other surfaces still refusing a
-      caller in several tenants who names none. Better if a silent default
-      on scripted surfaces worries you.
-  - key: idempotency-key-rules
-    kind: choice
-    on: requirements.idempotency.retry-returns-first-result
-    level: high
-    text: >
-      What the mechanism left open. The key goes on every mutation not
-      declared idempotent, since nothing marks a mutation as creating. A
-      key belongs to one user in one tenant. Reuse with other arguments is
-      bad input, so the error table gains no row. Only a committed call is
-      remembered, so an add that ended in TitleTaken runs again. Nothing
-      forgets a key yet. Over MCP the key helps only if the agent reuses it
-      when it retries.
-    alternative: >
-      A directive marking creating mutations, and reuse as an outcome of
-      its own with a code per surface. Better once there are clients that
-      retry by themselves.
   - key: no-sql-generation
     kind: left-out
     on: solution-spec.no-gos.schema-generation
@@ -495,36 +369,10 @@ notes:
       entity, and the runtime doesn't depend on generation.
   - key: no-wishlist-script
     kind: left-out
-    level: low
     text: >
       A script that fetches wishlist items, which an earlier request
       mentioned. This plan builds only the runtime; media-wishlist-service
       is just the first thing run on it.
-  - key: expansion-by-variables
-    kind: choice
-    on: solution-spec.no-gos.expansion
-    text: >
-      Expansion is out of the first build. When it comes, each
-      operation's generated document carries one Boolean variable per
-      expandable link, used with GraphQL's include directive, so one
-      document serves every surface. The generator accepts this.
-    alternative: >
-      A request header, or a method per expansion. A header isn't in
-      the protobuf contract, so typed clients can't see it, and
-      methods multiply with the links.
-  - key: mcp-returns-sensitive
-    kind: choice
-    on: solution-spec.components.mcp-tools-surface
-    text: >
-      A generated tool returns personal and sensitive properties like
-      every other surface, and never secrets. The caller is trusted
-      with what its scopes return, and the per-service switch that
-      turns MCP off stays the control.
-    alternative: >
-      Leave sensitive properties out of generated tools by default.
-      Better if connecting the wrong AI account by mistake worries you
-      more than surfaces disagreeing, though the same field is still
-      readable over REST.
   - key: audit-record-later
     kind: left-out
     on: solution-spec.no-gos.command-audit-record
@@ -532,120 +380,14 @@ notes:
       You want it, but not in the first build. It was missing from the
       plan altogether until you asked. Every write already goes through
       the runner in one transaction, which is where it would be added.
-
-  - key: tenant-header
-    kind: choice
-    on: requirements.auth.caller-from-token
-    text: >
-      A request names its tenant in a `Tenant-Id` header on every
-      surface, as you decided on 1 Dec. Over MCP the tool argument stays,
-      and a call whose argument and header disagree is refused. The code
-      already built reads `X-Tenant-Id` and lets the MCP argument win
-      over the header, so both change when this is approved.
-    alternative: >
-      No tenant named outside MCP, so other surfaces only ever reach the
-      default. Better only while nobody is in two tenants.
-  - key: one-operation-per-document
-    kind: choice
-    on: requirements.graphql.one-operation-per-document
-    text: >
-      New requirement. One document could name many root fields, and
-      200 aliases of one mutation opened 200 transactions. A document
-      with more than one root field is now refused. A caller who wants
-      several operations sends several requests, or a JSON-RPC batch.
-    alternative: >
-      Allow several, each in its own transaction, up to a cap. Better
-      if a GraphQL client that batches queries into one document is
-      ever a caller.
-  - key: link-form-per-surface
-    kind: choice
-    level: high
-    on: requirements.responses.same-everywhere
-    text: >
-      A link to another entity is its bare ID on REST, JSON-RPC and
-      MCP. Over Connect it is a message holding only the ID, as the
-      spike recommended: when expansion arrives the message gains
-      fields, where a string field could never become a message without
-      breaking the contract. Each surface owns its own form; the runner
-      selects only the ID.
-    alternative: >
-      A bare ID string on Connect too. Simpler now, and expansion later
-      needs a second field beside it.
-  - key: shared-refusal-library
-    kind: choice
-    on: solution-spec.components.node-http-refusal
-    text: >
-      A new component, added on 2 Dec without asking. The four new
-      surfaces were built side by side and each copied the refusal and
-      body-limit helpers that lived in the GraphQL surface. They now sit
-      in one library that depends on nothing but Node.
-    alternative: >
-      Leave them in the GraphQL surface. One package fewer, but every
-      other surface would install GraphQL Yoga to refuse a request.
-  - key: stub-matches-user-id
-    kind: choice
-    level: high
-    on: solution-spec.components.auth0-membership-stub
-    text: >
-      The stub knows the owner by Auth0's own user ID, held in a secret,
-      and never by email. Auth0's "email verified" flag only repeats what
-      the identity provider said, so a careless provider vouching for
-      your address would have got the household. You set your Auth0 user
-      ID when you install it. It has not run inside real Auth0.
-    alternative: >
-      Match a verified email. Easier to set up, and only as safe as every
-      login connection the tenant ever enables.
-  - key: surfaces-as-built
-    kind: choice
-    on: solution-spec.components.rest-surface
-    text: >
-      Choices the plan left open, made while building. REST routes are
-      `/api/<operation>`: a query takes GET or POST, a mutation POST
-      only; the OpenAPI document is at `/api/openapi.json` and needs a
-      token; an unknown JSON key is bad input; a list of input objects
-      can only be sent as JSON. JSON-RPC is at `/jsonrpc`, runs a batch
-      one call at a time, and caps it at 20 with no setting. MCP refuses
-      batches, which its spec dropped, and takes the tenant argument as
-      plain text listing the caller's tenants. Connect accepts and sends
-      no compression. Input types that contain themselves, such as a
-      filter with `and` and `or`, are refused when the service starts,
-      because the plan writes input schemas out in full.
-    alternative: >
-      Any of these can change; none is hard to reverse yet, because no
-      caller exists.
-  - key: empty-result-not-found
-    kind: choice
-    on: requirements.errors.codes-per-surface
-    text: >
-      An empty result means not found only when the operation returns
-      one entity. A nullable list, value or enum that comes back empty is
-      an ordinary success on every surface. Before 2 Dec all of them
-      were answered as not found.
-    alternative: >
-      Treat every empty result as not found. One rule, and wrong for an
-      operation that takes no ID.
-
   - key: image-not-built
     kind: left-out
-    level: low
     on: solution-spec.components.service-deployment-setup
     text: >
       Building and pushing the image stays with the owner, so the setup
       needs no Cloud Build.
 
 attention:
-  - on: requirements.deploy.only-intended-callers
-    level: high
-    why: A lenient case here lets a stranger's token in.
-  - on: requirements.deploy.no-credential-kept
-    level: high
-    why: The state file sits on disk in plain text.
-  - on: solution-spec.components.google-cloud
-    level: low
-  - on: solution-spec.constraints.hosting
-    level: normal
-  - on: solution-spec.constraints.setup-with-opentofu
-    level: normal
   - on: solution-spec.components.pg-tenant-guard.does-not
     item: "authenticate anyone"
     level: low
@@ -670,64 +412,3 @@ attention:
   - on: solution-spec.components.connect-surface.owns
     item: "Connect's body limit"
     level: low
-  - on: solution-spec.components.pg-tenant-guard.does-not
-    item: write tables or policies
-    level: high
-    why: The author writes the policies. The guard only checks them.
-  - on: solution-spec.components.jwt-tenant-auth.owns
-    item: the tenant a request may run in
-    level: high
-    why: The token check settles tenancy, not the tenant guard.
-  - on: solution-spec.components.pg-tenant-guard
-    level: high
-    why: The tenant wall. A fault here leaks one household's data to another.
-  - on: solution-spec.components.graphql-command-runner
-    level: high
-    why: Every operation on every surface runs through it.
-  - on: solution-spec.components.connect-surface
-    level: high
-    why: Its generator has faults the adapter covers.
-  - on: requirements.tenancy
-    level: high
-    why: These four define what the wall guarantees.
-  - on: requirements.auth
-    level: high
-    why: The token check. A lenient case here lets a caller in.
-  - on: requirements.memberships.fixed-household
-    level: high
-    why: A stub that matches too widely hands out the household.
-  - on: requirements.idempotency.retry-returns-first-result
-    level: high
-    why: A replay must not skip the role and scope checks.
-  - on: solution-spec.components.rest-surface
-    level: low
-  - on: solution-spec.components.jsonrpc-surface
-    level: low
-  - on: solution-spec.components.graphql-input-json-schema
-    level: low
-  - on: solution-spec.components.auth0
-    level: low
-  - on: solution-spec.components.postgres
-    level: low
-  - on: requirements.rest
-    level: low
-  - on: requirements.jsonrpc
-    level: low
-  - on: requirements.values.wire-forms
-    level: low
-  - on: requirements.memberships
-    level: low
-  - on: requirements.author.reserved-argument-names
-    level: low
-  - on: solution-spec.constraints
-    level: low
-  - on: solution-spec.constraints.one-authenticate
-    level: normal
-  - on: solution-spec.no-gos
-    level: low
-  - on: solution-spec.no-gos.schema-generation
-    level: normal
-  - on: solution-spec.no-gos.expansion
-    level: normal
-  - on: solution-spec.no-gos.command-audit-record
-    level: normal

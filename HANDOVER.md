@@ -825,3 +825,55 @@ revisions were left as they were.
   media-wishlist-service's deployment notes (`README.md:120` "As a
   superuser" needs a Neon variant; `AUTH0-SETUP.md` and
   `scripts/check-auth0.mjs` move into the setup).
+
+## Resume point, 2026-12-04 05:25 UTC: PAUSED (latest)
+
+The owner paused all runtime implementation until the project
+orchestration skill is finished. Nothing is running except the review
+server on 8787 (now on the current skill code, started detached; its logs
+are `review/server.log*`, untracked and not ignored: don't commit them).
+
+Done since the section above: findings/deployment-setup-package.md
+deleted; b7999a3 pushed; solution-planner `eb3d55d` (stamp-ticks)
+pushed, and every cases-reviewed tick here is stamped and current.
+
+In flight, all uncommitted, leave as is until she resumes:
+- Finding `findings/wall-check-runs-inside-the-runner.md` (from the
+  host's implementer, who wrote no code): the startup wall check runs
+  inside graphql-command-runner on the handlers' pool, so the host
+  can't move it alone.
+- A planner revision answering it, unapproved: in `spec/solution-spec.yaml`
+  the runner gains "running the startup wall check on a connection its
+  caller names, else on its own pool" and "the scope names a service's
+  operations need", three more requirements, and two more uses on
+  `host-runs-operations`; note `wall-check-in-runner` (high) in
+  `review/presentation.yaml`. Waiting for her approve or overrule.
+- Holdout baseline (before any change): 409 passed, 0 failed, 37
+  undefined (32 deploy, no steps yet; 5 memberships.fixed-household,
+  whose step texts changed with the reword: update those steps).
+
+Next on resume: get the revision approved, then build runner + host
+changes (implementer, Opus review, package tests, holdout), then
+service-deployment-setup. OpenTofu isn't installed on this PC; the
+package needs it (and `tofu test` with mock providers) to be built and
+tested without a real apply.
+
+## Resume point, 2026-12-10 runner revision committed (latest)
+
+Supersedes the paused section above. The owner lifted the pause on 9 Dec
+for moving this plan to the current skills and then resuming.
+
+- The runner revision is committed, not pushed. The security specialist
+  decided it (`review/provenance.yaml`), and the owner told us to record
+  that on 10 Dec. The runner, the host and the deployment setup each
+  gained owns lines for its conditions.
+- Left for the runner's contract: a named connection that is undefined or
+  times out also stops startup, with no retry on the pool; and what
+  describing a service returns can't run an operation.
+- The specialist saw no package code and didn't check whether the wall
+  check can pass wrongly through a transaction-mode pooler.
+- Knock-on: every service needs a new direct-connection setting,
+  media-wishlist-service included.
+- Every item is rated in `review/attention.json`. Review for the owner:
+  six. For security: service-deployment-setup.
+- Next: the slices, then a contract for each package, then the builds.

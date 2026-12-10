@@ -121,6 +121,14 @@ components:
       - refusing response shapes not every surface can carry
       - the table of each outcome's code on each surface
       - hiding the details of unexpected failures
+      - running the startup wall check on a connection its caller
+        names, or on its own pool if its caller names none
+      - refusing to start if a named connection is blank or fails
+      - checking the login and database its handlers use, whichever
+        connection the check runs on
+      - handing out nothing that can run an operation until the check
+        passes
+      - the scope names a service's operations need
     does-not:
       - read HTTP requests
       - verify tokens
@@ -144,6 +152,9 @@ components:
       - requirements.values.wire-forms
       - requirements.responses.same-everywhere
       - requirements.responses.unsupported-shapes-refused
+      - requirements.tenancy.unguarded-table-refused
+      - requirements.tenancy.privileged-login-refused
+      - requirements.deploy.one-run-from-code
     why-separate: >
       Every surface depends on it and none of their protocols does,
       so it changes at its own rate and is tested without HTTP
@@ -167,7 +178,9 @@ components:
       - keeping callers' tokens out of the log
       - the login discovery document, at the address the settings give
       - switching a surface off for one service
-      - the startup wall check on its own direct database connection
+      - opening the direct database connection the startup wall check
+        runs on
+      - refusing to start when that connection isn't set
       - describing a service's name, scopes, roles and settings
         without starting it
     does-not:
@@ -420,6 +433,7 @@ components:
       - the service's login, made without a way past the wall
       - the pooled database address for handlers, the direct one for
         migrations and the startup wall check
+      - keeping the migration login from the running service
       - the service's credentials, kept where the service reads them
         and nowhere else
       - running the service's own migrations
@@ -499,7 +513,10 @@ connections:
   host-runs-operations:
     from: components.service-surfaces-host
     to: components.graphql-command-runner
-    uses: [prepare a service from its schema and handlers]
+    uses:
+      - prepare a service from its schema and handlers
+      - run the startup wall check on a direct connection
+      - describe a service's operations, roles and scopes
     contract-owner: components.graphql-command-runner
   host-sets-up-token-check:
     from: components.service-surfaces-host
