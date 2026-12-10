@@ -118,7 +118,7 @@ story:
              label: "begin, set the three settings"}
           - {from: solution-spec.components.graphql-command-runner,
              to: solution-spec.components.postgres,
-             label: "claim the key, or find the first call's result"}
+             label: "record the idempotency key, or find the first call's result"}
           - {from: solution-spec.components.graphql-command-runner,
              to: handler,
              label: "run, passing the transaction"}
