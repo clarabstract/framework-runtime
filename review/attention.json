@@ -3,7 +3,7 @@
   "reviewer": "clara",
   "skill": "solution-planner",
   "scope": "framework-runtime",
-  "rated": "2026-12-10",
+  "rated": "2026-12-14",
   "items": {
     "solution-spec.components.pg-tenant-guard": {
       "factors": {
@@ -39,7 +39,7 @@
         },
         "uncertainty": {
           "value": "low",
-          "why": "Verify-only design, and each owned job traces to an auth requirement"
+          "why": "Added job (owning claim names and shapes) follows from the mapping it already owned; the open choice sits on the connection"
         },
         "impact": {
           "value": "high",
@@ -291,7 +291,7 @@
         },
         "uncertainty": {
           "value": "low",
-          "why": "Fixed household follows a recorded decision and is replaced whole later"
+          "why": "Role names come from the built stub and first service; the claim-name choice sits on the connection and its note"
         },
         "impact": {
           "value": "high",
@@ -1166,7 +1166,7 @@
         },
         "uncertainty": {
           "value": "low",
-          "why": "Follows the stub's stated purpose"
+          "why": "Roles given is one added item, following the stub's own ownership of them"
         },
         "impact": {
           "value": "medium",
@@ -2805,11 +2805,11 @@
           "origin": "told",
           "quote": "the household goes only into tokens for the service the stub is installed for, with the same logins and the same chat and script roles",
           "date": "2026-12-03",
-          "why": "Quote covers service, logins and roles; user IDs and the default tenant are added"
+          "why": "Quote covers service, logins and roles; user IDs, default tenant, role-name ownership and claim shapes are added"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Follows the quoted decision closely"
+          "why": "Added wording restates the plan's own ownership split; the new case checks the stub and reader agree"
         },
         "impact": {
           "value": "high",
@@ -3228,6 +3228,81 @@
       "level": "skip",
       "route": "reviewer",
       "step": 1
+    },
+    "solution-spec.connections.stub-follows-claims-mapping": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "A real ownership choice with a named alternative; spec order now depends on it"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Wrong owner means a mismatch between issuer and reader, found late but fixable before the specs"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "Architecture call, but the note carries the choice for her; the link restates it"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 3
+    },
+    "notes.claims-contract-with-the-reader": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "Choice between reader-owned names and names in the shared constraint; no source for either"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Sets whose spec waits on whose; easy to change before specs are written"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "General architecture: who owns an interface and what depends on what"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 3
+    },
+    "notes.stub-names-its-roles": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "Inferred from the built stub; a service must declare these roles, and no alternative was weighed"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Constrains every service that uses the stub; the stub is replaced later"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Product design: what a service must do to be reachable through the stub"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 3
     }
   }
 }

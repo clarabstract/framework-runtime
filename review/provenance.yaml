@@ -120,6 +120,8 @@ solution-spec.connections.auth-reads-issuer-keys:
   origin: own
 solution-spec.connections.stub-adds-claims:
   origin: own
+solution-spec.connections.stub-follows-claims-mapping:
+  origin: own
 solution-spec.connections.setup-describes-service:
   origin: own
 solution-spec.connections.setup-installs-stub:
@@ -358,3 +360,7 @@ notes.audit-record-later:
 notes.image-not-built:
   origin: told
   quote: accept
+notes.claims-contract-with-the-reader:
+  origin: own
+notes.stub-names-its-roles:
+  origin: own
