@@ -3,7 +3,7 @@
   "reviewer": "clara",
   "skill": "solution-planner",
   "scope": "framework-runtime",
-  "rated": "2026-12-14",
+  "rated": "2026-12-15",
   "items": {
     "solution-spec.components.pg-tenant-guard": {
       "factors": {
@@ -60,11 +60,11 @@
         "decided": {
           "value": "partly",
           "origin": "specialist",
-          "why": "Security decided the wall-check and start-up conditions; the rest of the library goes beyond them"
+          "why": "Security decided the wall-check conditions; the two new lines follow a findings list the reviewer approved whole"
         },
         "uncertainty": {
           "value": "medium",
-          "why": "Proving handlers and check reach the same database rests on a lock test the specialist says hasn't been run"
+          "why": "Proving handlers and check reach the same database still rests on a lock test the specialist says hasn't been run"
         },
         "impact": {
           "value": "high",
@@ -72,7 +72,7 @@
         },
         "leverage": {
           "value": "medium",
-          "why": "The wall check is settled by security; the growing list of jobs in one library is an architecture point"
+          "why": "Wall check is security's; owning the caller shape and leaving page size to handlers are small architecture points"
         }
       },
       "specialist": null,
@@ -164,15 +164,15 @@
         },
         "uncertainty": {
           "value": "low",
-          "why": "Follows the MCP SDK and spec, and the surface pattern"
+          "why": "New line matches the refusal rule in the codes requirement; the rest follows the MCP SDK and spec"
         },
         "impact": {
           "value": "medium",
-          "why": "Wrong login challenges stop clients signing in, but it's fixable in one package"
+          "why": "Wrong refusals or challenges stop clients, but it's fixable in one package"
         },
         "leverage": {
           "value": "low",
-          "why": "Login and scope challenges are security's; the tool rules are rated as requirements"
+          "why": "Login and scope challenges are security's; how refusals look is rated as the codes requirement"
         }
       },
       "specialist": "security",
@@ -1391,7 +1391,7 @@
         },
         "uncertainty": {
           "value": "low",
-          "why": "Detailed and consistent with the auth requirements"
+          "why": "Matches the approved token-check contract; the codes rule no longer refuses a listing on that refusal"
         },
         "impact": {
           "value": "high",
@@ -1541,7 +1541,7 @@
         },
         "uncertainty": {
           "value": "low",
-          "why": "Same decision as the codes requirement; its list is just less complete"
+          "why": "Brought in line with the codes requirement; tenant beside role is the planner's but follows the auth refusals"
         },
         "impact": {
           "value": "medium",
@@ -1549,7 +1549,7 @@
         },
         "leverage": {
           "value": "medium",
-          "why": "The caller-facing half is rated as that requirement"
+          "why": "The caller-facing half is rated as the codes requirement"
         }
       },
       "specialist": null,
@@ -2530,11 +2530,11 @@
         },
         "uncertainty": {
           "value": "low",
-          "why": "One table, with bad-input and refusal cases stated"
+          "why": "Holding the no-tenant refusal for tool calls fits caller-from-token, refused-before-body and the token-check contract"
         },
         "impact": {
           "value": "medium",
-          "why": "Callers depend on the codes"
+          "why": "Callers depend on the codes, and MCP clients on when a challenge comes"
         },
         "leverage": {
           "value": "high",
@@ -2782,7 +2782,7 @@
         },
         "uncertainty": {
           "value": "low",
-          "why": "Clear mapping from the schema"
+          "why": "Listing with no tenant named now agrees with the codes rule, one-authenticate and the token-check contract"
         },
         "impact": {
           "value": "medium",
@@ -2833,8 +2833,8 @@
           "why": "Record says own; no words of the reviewer's are on file"
         },
         "uncertainty": {
-          "value": "medium",
-          "why": "Fields with arguments are dropped silently, and no alternative or reason is given"
+          "value": "low",
+          "why": "Only the line on fields with arguments was dropped; that choice now sits in the refusal requirement and its note"
         },
         "impact": {
           "value": "high",
@@ -2848,7 +2848,7 @@
       "specialist": null,
       "level": "review",
       "route": "reviewer",
-      "step": 3
+      "step": 4
     },
     "requirements.responses.unsupported-shapes-refused": {
       "factors": {
@@ -2858,12 +2858,12 @@
           "why": "Record says own; no words of the reviewer's are on file"
         },
         "uncertainty": {
-          "value": "low",
-          "why": "Fails early and names the field"
+          "value": "high",
+          "why": "Refusing fields with arguments is still an open choice by the planner's own note, against keeping them GraphQL-only"
         },
         "impact": {
           "value": "medium",
-          "why": "Limits what schemas authors can write"
+          "why": "Limits what schemas authors can write; dropping the check later is easy"
         },
         "leverage": {
           "value": "high",
@@ -2871,9 +2871,9 @@
         }
       },
       "specialist": null,
-      "level": "maybe",
+      "level": "review",
       "route": "reviewer",
-      "step": 4
+      "step": 2
     },
     "requirements.rest.parameter-conversion": {
       "factors": {
@@ -3255,6 +3255,58 @@
       "level": "skip",
       "route": "reviewer",
       "step": 1
+    },
+    "solution-spec.connections.auth-follows-caller-shape": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "told",
+          "quote": "approved",
+          "date": "2026-12-15",
+          "why": "Approval of a whole findings list covers who owns the shape; the wire-form and always-lists details go past the quote"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows from the runner owning the shape and the wire forms of IDs"
+        },
+        "impact": {
+          "value": "high",
+          "why": "The caller carries tenant and roles into every operation; a mismatch could run one in the wrong tenant"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "Ownership direction is architecture; what the caller carries is security's"
+        }
+      },
+      "specialist": "security",
+      "level": "skip",
+      "route": "specialist:security",
+      "step": 4
+    },
+    "notes.fields-with-arguments": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "high",
+          "why": "An open choice the reviewer hasn't made; the contract fix she approved didn't say it went against the plan"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Decides whether authors can write GraphQL-only fields; reversible either way"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "What an author may write is product design"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 2
     }
   }
 }

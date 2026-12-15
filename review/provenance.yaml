@@ -17,6 +17,10 @@ solution-spec.components.jwt-tenant-auth:
     - "not checked: the plan's wording of the exception, which follows the specialist's"
   date: 2026-12-14
 solution-spec.components.graphql-command-runner:
+  # The specialist's decision is older than two lines added on 2026-12-15: that it
+  # owns the caller's shape, and that it doesn't choose a page size. Both are what
+  # the contract findings list recommended, which the reviewer approved whole
+  # ("approved", 2026-12-15).
   origin: specialist
   specialist: security
   decision: >-
@@ -150,6 +154,13 @@ solution-spec.connections.guard-uses-postgres:
   origin: own
 solution-spec.connections.auth-reads-issuer-keys:
   origin: own
+solution-spec.connections.auth-follows-caller-shape:
+  # Asked: approve the graphql-command-runner contract's findings list, 15
+  # findings. One (caller-shape-has-no-source) recommended that the runner's
+  # contract own the caller's shape and jwt-tenant-auth get a copy to match.
+  origin: told
+  quote: approved
+  date: 2026-12-15
 solution-spec.connections.stub-adds-claims:
   origin: own
 solution-spec.connections.stub-follows-claims-mapping:
@@ -207,6 +218,8 @@ solution-spec.constraints.one-execution-path:
 solution-spec.constraints.chosen-libraries:
   origin: own
 solution-spec.constraints.one-authenticate:
+  # The last sentence (2026-12-15) says what the approved jwt-tenant-auth
+  # contract already does: Refused.tenants, its spec/api.d.ts:247-252.
   origin: own
 solution-spec.constraints.verify-only:
   origin: own
@@ -219,6 +232,8 @@ solution-spec.constraints.no-orm:
 solution-spec.constraints.ids:
   origin: own
 solution-spec.constraints.error-table:
+  # The missing scope comes from a finding in the list the reviewer approved on
+  # 2026-12-15. Tenant beside role, and the line on GraphQL, are the planner's.
   origin: own
 solution-spec.constraints.stateless:
   origin: own
@@ -349,6 +364,9 @@ requirements.deploy.stays-free:
   quote: yes to those 4
   date: 2026-12-09
 requirements.errors.codes-per-surface:
+  # The line on GraphQL follows a contract finding in the list the reviewer
+  # approved on 2026-12-15. The lines on MCP come from the runner's contract as
+  # reported, widened by the planner to refusals made before the body is read.
   origin: own
 requirements.errors.no-internals:
   origin: own
@@ -419,6 +437,10 @@ requirements.transactions.all-or-nothing:
 requirements.transactions.reads-cannot-write:
   origin: own
 requirements.values.wire-forms:
+  origin: own
+notes.fields-with-arguments:
+  # The reviewer approved the contract fix that refuses such a service, but the
+  # finding didn't say it went against this plan, so the choice is still open.
   origin: own
 notes.no-sql-generation:
   origin: told
