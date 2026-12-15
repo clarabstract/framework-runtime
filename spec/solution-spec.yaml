@@ -73,9 +73,12 @@ components:
       - turning a check's result into a caller or a refusal
       - logging a check that failed, without flooding the log
       - mapping each provider's claims to the caller
-      - the names and shapes of the claims each mapping reads,
-        namespaced apart from any claim the provider itself writes or a
-        user or client can set, which whatever writes them follows
+      - the names and shapes of the claims each mapping reads, which
+        whatever writes them follows
+      - keeping those names apart, by namespace, from any claim the
+        provider itself writes or a user or client can set, except the
+        standard scope claim, which the provider writes and which only
+        ever gives scopes
       - a local token issuer for development and tests
       - plain-http keys and that issuer only in a named mode
       - that issuer's signing key, made afresh each time it starts
@@ -418,6 +421,7 @@ components:
       - store memberships
       - check who someone is
       - choose the claims' names or shapes
+      - add scopes to a token or remove them
       - serve any other service's roles
     requirements:
       - requirements.memberships.fixed-household
@@ -432,10 +436,14 @@ components:
     owns:
       - the service's address, worked out before anything exists
       - an optional custom domain, fixed before the first run
-      - the service's API, scopes and roles in Auth0
+      - the service's API and scopes in Auth0
       - the owner's app, the script's app and what each may call
+      - tokens for the service only to apps the setup has granted it,
+        each with only the scopes meant for that app
       - installing the membership stub's Actions for the service
       - the Auth0 tenant settings MCP sign-in needs
+      - letting an app skip the user's consent only if every
+        first-party app in the Auth0 tenant is the owner's
       - the Cloud Run service, scaled to zero, and its caps
       - the stop that keeps a Google Cloud project within its free tier
       - the Neon project and the role that owns the tables

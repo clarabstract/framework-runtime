@@ -59,9 +59,9 @@ solution-spec.components.auth0-membership-stub:
   origin: specialist
   specialist: security
   decision: >-
-    upheld: the stub owns the fixed household and the role names CHAT and SCRIPT, and doesn't choose the claims' names or shapes
+    upheld: the stub owns the fixed household and the role names CHAT and SCRIPT, and doesn't choose the claims' names or shapes; it also never adds or removes a token's scopes
   why: >-
-    a role-name mismatch fails closed, locking the owner out and letting nobody in; who and which audience get the household are already stated
+    a role-name mismatch fails closed, locking the owner out and letting nobody in; who and which audience get the household are already stated; scopes an Action adds skip Auth0's grant and consent
   checked:
     - solution-spec.components.jwt-tenant-auth
     - solution-spec.components.auth0-membership-stub
@@ -73,18 +73,20 @@ solution-spec.components.auth0-membership-stub:
     - requirements.auth.caller-from-token
     - requirements.auth.roles-allowed
     - https://auth0.com/docs/secure/tokens/json-web-tokens/create-custom-claims
+    - https://auth0.com/docs/customize/actions/handling-scopes-in-actions
   date: 2026-12-14
 solution-spec.components.service-deployment-setup:
   origin: specialist
   specialist: security
   decision: >-
-    approved with conditions D1 to D7; the direct address carries the service's login, which can't make tables; on 2026-12-14 also that apps may skip a user's consent only if every first-party app in the Auth0 tenant is the owner's
+    approved with conditions D1 to D7; the direct address carries the service's login, which can't make tables; on 2026-12-14 also that apps may skip a user's consent only if every first-party app in the Auth0 tenant is the owner's, only granted apps get tokens, each with the scopes meant for it, and the setup makes no roles in Auth0
   why: >-
-    one misplaced credential or over-privileged login gets round the tenant wall; an app that skips consent can take scopes the user never agreed to
+    one misplaced credential or over-privileged login gets round the tenant wall; an app that skips consent can take scopes the user never agreed to; Auth0 roles would do nothing and invite someone to read them later
   checked:
     - "plan commit f24f4ea: the plan spec, requirement statements and ratings; conditions in C:/agents/data/review-bundles/framework-runtime-security-2/findings.md"
-    - "2026-12-14, bundle jwt-tenant-auth-security-1: Auth0's consent and access policy docs; not this component's entry, which wasn't in the bundle"
-    - "not checked: package code"
+    - "2026-12-14, bundle jwt-tenant-auth-security-1: Auth0's consent and access policy docs, without this component's entry"
+    - "2026-12-14, bundle C:/agents/data/review-bundles/framework-runtime-security-4: this entry, the diff and Auth0's docs as quoted by fetch agents"
+    - "not checked: package code; that Auth0's free plan includes every control; nothing was tried on a tenant"
   date: 2026-12-14
 solution-spec.components.auth0:
   origin: own
@@ -160,7 +162,7 @@ solution-spec.connections.setup-installs-stub:
   origin: specialist
   specialist: security
   decision: >-
-    upheld: the setup reads the roles the stub gives from the stub's contract; roles it creates in Auth0 carry those names
+    upheld: the setup reads the roles the stub gives from the stub's contract, and creates none in Auth0
   why: >-
     it makes the setup's rule against giving roles the stub doesn't give checkable without copying names by hand
   checked:
@@ -179,13 +181,17 @@ solution-spec.connections.setup-configures-auth0:
   origin: specialist
   specialist: security
   decision: >-
-    approved with conditions A1 to A6, which go in the contract
+    approved with conditions A1 to A9, which go in the contract; on 2026-12-14 A4 was replaced (RBAC off, no permissions claim, no Auth0 roles, default audience still empty) and A7 to A9 added (named scopes read back, consent skipping off by default, no Action changes scopes)
   why: >-
-    Auth0's defaults let more apps get tokens than the plan intends
+    Auth0's defaults let more apps get tokens than the plan intends; with RBAC on, the setup would also have to assign the owner's permissions
   checked:
     - "plan commit f24f4ea: the plan spec, requirement statements and ratings; conditions in C:/agents/data/review-bundles/framework-runtime-security-2/findings.md"
+    - "2026-12-14: bundle C:/agents/data/review-bundles/framework-runtime-security-4"
+    - https://auth0.com/docs/get-started/apis/enable-role-based-access-control-for-apis
+    - https://auth0.com/docs/get-started/applications/application-access-to-apis-client-grants
+    - https://auth0.com/docs/secure/tokens/access-tokens/access-token-profiles
     - "not checked: package code; that Auth0's free plan includes every control"
-  date: 2026-12-10
+  date: 2026-12-14
 solution-spec.connections.setup-hosts-service:
   origin: own
 solution-spec.connections.setup-creates-database:

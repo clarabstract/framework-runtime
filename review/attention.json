@@ -287,11 +287,11 @@
         "decided": {
           "value": "yes",
           "origin": "specialist",
-          "why": "Security upheld the split: stub owns household and two role names, not claim shapes"
+          "why": "Security upheld the split and required the no-scope-changes line, which the spec now has"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Decided by security; a role mismatch fails closed"
+          "why": "Decided by security; spec line matches its decision"
         },
         "impact": {
           "value": "high",
@@ -312,25 +312,25 @@
         "decided": {
           "value": "partly",
           "origin": "specialist",
-          "why": "Security decided credentials and access, and the consent condition, without seeing this entry; hosting, cost stop and one-run scope go further"
+          "why": "Security decided the access and Auth0 parts after seeing this entry; hosting, cost stop, custom domain and one-run scope go further"
         },
         "uncertainty": {
-          "value": "high",
-          "why": "Consent line matches the decision, but the scope exception's safety needs per-app authorization and grant limits, which this entry doesn't state"
+          "value": "medium",
+          "why": "Access lines match security's conditions; how several services share one project's free-tier stop still isn't said"
         },
         "impact": {
           "value": "high",
-          "why": "Sets up hosting and cost limits for every hosted service"
+          "why": "Sets up hosting, cost limits and Auth0 access for every hosted service"
         },
         "leverage": {
           "value": "medium",
-          "why": "Sign-in and credentials are settled; the cost and one-run promises are rated as requirements, leaving an architecture call"
+          "why": "Access is settled; the cost stop and one-run promises leave an architecture call"
         }
       },
-      "specialist": "security",
-      "level": "review",
-      "route": "specialist:security",
-      "step": 2
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 3
     },
     "solution-spec.components.auth0": {
       "factors": {
@@ -1162,7 +1162,7 @@
         "decided": {
           "value": "yes",
           "origin": "specialist",
-          "why": "Security upheld that setup reads the roles from the stub's contract"
+          "why": "Security upheld reading roles from the stub's contract; its wording that no Auth0 roles are made matches"
         },
         "uncertainty": {
           "value": "low",
@@ -1187,11 +1187,11 @@
         "decided": {
           "value": "yes",
           "origin": "specialist",
-          "why": "Security approved the connection, and it lists nothing outside Auth0 sign-in and access"
+          "why": "Security approved A1 to A9, now that the setup's entry was seen; the spec's connection goes no further"
         },
         "uncertainty": {
           "value": "medium",
-          "why": "The specialist says it did not check that Auth0's free plan includes every control"
+          "why": "Vendor claims read from docs only; free plan's controls unchecked and nothing tried on a tenant"
         },
         "impact": {
           "value": "high",
