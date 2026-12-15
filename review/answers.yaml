@@ -1,0 +1,122 @@
+# The reviewer's answers, written by the review server and the outcome command.
+# Write an outcome with
+# node scripts/review-server.mjs outcome <solution folder> (--note|--on|--at|--finding) <target> --text "..."
+
+answers:
+  - on: solution-spec.components.graphql-command-runner
+    comment: ok tighten the wording for "a transaction per operation,
+      read-only for queries" as discussed
+    outcome: Tightened. The runner's line is now "one transaction per
+      operation, and which ones are read-only", and the guard's is
+      "opening each transaction, read-only when asked". The connection
+      from the runner to the guard gains "ask for a read-only one",
+      and the core section's text says who does which.
+    resolved: 2026-11-28T09:35:25.814Z
+  - note: no-sql-generation
+    verdict: accept
+  - note: audit-record-later
+    verdict: accept
+  - note: no-wishlist-script
+    verdict: accept
+  - on: requirements.tenancy.caller-in-transaction
+    cases: reviewed
+    reviewed-hash: F6of5cAn7v-9DNUo
+  - on: requirements.tenancy.one-tenant-per-operation
+    cases: reviewed
+    reviewed-hash: vgkZ0kR1TryyEupz
+  - on: requirements.tenancy.privileged-login-refused
+    cases: reviewed
+    reviewed-hash: bROULtETJYgfGI4E
+  - on: requirements.tenancy.unguarded-table-refused
+    cases: reviewed
+    reviewed-hash: GNIp3NQTlFiML29I
+  - at: story.the-whole-shape.map-1
+    comment: if one surface adapter ends in -surface they all should
+    outcome: "Applied. Every surface package is now
+      graphql-<protocol>-surface: graphql-surface,
+      graphql-connect-surface, graphql-mcp-surface,
+      graphql-rest-surface and graphql-jsonrpc-surface. All, and each
+      without hyphens, were free on npm on 2026-11-28. The spec, the
+      review page, the build order and SPIKES.md's recommendations use
+      the new names; the built slice's packages are unchanged."
+    resolved: 2026-11-28T09:47:38.229Z
+  - on: requirements.auth.caller-from-token
+    cases: reviewed
+    comment: Not entirely sure the scenario wording cover surfaces that
+      can't read headers (like mcp)
+    outcome: "You were right that the wording leaned on the header. The
+      statement now says every surface takes the Tenant-Id header, and
+      that over MCP, where a client often can't set one, the tool
+      call's tenant argument names the tenant just as well. One new
+      case calls an MCP tool with the argument and no header. The
+      outline that sends the header over all five surfaces stays,
+      renamed to say what it shows: every surface takes it. The same
+      file also gained your answer on check order: a token with no
+      user is unauthenticated, checked first; a user with no household
+      is not allowed. Two cases changed for that."
+    resolved: 2026-12-02T03:49:27.908Z
+    reviewed-hash: vndEb33L_OpT8R2S
+  - on: requirements.auth.refused-before-body
+    cases: reviewed
+    reviewed-hash: TVGBT14wzNbLxqv0
+  - on: requirements.auth.roles-allowed
+    cases: reviewed
+    reviewed-hash: uAa_HncE1OL-dGT2
+  - on: requirements.auth.scope-by-effect
+    cases: reviewed
+    reviewed-hash: zsfs2jt1D3vOrCrG
+  - on: requirements.auth.valid-token
+    cases: reviewed
+    reviewed-hash: ZFLkl4htBE2oyJt6
+  - on: requirements.idempotency.retry-returns-first-result
+    cases: reviewed
+    comment: this seems like a poor use of scenario outlines - they are
+      just 2 separate scenarios IMO - clean up other scenarios doing
+      this sort of thing as well maybe. Outlines should be reasonably
+      alike operations IMO
+    outcome: "Split. The two two-row outlines here (whose key it is; a
+      replay with a weaker token) are now four plain cases. I went
+      through the other 41 outlines with the same test, rows that are
+      one operation with different values:
+      {requirements.mcp.tool-per-operation} had one more of the kind,
+      now two cases, and the broken-request outline in
+      {requirements.auth.refused-before-body} mixed the surface into
+      the request text, so it now has a surface column. The rest vary
+      one input or one surface and stay. I left the four tenancy files
+      alone, since their cases are reviewed and the next revision
+      reopens them anyway."
+    resolved: 2026-12-02T03:49:28.191Z
+    reviewed-hash: u4n7vrpMyZq1jJVS
+  - on: requirements.memberships.fixed-household
+    cases: reviewed
+    reviewed-hash: 1VdYGHH9YSR4xP8W
+  - on: requirements.deploy.no-credential-kept
+    cases: reviewed
+    reviewed-hash: YPMLcOKU-0pD5UlE
+  - on: requirements.deploy.only-intended-callers
+    cases: reviewed
+    reviewed-hash: iAjifBD82pfPsvZd
+  - note: image-not-built
+    verdict: accept
+  - on: requirements.author.schema-and-handlers
+    cases: reviewed
+    reviewed-hash: Vj6CSzv6RLFO873p
+  - on: requirements.responses.same-everywhere
+    cases: reviewed
+    reviewed-hash: p4Ik64BtMBtUeMWp
+  - at: story.one-request-start-to-finish.flow-1
+    comment: clarify wording around "claim the key" arrow - it refers to
+      idempocy
+    outcome: "Reworded: the arrow now says \"record the idempotency key,
+      or find the first call's result\"."
+    resolved: 2026-12-10T17:17:26.394Z
+  - on: requirements.connect.served-three-ways
+    cases: reviewed
+    reviewed-hash: dzXRjsvybhMtUgga
+  - on: requirements.deploy.stays-free
+    cases: reviewed
+    comment: good luck writing these tests :)
+    reviewed-hash: r9HuV-DqUcQpuxZu
+    outcome: No plan change. The tests are written with the deployment
+      setup build.
+    resolved: 2026-12-10T17:17:31.163Z

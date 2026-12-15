@@ -20,7 +20,8 @@ story:
     blocks:
       - block: map
         layers:
-          - [{item: solution-spec.components.service-surfaces-host, span: 5}, ~]
+          - [{item: solution-spec.components.service-surfaces-host, span: 5},
+             solution-spec.components.auth0-membership-stub]
           - [solution-spec.components.graphql-surface,
              solution-spec.components.connect-surface,
              solution-spec.components.mcp-tools-surface,
@@ -28,8 +29,7 @@ story:
              solution-spec.components.jsonrpc-surface,
              solution-spec.components.jwt-tenant-auth]
           - [{item: solution-spec.components.node-http-refusal, span: 2},
-             {item: solution-spec.components.graphql-input-json-schema, span: 2}, ~,
-             solution-spec.components.auth0-membership-stub]
+             {item: solution-spec.components.graphql-input-json-schema, span: 2}, ~, ~]
           - [{item: solution-spec.components.graphql-command-runner, span: 5},
              solution-spec.components.auth0]
           - [{item: solution-spec.components.pg-tenant-guard, span: 2},
@@ -69,6 +69,7 @@ story:
           solution-spec.connections.guard-uses-postgres: sets tenant, user, roles
           solution-spec.connections.auth-reads-issuer-keys: fetches keys
           solution-spec.connections.stub-adds-claims: adds claims
+          solution-spec.connections.stub-follows-claims-mapping: writes the claims it reads
         arrows:
           - {from: solution-spec.components.graphql-command-runner, to: your handlers,
              label: "runs, passing the transaction"}
@@ -176,6 +177,7 @@ story:
         labels:
           solution-spec.connections.auth-reads-issuer-keys: fetches signing keys
           solution-spec.connections.stub-adds-claims: adds claims at issue
+          solution-spec.connections.stub-follows-claims-mapping: writes the claims it reads
       - block: components
         items:
           - solution-spec.components.jwt-tenant-auth

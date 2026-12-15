@@ -73,6 +73,9 @@ components:
       - turning a check's result into a caller or a refusal
       - logging a check that failed, without flooding the log
       - mapping each provider's claims to the caller
+      - the names and shapes of the claims each mapping reads,
+        namespaced apart from any claim the provider itself writes or a
+        user or client can set, which whatever writes them follows
       - a local token issuer for development and tests
       - plain-http keys and that issuer only in a named mode
       - that issuer's signing key, made afresh each time it starts
@@ -407,12 +410,14 @@ components:
       service it is installed for, until the membership store exists
     owns:
       - the fixed user ID for each known login
-      - the fixed household and its roles
+      - the fixed household
+      - the names of the two roles it gives, CHAT and SCRIPT
       - the household as each token's default tenant
       - leaving every other login's token without user or household
     does-not:
       - store memberships
       - check who someone is
+      - choose the claims' names or shapes
       - serve any other service's roles
     requirements:
       - requirements.memberships.fixed-household
@@ -685,6 +690,11 @@ connections:
     to: components.auth0
     uses: [add claims to a token being issued]
     contract-owner: components.auth0
+  stub-follows-claims-mapping:
+    from: components.auth0-membership-stub
+    to: components.jwt-tenant-auth
+    uses: [the names and shapes of the claims the Auth0 mapping reads]
+    contract-owner: components.jwt-tenant-auth
   setup-describes-service:
     from: components.service-deployment-setup
     to: components.service-surfaces-host
@@ -693,7 +703,7 @@ connections:
   setup-installs-stub:
     from: components.service-deployment-setup
     to: components.auth0-membership-stub
-    uses: [the stub's code, the secrets it reads]
+    uses: [the stub's code, the secrets it reads, the roles it gives]
     contract-owner: components.auth0-membership-stub
   setup-configures-auth0:
     from: components.service-deployment-setup

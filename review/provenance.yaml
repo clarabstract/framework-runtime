@@ -3,7 +3,24 @@
 solution-spec.components.pg-tenant-guard:
   origin: own
 solution-spec.components.jwt-tenant-auth:
-  origin: own
+  origin: specialist
+  specialist: security
+  decision: >-
+    the token check owning the claims' names and shapes is sound, on condition they are namespaced apart from any claim the provider writes or a user or client can set
+  why: >-
+    a name the provider's own features or user metadata also write could carry a role or tenant the stub never gave
+  checked:
+    - solution-spec.components.jwt-tenant-auth
+    - solution-spec.components.auth0-membership-stub
+    - solution-spec.components.service-deployment-setup
+    - solution-spec.connections.stub-follows-claims-mapping
+    - solution-spec.connections.setup-installs-stub
+    - solution-spec.constraints.memberships-in-token
+    - requirements.memberships.fixed-household
+    - requirements.auth.caller-from-token
+    - requirements.auth.roles-allowed
+    - https://auth0.com/docs/secure/tokens/json-web-tokens/create-custom-claims
+  date: 2026-12-14
 solution-spec.components.graphql-command-runner:
   origin: specialist
   specialist: security
@@ -44,7 +61,24 @@ solution-spec.components.node-http-refusal:
 solution-spec.components.graphql-input-json-schema:
   origin: own
 solution-spec.components.auth0-membership-stub:
-  origin: own
+  origin: specialist
+  specialist: security
+  decision: >-
+    upheld: the stub owns the fixed household and the role names CHAT and SCRIPT, and doesn't choose the claims' names or shapes
+  why: >-
+    a role-name mismatch fails closed, locking the owner out and letting nobody in; who and which audience get the household are already stated
+  checked:
+    - solution-spec.components.jwt-tenant-auth
+    - solution-spec.components.auth0-membership-stub
+    - solution-spec.components.service-deployment-setup
+    - solution-spec.connections.stub-follows-claims-mapping
+    - solution-spec.connections.setup-installs-stub
+    - solution-spec.constraints.memberships-in-token
+    - requirements.memberships.fixed-household
+    - requirements.auth.caller-from-token
+    - requirements.auth.roles-allowed
+    - https://auth0.com/docs/secure/tokens/json-web-tokens/create-custom-claims
+  date: 2026-12-14
 solution-spec.components.service-deployment-setup:
   origin: specialist
   specialist: security
@@ -121,11 +155,30 @@ solution-spec.connections.auth-reads-issuer-keys:
 solution-spec.connections.stub-adds-claims:
   origin: own
 solution-spec.connections.stub-follows-claims-mapping:
-  origin: own
+  origin: told
+  quote: i accepted the changes in the review viewer
+  date: 2026-12-14
 solution-spec.connections.setup-describes-service:
   origin: own
 solution-spec.connections.setup-installs-stub:
-  origin: own
+  origin: specialist
+  specialist: security
+  decision: >-
+    upheld: the setup reads the roles the stub gives from the stub's contract; roles it creates in Auth0 carry those names
+  why: >-
+    it makes the setup's rule against giving roles the stub doesn't give checkable without copying names by hand
+  checked:
+    - solution-spec.components.jwt-tenant-auth
+    - solution-spec.components.auth0-membership-stub
+    - solution-spec.components.service-deployment-setup
+    - solution-spec.connections.stub-follows-claims-mapping
+    - solution-spec.connections.setup-installs-stub
+    - solution-spec.constraints.memberships-in-token
+    - requirements.memberships.fixed-household
+    - requirements.auth.caller-from-token
+    - requirements.auth.roles-allowed
+    - https://auth0.com/docs/secure/tokens/json-web-tokens/create-custom-claims
+  date: 2026-12-14
 solution-spec.connections.setup-configures-auth0:
   origin: specialist
   specialist: security
@@ -324,6 +377,23 @@ requirements.memberships.fixed-household:
   quote: the household goes only into tokens for the service the stub is installed
     for, with the same logins and the same chat and script roles
   date: 2026-12-03
+  specialist-review:
+    specialist: security
+    outcome: agrees
+    why: >-
+      the reworded statement keeps what the quote fixed and adds the testable form of the missing contract; the clause that the role names are the stub's own changes if the reviewer decides otherwise
+    checked:
+      - solution-spec.components.jwt-tenant-auth
+      - solution-spec.components.auth0-membership-stub
+      - solution-spec.components.service-deployment-setup
+      - solution-spec.connections.stub-follows-claims-mapping
+      - solution-spec.connections.setup-installs-stub
+      - solution-spec.constraints.memberships-in-token
+      - requirements.memberships.fixed-household
+      - requirements.auth.caller-from-token
+      - requirements.auth.roles-allowed
+      - https://auth0.com/docs/secure/tokens/json-web-tokens/create-custom-claims
+    date: 2026-12-14
 requirements.responses.same-everywhere:
   origin: own
 requirements.responses.unsupported-shapes-refused:
@@ -360,7 +430,3 @@ notes.audit-record-later:
 notes.image-not-built:
   origin: told
   quote: accept
-notes.claims-contract-with-the-reader:
-  origin: own
-notes.stub-names-its-roles:
-  origin: own

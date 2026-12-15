@@ -2,18 +2,26 @@ Feature: memberships.fixed-household
 
 Until the membership store exists, tokens for the service the stub
 is installed for carry one fixed household. The owner's own login
-gets it with the chat role, and that service's script credential
-gets it with the script role. Each of those two tokens carries an
-internal user ID, never only the provider's own, and marks the
-household as the default tenant. Any other login or credential,
-whatever email address it gives, and any token for another
-service, gets no household and no internal user ID.
+gets it with the role CHAT, and that service's script credential
+gets it with the role SCRIPT; the two role names are the stub's own.
+Each of those two tokens carries an internal user ID, never only the
+provider's own, and marks the household as the default tenant. The
+stub writes all of this under the claim names and in the shapes the
+service's token check reads, so the service sees the caller the stub
+meant. Any other login or credential, whatever email address it
+gives, and any token for another service, gets no household and no
+internal user ID.
 
 Example: the owner
 When the owner logs in for the service
 Then the token lists the household with the CHAT role only
 And it marks the household as the default
 And it carries the owner's internal user ID
+
+Example: the service reads what the stub wrote
+Given a service that declares the roles CHAT and SCRIPT
+When the owner calls a CHAT-only operation with their token
+Then it runs in the household as the owner's internal user ID
 
 Example: the script
 When the script gets a token with its client credential

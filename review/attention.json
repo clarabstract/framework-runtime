@@ -33,13 +33,13 @@
     "solution-spec.components.jwt-tenant-auth": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security decided it, on the condition that the spec now states (namespaced claims)"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Added job (owning claim names and shapes) follows from the mapping it already owned; the open choice sits on the connection"
+          "why": "Security upheld the ownership and the spec carries its condition"
         },
         "impact": {
           "value": "high",
@@ -47,13 +47,13 @@
         },
         "leverage": {
           "value": "low",
-          "why": "Authentication; security decides alone"
+          "why": "Security decided it alone; nothing left for the reviewer"
         }
       },
-      "specialist": "security",
+      "specialist": null,
       "level": "skip",
-      "route": "specialist:security",
-      "step": 4
+      "route": "reviewer",
+      "step": 1
     },
     "solution-spec.components.graphql-command-runner": {
       "factors": {
@@ -285,13 +285,13 @@
     "solution-spec.components.auth0-membership-stub": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security upheld the split: stub owns household and two role names, not claim shapes"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Role names come from the built stub and first service; the claim-name choice sits on the connection and its note"
+          "why": "Decided by security; a role mismatch fails closed"
         },
         "impact": {
           "value": "high",
@@ -299,13 +299,13 @@
         },
         "leverage": {
           "value": "low",
-          "why": "Access mechanism; security decides alone"
+          "why": "Security decided it alone; nothing left for the reviewer"
         }
       },
-      "specialist": "security",
+      "specialist": null,
       "level": "skip",
-      "route": "specialist:security",
-      "step": 4
+      "route": "reviewer",
+      "step": 1
     },
     "solution-spec.components.service-deployment-setup": {
       "factors": {
@@ -1160,13 +1160,13 @@
     "solution-spec.connections.setup-installs-stub": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security upheld that setup reads the roles from the stub's contract"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Roles given is one added item, following the stub's own ownership of them"
+          "why": "Decided by security; makes the setup's role rule checkable"
         },
         "impact": {
           "value": "medium",
@@ -1174,13 +1174,13 @@
         },
         "leverage": {
           "value": "low",
-          "why": "Access and secrets; security's alone"
+          "why": "Security decided it alone; nothing left for the reviewer"
         }
       },
-      "specialist": "security",
+      "specialist": null,
       "level": "skip",
-      "route": "specialist:security",
-      "step": 4
+      "route": "reviewer",
+      "step": 1
     },
     "solution-spec.connections.setup-configures-auth0": {
       "factors": {
@@ -2805,11 +2805,11 @@
           "origin": "told",
           "quote": "the household goes only into tokens for the service the stub is installed for, with the same logins and the same chat and script roles",
           "date": "2026-12-03",
-          "why": "Quote covers service, logins and roles; user IDs, default tenant, role-name ownership and claim shapes are added"
+          "why": "Quote covers service, logins and roles; reworded clauses added, which security agreed to"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Added wording restates the plan's own ownership split; the new case checks the stub and reader agree"
+          "why": "Added wording restates the settled ownership split; security agreed"
         },
         "impact": {
           "value": "high",
@@ -2817,12 +2817,12 @@
         },
         "leverage": {
           "value": "low",
-          "why": "Access; security's alone"
+          "why": "Access; security agreed and decides alone"
         }
       },
-      "specialist": "security",
+      "specialist": null,
       "level": "skip",
-      "route": "specialist:security",
+      "route": "reviewer",
       "step": 4
     },
     "requirements.responses.same-everywhere": {
@@ -3232,77 +3232,29 @@
     "solution-spec.connections.stub-follows-claims-mapping": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "yes",
+          "origin": "told",
+          "quote": "i accepted the changes in the review viewer",
+          "date": "2026-12-14",
+          "why": "She accepted this link as shown; it goes no further"
         },
         "uncertainty": {
-          "value": "medium",
-          "why": "A real ownership choice with a named alternative; spec order now depends on it"
+          "value": "low",
+          "why": "Settled by her acceptance; security found the ownership sound"
         },
         "impact": {
           "value": "medium",
-          "why": "Wrong owner means a mismatch between issuer and reader, found late but fixable before the specs"
+          "why": "A claim mismatch between issuer and reader; fixable before the specs"
         },
         "leverage": {
-          "value": "medium",
-          "why": "Architecture call, but the note carries the choice for her; the link restates it"
+          "value": "low",
+          "why": "Already settled by her"
         }
       },
       "specialist": null,
-      "level": "maybe",
+      "level": "skip",
       "route": "reviewer",
-      "step": 3
-    },
-    "notes.claims-contract-with-the-reader": {
-      "factors": {
-        "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
-        },
-        "uncertainty": {
-          "value": "medium",
-          "why": "Choice between reader-owned names and names in the shared constraint; no source for either"
-        },
-        "impact": {
-          "value": "medium",
-          "why": "Sets whose spec waits on whose; easy to change before specs are written"
-        },
-        "leverage": {
-          "value": "high",
-          "why": "General architecture: who owns an interface and what depends on what"
-        }
-      },
-      "specialist": null,
-      "level": "review",
-      "route": "reviewer",
-      "step": 3
-    },
-    "notes.stub-names-its-roles": {
-      "factors": {
-        "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
-        },
-        "uncertainty": {
-          "value": "medium",
-          "why": "Inferred from the built stub; a service must declare these roles, and no alternative was weighed"
-        },
-        "impact": {
-          "value": "medium",
-          "why": "Constrains every service that uses the stub; the stub is replaced later"
-        },
-        "leverage": {
-          "value": "high",
-          "why": "Product design: what a service must do to be reachable through the stub"
-        }
-      },
-      "specialist": null,
-      "level": "review",
-      "route": "reviewer",
-      "step": 3
+      "step": 1
     }
   }
 }
