@@ -103,7 +103,7 @@ answers:
     reviewed-hash: Vj6CSzv6RLFO873p
   - on: requirements.responses.same-everywhere
     cases: reviewed
-    reviewed-hash: p4Ik64BtMBtUeMWp
+    reviewed-hash: -Po_sAU3CT6L_kD-
   - at: story.one-request-start-to-finish.flow-1
     comment: clarify wording around "claim the key" arrow - it refers to
       idempocy
@@ -120,3 +120,6 @@ answers:
     outcome: No plan change. The tests are written with the deployment
       setup build.
     resolved: 2026-12-10T17:17:31.163Z
+  - on: requirements.responses.unsupported-shapes-refused
+    cases: reviewed
+    reviewed-hash: oANvJ0aAOgcjB3ni

@@ -33,34 +33,34 @@
     "solution-spec.components.jwt-tenant-auth": {
       "factors": {
         "decided": {
-          "value": "partly",
+          "value": "yes",
           "origin": "specialist",
-          "why": "Security decided the claims split; the tenants-list line and the reworded tenant line are the planner's and newer"
+          "why": "Security approved the tenants list and re-check with J1 to J3, and the reviewer chose the list; the entry goes no further"
         },
         "uncertainty": {
-          "value": "medium",
-          "why": "The tenant line now matches the contract, but the tenants list reverses an approved contract and rests on an open note"
+          "value": "low",
+          "why": "Decision, reviewer choice and entry agree, and match the approved contract"
         },
         "impact": {
           "value": "high",
           "why": "A wrong token check lets anyone in, in every service"
         },
         "leverage": {
-          "value": "medium",
-          "why": "Whether default-tenant callers get the tenant argument is usability; the mechanism is security's"
+          "value": "low",
+          "why": "Security decided it alone; nothing left for the reviewer"
         }
       },
-      "specialist": "security",
-      "level": "maybe",
-      "route": "specialist:security",
-      "step": 3
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
     },
     "solution-spec.components.graphql-command-runner": {
       "factors": {
         "decided": {
           "value": "partly",
           "origin": "specialist",
-          "why": "Security decided the wall-check conditions; the two new lines follow a findings list the reviewer approved whole"
+          "why": "Security decided the wall check and the page cap, the reviewer approved the shape and page-size lines; the rest of the library is beyond both"
         },
         "uncertainty": {
           "value": "medium",
@@ -72,7 +72,7 @@
         },
         "leverage": {
           "value": "medium",
-          "why": "Wall check is security's; owning the caller shape and leaving page size to handlers are small architecture points"
+          "why": "Security settles the wall check; the many jobs in one library are an architecture point"
         }
       },
       "specialist": null,
@@ -158,27 +158,27 @@
     "solution-spec.components.mcp-tools-surface": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security approved the surface with M1 to M6 and Q1; the two new owns lines are those conditions"
         },
         "uncertainty": {
           "value": "low",
-          "why": "New line matches the refusal rule in the codes requirement; the rest follows the MCP SDK and spec"
+          "why": "New lines restate the conditions; the rest follows the MCP SDK and spec"
         },
         "impact": {
           "value": "medium",
-          "why": "Wrong refusals or challenges stop clients, but it's fixable in one package"
+          "why": "Wrong refusals or cache marks hit one surface, fixable in one package"
         },
         "leverage": {
           "value": "low",
-          "why": "Login and scope challenges are security's; how refusals look is rated as the codes requirement"
+          "why": "Security decided it alone; nothing left for the reviewer"
         }
       },
-      "specialist": "security",
+      "specialist": null,
       "level": "skip",
-      "route": "specialist:security",
-      "step": 4
+      "route": "reviewer",
+      "step": 1
     },
     "solution-spec.components.rest-surface": {
       "factors": {
@@ -760,27 +760,27 @@
     "solution-spec.connections.mcp-authenticates": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security approved its uses with N1 to N3; the wording goes no further"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Uses match the token check's two functions and its tenants list; nothing moves a caller that may not exist"
+          "why": "Uses map onto the token check's functions and tenants list"
         },
         "impact": {
           "value": "medium",
-          "why": "A wrong list offers wrong tenants, but any move still goes through the token check"
+          "why": "A wrong list offers wrong tenants, but each named tenant goes through the whole check"
         },
         "leverage": {
           "value": "low",
-          "why": "Authentication; security's alone"
+          "why": "Security decided it alone; nothing left for the reviewer"
         }
       },
-      "specialist": "security",
+      "specialist": null,
       "level": "skip",
-      "route": "specialist:security",
-      "step": 4
+      "route": "reviewer",
+      "step": 1
     },
     "solution-spec.connections.rest-authenticates": {
       "factors": {
@@ -1385,13 +1385,13 @@
     "solution-spec.constraints.one-authenticate": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security approved it with U1 and U2, and the text now says both"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Both sentences now match the approved contract: the refusal that names tenants, and a fresh check for a tool call's tenant"
+          "why": "Matches the approved token-check contract and the conditions"
         },
         "impact": {
           "value": "high",
@@ -1399,13 +1399,13 @@
         },
         "leverage": {
           "value": "low",
-          "why": "Authentication; security's alone"
+          "why": "Security decided it alone; nothing left for the reviewer"
         }
       },
-      "specialist": "security",
+      "specialist": null,
       "level": "skip",
-      "route": "specialist:security",
-      "step": 4
+      "route": "reviewer",
+      "step": 1
     },
     "solution-spec.constraints.verify-only": {
       "factors": {
@@ -1535,13 +1535,15 @@
     "solution-spec.constraints.error-table": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "yes",
+          "origin": "told",
+          "quote": "i approved everything in on the review server",
+          "date": "2026-12-15",
+          "why": "Approved on the review page as shown, new rows and GraphQL line included"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Brought in line with the codes requirement; tenant beside role is the planner's but follows the auth refusals"
+          "why": "Matches the codes requirement"
         },
         "impact": {
           "value": "medium",
@@ -1555,7 +1557,7 @@
       "specialist": null,
       "level": "skip",
       "route": "reviewer",
-      "step": 4
+      "step": 1
     },
     "solution-spec.constraints.stateless": {
       "factors": {
@@ -2245,27 +2247,27 @@
     "requirements.auth.scope-by-effect": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security approved it with P1 to P3, and the reviewer chose service name first"
         },
         "uncertainty": {
-          "value": "medium",
-          "why": "Scope name form matches built packages but the runner's draft contract has it reversed and its note leaves it open"
+          "value": "low",
+          "why": "Name form now chosen and the rule exact"
         },
         "impact": {
-          "value": "medium",
-          "why": "A name-form change touches packages and the provider setup; the access rule itself is unchanged"
+          "value": "high",
+          "why": "Scripts could write with a read scope"
         },
         "leverage": {
-          "value": "medium",
-          "why": "The name form is a product choice carried by its note; the access rule is security's"
+          "value": "low",
+          "why": "Security decided it alone; nothing left for the reviewer"
         }
       },
-      "specialist": "security",
-      "level": "maybe",
-      "route": "specialist:security",
-      "step": 3
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
     },
     "requirements.auth.valid-token": {
       "factors": {
@@ -2524,17 +2526,19 @@
     "requirements.errors.codes-per-surface": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "yes",
+          "origin": "told",
+          "quote": "i approved everything in on the review server",
+          "date": "2026-12-15",
+          "why": "Approved on the review page as shown, GraphQL and MCP lines included"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Holding the no-tenant refusal for tool calls fits caller-from-token, refused-before-body and the token-check contract"
+          "why": "Consistent with the auth requirements and the token-check contract"
         },
         "impact": {
           "value": "medium",
-          "why": "Callers depend on the codes, and MCP clients on when a challenge comes"
+          "why": "Callers depend on the codes"
         },
         "leverage": {
           "value": "high",
@@ -2542,9 +2546,9 @@
         }
       },
       "specialist": null,
-      "level": "maybe",
+      "level": "skip",
       "route": "reviewer",
-      "step": 4
+      "step": 1
     },
     "requirements.errors.no-internals": {
       "factors": {
@@ -2776,13 +2780,15 @@
     "requirements.mcp.tool-per-operation": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "yes",
+          "origin": "told",
+          "quote": "i approved everything in on the review server",
+          "date": "2026-12-15",
+          "why": "Approved on the review page as shown, listing without a tenant included"
         },
         "uncertainty": {
           "value": "low",
-          "why": "The source of tenants is now settled by the token check's list and the MCP connection; the open choice sits in its note"
+          "why": "Source of tenants settled by the token check's list"
         },
         "impact": {
           "value": "medium",
@@ -2794,9 +2800,9 @@
         }
       },
       "specialist": null,
-      "level": "maybe",
+      "level": "skip",
       "route": "reviewer",
-      "step": 4
+      "step": 1
     },
     "requirements.memberships.fixed-household": {
       "factors": {
@@ -2828,13 +2834,15 @@
     "requirements.responses.same-everywhere": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "yes",
+          "origin": "told",
+          "quote": "i approved everything in on the review server",
+          "date": "2026-12-15",
+          "why": "Approved on the review page as shown, cases marked reviewed"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Only the line on fields with arguments was dropped; that choice now sits in the refusal requirement and its note"
+          "why": "Fields with arguments now handled by the refusal requirement"
         },
         "impact": {
           "value": "high",
@@ -2846,24 +2854,26 @@
         }
       },
       "specialist": null,
-      "level": "review",
+      "level": "skip",
       "route": "reviewer",
-      "step": 4
+      "step": 1
     },
     "requirements.responses.unsupported-shapes-refused": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "yes",
+          "origin": "told",
+          "quote": "i approved everything in on the review server",
+          "date": "2026-12-15",
+          "why": "Approved on the review page as shown, with the choice to refuse fields with arguments accepted"
         },
         "uncertainty": {
-          "value": "high",
-          "why": "Refusing fields with arguments is still an open choice by the planner's own note, against keeping them GraphQL-only"
+          "value": "low",
+          "why": "Choice made by the reviewer; fails early and names the field"
         },
         "impact": {
           "value": "medium",
-          "why": "Limits what schemas authors can write; dropping the check later is easy"
+          "why": "Limits what schemas authors can write"
         },
         "leverage": {
           "value": "high",
@@ -2871,9 +2881,9 @@
         }
       },
       "specialist": null,
-      "level": "review",
+      "level": "skip",
       "route": "reviewer",
-      "step": 2
+      "step": 1
     },
     "requirements.rest.parameter-conversion": {
       "factors": {
@@ -3259,129 +3269,27 @@
     "solution-spec.connections.auth-follows-caller-shape": {
       "factors": {
         "decided": {
-          "value": "partly",
-          "origin": "told",
-          "quote": "approved",
-          "date": "2026-12-15",
-          "why": "Approval of a whole findings list covers who owns the shape; the wire-form and always-lists details go past the quote"
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security approved it with F1 to F6, and the reviewer approved the runner owning the shape"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Follows from the runner owning the shape and the wire forms of IDs"
+          "why": "Decided, with run-time checks on both sides"
         },
         "impact": {
           "value": "high",
-          "why": "The caller carries tenant and roles into every operation; a mismatch could run one in the wrong tenant"
+          "why": "The caller carries the tenant into every operation"
         },
         "leverage": {
-          "value": "medium",
-          "why": "Ownership direction is architecture; what the caller carries is security's"
+          "value": "low",
+          "why": "Security decided it alone; nothing left for the reviewer"
         }
       },
-      "specialist": "security",
+      "specialist": null,
       "level": "skip",
-      "route": "specialist:security",
-      "step": 4
-    },
-    "notes.fields-with-arguments": {
-      "factors": {
-        "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
-        },
-        "uncertainty": {
-          "value": "high",
-          "why": "An open choice the reviewer hasn't made; the contract fix she approved didn't say it went against the plan"
-        },
-        "impact": {
-          "value": "medium",
-          "why": "Decides whether authors can write GraphQL-only fields; reversible either way"
-        },
-        "leverage": {
-          "value": "high",
-          "why": "What an author may write is product design"
-        }
-      },
-      "specialist": null,
-      "level": "review",
       "route": "reviewer",
-      "step": 2
-    },
-    "notes.tenants-beside-the-caller": {
-      "factors": {
-        "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
-        },
-        "uncertainty": {
-          "value": "medium",
-          "why": "Grounded in the tenant-argument requirement, but it changes a contract the reviewer approved, so it needs her say"
-        },
-        "impact": {
-          "value": "medium",
-          "why": "One field added to a contract already being built"
-        },
-        "leverage": {
-          "value": "high",
-          "why": "Whether callers can switch tenants over MCP is usability"
-        }
-      },
-      "specialist": null,
-      "level": "review",
-      "route": "reviewer",
-      "step": 3
-    },
-    "notes.scope-name-form": {
-      "factors": {
-        "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
-        },
-        "uncertainty": {
-          "value": "medium",
-          "why": "Planner's pick follows the built packages; the opposite order follows the provider's own examples, and she hasn't chosen"
-        },
-        "impact": {
-          "value": "medium",
-          "why": "Either way some packages or a draft contract change"
-        },
-        "leverage": {
-          "value": "high",
-          "why": "How scope names look to people setting up apps is product design"
-        }
-      },
-      "specialist": null,
-      "level": "review",
-      "route": "reviewer",
-      "step": 3
-    },
-    "notes.sign-in-check-after-setup": {
-      "factors": {
-        "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
-        },
-        "uncertainty": {
-          "value": "medium",
-          "why": "Taking one-run setup as still met is the planner's reading of the reviewer's decision, not hers"
-        },
-        "impact": {
-          "value": "medium",
-          "why": "The manual check recurs on every listed change; redesigning it later touches the setup and stub contracts"
-        },
-        "leverage": {
-          "value": "high",
-          "why": "Whether a manual sign-in after setup is acceptable is the owner's usability, hers alone"
-        }
-      },
-      "specialist": null,
-      "level": "review",
-      "route": "reviewer",
-      "step": 3
+      "step": 1
     }
   }
 }

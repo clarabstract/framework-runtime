@@ -6,7 +6,9 @@ accepts exactly the operation's arguments, written out in full with
 no references, with one exception: for a caller whose token lists
 more than one tenant, every tool also takes an optional tenant
 argument, one of those tenants, which picks the tenant the call
-runs in. A call that names one tenant in that argument and another
+runs in. Listing the tools runs nothing, so such a caller can do it
+without naming a tenant, even when their token marks no default. A
+call that names one tenant in that argument and another
 in its Tenant-Id header is refused as bad input. A tool's hints say
 whether it only reads, destroys or can be repeated safely. The
 server's instructions are the schema's own description. Calling a
@@ -92,6 +94,10 @@ And households H and G each have one item
 Example: no default, a tenant named
 When the client calls the list tool with tenant G
 Then it gets G's item only
+
+Example: no default, the tools can still be listed
+When the client lists the tools
+Then each tool's input has an optional tenant, H or G
 
 Example: no default, none named
 When the client calls the list tool with no tenant

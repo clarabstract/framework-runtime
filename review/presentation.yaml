@@ -68,6 +68,7 @@ story:
           solution-spec.connections.runner-scopes-transactions: opens a tenant transaction
           solution-spec.connections.guard-uses-postgres: sets tenant, user, roles
           solution-spec.connections.auth-reads-issuer-keys: fetches keys
+          solution-spec.connections.auth-follows-caller-shape: fits its caller shape
           solution-spec.connections.stub-adds-claims: adds claims
           solution-spec.connections.stub-follows-claims-mapping: writes the claims it reads
         arrows:

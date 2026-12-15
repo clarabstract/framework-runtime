@@ -4,12 +4,20 @@ Each outcome of a call comes out with the code one table gives for
 its surface, and a declared error also carries its type name and
 its fields in the body on every surface. A caller branches on the
 type name, which is the same everywhere; the code is only coarse.
+Over GraphQL a declared error, NotFound included, has no code at
+all, only its type name in the payload's errors.
 An unexpected failure has a row in the table like any other
 outcome. A handler can refuse its arguments as bad input, which
 comes out with the bad-input code and keeps nothing it wrote. A
 request a surface can't take at all, by its method, its media type
 or what the caller will accept back, is bad input too, sent with
-the HTTP status that names the reason.
+the HTTP status that names the reason. Over MCP, bad input and not
+allowed are tool errors when they answer a tool call. When the
+caller, or the tenant they name, is refused on any other request,
+or before the body is read, the answer is HTTP 400 for bad input
+and 403 for not allowed instead, with no login challenge. A caller
+who has yet to name a tenant isn't refused there: only a tool call
+that names none is.
 
 Scenario Outline: the table
 Given an operation that can return NotFound and SlotTaken
@@ -43,11 +51,33 @@ Examples:
 | role not allowed | JSON-RPC | error code -32003                   |
 | role not allowed | MCP      | a tool error with a message         |
 | role not allowed | GraphQL  | a top-level PERMISSION_DENIED error |
+| missing scope    | Connect  | permission_denied                   |
+| missing scope    | REST     | 403                                 |
+| missing scope    | JSON-RPC | error code -32003                   |
+| missing scope    | MCP | 403 with an insufficient_scope challenge |
+| missing scope    | GraphQL  | a top-level PERMISSION_DENIED error |
 | an unexpected failure | Connect  | internal                       |
 | an unexpected failure | REST     | 500                            |
 | an unexpected failure | JSON-RPC | error code -32603              |
 | an unexpected failure | MCP      | a tool error saying it failed  |
 | an unexpected failure | GraphQL  | a top-level unexpected error   |
+
+Example: no code for a declared error over GraphQL
+Given an operation that can return NotFound and SlotTaken
+When a call over GraphQL ends in SlotTaken
+Then SlotTaken is in the payload's errors
+And the response holds no error code
+
+Scenario Outline: over MCP, refused outside a tool call
+When a client with <token> lists the tools, sending <header>
+Then the caller gets <status>
+And the answer carries no login challenge
+
+Examples:
+| token                        | header                   | status |
+| a token listing no household | no Tenant-Id             | 403    |
+| a token listing H only       | a Tenant-Id naming G     | 403    |
+| a token listing H only       | a Tenant-Id of not-an-id | 400    |
 
 Scenario Outline: a declared error keeps its type and fields
 Given a declared error TitleTaken that carries the existing item

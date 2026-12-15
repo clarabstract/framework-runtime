@@ -3,36 +3,37 @@
 solution-spec.components.pg-tenant-guard:
   origin: own
 solution-spec.components.jwt-tenant-auth:
-  # Newer than the specialist's decision: the line on the list of tenants,
-  # added by the planner on 2026-12-15 (notes.tenants-beside-the-caller).
+  # That a successful check gives the list of tenants is the reviewer's choice
+  # (accepted on the review page, 2026-12-15).
   origin: specialist
   specialist: security
   decision: >-
-    the token check owns the claims' names and shapes, namespaced apart from any claim the provider writes or a user or client can set, except the standard scope, which the provider writes and which only ever gives scopes; this narrows the earlier decision, which stands for the user, tenants, roles and default tenant
+    the token check owns the claims' names and shapes, namespaced apart from any claim the provider writes or a user or client can set, except the standard scope, which the provider writes and which only ever gives scopes; this narrows the earlier decision, which stands for the user, tenants, roles and default tenant; on 2026-12-15 also approved, with conditions J1 to J3, giving the list of tenants and checking the token again for a tenant a call names
   why: >-
-    a name the provider or a user also writes could carry a role or tenant the stub never gave; scope can't, and a namespaced copy would make the stub work out grants itself, where a mistake bypasses Auth0's grant and consent
+    a name the provider or a user also writes could carry a role or tenant the stub never gave; scope can't, and a namespaced copy would make the stub work out grants itself, where a mistake bypasses Auth0's grant and consent; the caller already holds the listed tenant IDs in their own token, so the list grants nothing
   checked:
     - "bundle jwt-tenant-auth-security-1: the package's draft contract, spec/api.draft.d.ts:69-79, and its slice of the plan"
     - "bundle framework-runtime-security-3: the plan draft, for the earlier decision"
     - https://auth0.com/docs/get-started/apis/enable-role-based-access-control-for-apis
     - https://auth0.com/docs/get-started/apis/api-access-policies-for-applications
     - "not checked: the plan's wording of the exception, which follows the specialist's"
-  date: 2026-12-14
+    - "2026-12-15: bundle C:/agents/data/review-bundles/framework-runtime-security-6; conditions in its findings.md"
+  date: 2026-12-15
 solution-spec.components.graphql-command-runner:
-  # The specialist's decision is older than two lines added on 2026-12-15: that it
-  # owns the caller's shape, and that it doesn't choose a page size. Both are what
-  # the contract findings list recommended, which the reviewer approved whole
-  # ("approved", 2026-12-15).
+  # That it owns the caller's shape, and that the handler chooses a page size,
+  # come from the contract findings list, which the reviewer approved whole
+  # ("approved", 2026-12-15). The cap on a page size is the specialist's.
   origin: specialist
   specialist: security
   decision: >-
-    approved if the wall check can't pass for a database or login the handlers don't use, a named connection that is blank, undefined, failing or timed out stops startup with no fallback, and nothing can run an operation before the check passes (R1 to R4, S1)
+    approved if the wall check can't pass for a database or login the handlers don't use, a named connection that is blank, undefined, failing or timed out stops startup with no fallback, and nothing can run an operation before the check passes (R1 to R4, S1); on 2026-12-15 G1 added: the handler also caps a page size a caller asks for
   why: >-
-    a pooler can send the check and the handlers to different places, and a wrong pass serves every tenant's rows with no sign
+    a pooler can send the check and the handlers to different places, and a wrong pass serves every tenant's rows with no sign; one signed-in caller could ask for every row at once and exhaust the service's memory
   checked:
     - "plan commit f24f4ea: the plan spec, requirement statements and ratings; conditions in C:/agents/data/review-bundles/framework-runtime-security-2/findings.md"
     - "not checked: package code; that a Postgres advisory lock tells two Neon branches apart needs a test"
-  date: 2026-12-10
+    - "2026-12-15: bundle C:/agents/data/review-bundles/framework-runtime-security-6, point G1 only"
+  date: 2026-12-15
 solution-spec.components.service-surfaces-host:
   origin: specialist
   specialist: security
@@ -49,7 +50,20 @@ solution-spec.components.graphql-surface:
 solution-spec.components.connect-surface:
   origin: own
 solution-spec.components.mcp-tools-surface:
-  origin: own
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved with conditions M1 to M6 and Q1: a refusal that is neither a tool error nor a challenge is a plain HTTP status, every answer a client may cache is marked as its caller's alone, and an Origin other than the service's own is refused
+  why: >-
+    another login would give the same tenants, so a challenge could loop; a shared gateway could hand one caller's tool list, tenant IDs included, to anyone
+  checked:
+    - "bundle C:/agents/data/review-bundles/framework-runtime-security-6: the plan draft and statements; conditions in its findings.md"
+    - https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization
+    - https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/caching
+    - https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http
+    - https://www.rfc-editor.org/rfc/rfc6750#section-3
+    - "not checked: package code, and the contracts of the runner, jwt-tenant-auth and the stub"
+  date: 2026-12-15
 solution-spec.components.rest-surface:
   origin: own
 solution-spec.components.jsonrpc-surface:
@@ -129,8 +143,16 @@ solution-spec.connections.graphql-authenticates:
 solution-spec.connections.connect-authenticates:
   origin: own
 solution-spec.connections.mcp-authenticates:
-  # The line on the tenants the token lists was added on 2026-12-15.
-  origin: own
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved with conditions N1 to N3: the tenant list is only for showing the argument, a tenant argument is never ignored, and each named tenant goes through the whole token check
+  why: >-
+    a call meant for one household could otherwise run, and write, in another
+  checked:
+    - "bundle C:/agents/data/review-bundles/framework-runtime-security-6: the plan draft and statements; conditions in its findings.md"
+    - "not checked: package code, and the contracts of the runner, jwt-tenant-auth and the stub"
+  date: 2026-12-15
 solution-spec.connections.rest-authenticates:
   origin: own
 solution-spec.connections.jsonrpc-authenticates:
@@ -158,11 +180,17 @@ solution-spec.connections.guard-uses-postgres:
 solution-spec.connections.auth-reads-issuer-keys:
   origin: own
 solution-spec.connections.auth-follows-caller-shape:
-  # Asked: approve the graphql-command-runner contract's findings list, 15
-  # findings. One (caller-shape-has-no-source) recommended that the runner's
-  # contract own the caller's shape and jwt-tenant-auth get a copy to match.
-  origin: told
-  quote: approved
+  # That the runner's contract owns the shape is what the contract findings list
+  # recommended, which the reviewer approved whole ("approved", 2026-12-15).
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved with conditions F1 to F6: the runner owns the shape, and each side also checks the values when it runs; a change to the shape comes back to security
+  why: >-
+    a type disappears at run time, and the caller carries the tenant into every operation
+  checked:
+    - "bundle C:/agents/data/review-bundles/framework-runtime-security-6: the plan draft and statements; conditions in its findings.md"
+    - "not checked: package code, and the contracts of the runner, jwt-tenant-auth and the stub"
   date: 2026-12-15
 solution-spec.connections.stub-adds-claims:
   origin: own
@@ -193,6 +221,8 @@ solution-spec.connections.setup-installs-stub:
     - "2026-12-15: bundle C:/agents/data/review-bundles/auth0-membership-stub-security-1, point 2"
   date: 2026-12-15
 solution-spec.connections.setup-configures-auth0:
+  # The reviewer accepted on the review page (2026-12-15) that the check by hand
+  # after a first run still fits setup in one run.
   origin: specialist
   specialist: security
   decision: >-
@@ -224,9 +254,16 @@ solution-spec.constraints.one-execution-path:
 solution-spec.constraints.chosen-libraries:
   origin: own
 solution-spec.constraints.one-authenticate:
-  # The last sentence (2026-12-15) says what the approved jwt-tenant-auth
-  # contract already does: Refused.tenants, its spec/api.d.ts:247-252.
-  origin: own
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved with conditions U1 and U2: a tool call that names a tenant gets the caller in it only if the token lists it, and one whose header names a different tenant is refused as bad input
+  why: >-
+    with no caller until a tenant is settled, a surface that forgets the case has nothing to run an operation with
+  checked:
+    - "bundle C:/agents/data/review-bundles/framework-runtime-security-6: the plan draft and statements; conditions in its findings.md"
+    - "not checked: package code, and the contracts of the runner, jwt-tenant-auth and the stub"
+  date: 2026-12-15
 solution-spec.constraints.verify-only:
   origin: own
 solution-spec.constraints.memberships-in-token:
@@ -238,9 +275,11 @@ solution-spec.constraints.no-orm:
 solution-spec.constraints.ids:
   origin: own
 solution-spec.constraints.error-table:
-  # The missing scope comes from a finding in the list the reviewer approved on
-  # 2026-12-15. Tenant beside role, and the line on GraphQL, are the planner's.
-  origin: own
+  # Said of the revision as the review page showed it: the rows for a tenant and
+  # a missing scope and the line on GraphQL are new in it.
+  origin: told
+  quote: i approved everything in on the review server
+  date: 2026-12-15
 solution-spec.constraints.stateless:
   origin: own
 solution-spec.constraints.build-order:
@@ -322,10 +361,18 @@ requirements.auth.refused-before-body:
 requirements.auth.roles-allowed:
   origin: own
 requirements.auth.scope-by-effect:
-  # The form of a scope's name, added on 2026-12-15, is what the built packages
-  # use (graphql-command-runner src/runner.ts:270). The runner's draft contract
-  # has it the other way round, and the reviewer hasn't decided that.
-  origin: own
+  # Service name first is the reviewer's choice (accepted on the review page,
+  # 2026-12-15).
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved with conditions P1 to P3: exact names, one order of a name at a time, built only by the runner, from a service name of lowercase letters, digits and hyphens
+  why: >-
+    accepting both orders, or a name that splits into two scopes, could allow a call nobody granted; either order alone is safe
+  checked:
+    - "bundle C:/agents/data/review-bundles/framework-runtime-security-6: the plan draft and statements; conditions in its findings.md"
+    - "not checked: package code, and the contracts of the runner, jwt-tenant-auth and the stub"
+  date: 2026-12-15
 requirements.auth.valid-token:
   origin: own
 requirements.author.reserved-argument-names:
@@ -373,10 +420,11 @@ requirements.deploy.stays-free:
   quote: yes to those 4
   date: 2026-12-09
 requirements.errors.codes-per-surface:
-  # The line on GraphQL follows a contract finding in the list the reviewer
-  # approved on 2026-12-15. The lines on MCP come from the runner's contract as
-  # reported, widened by the planner to refusals made before the body is read.
-  origin: own
+  # Said of the revision as the review page showed it: the lines on GraphQL's
+  # declared errors and on MCP's refusals are new in it.
+  origin: told
+  quote: i approved everything in on the review server
+  date: 2026-12-15
 requirements.errors.no-internals:
   origin: own
 requirements.graphql.links-are-ids:
@@ -400,7 +448,11 @@ requirements.limits.request-body:
 requirements.mcp.login-discovery:
   origin: own
 requirements.mcp.tool-per-operation:
-  origin: own
+  # Said of the revision as the review page showed it: listing the tools without
+  # naming a tenant is new in it.
+  origin: told
+  quote: i approved everything in on the review server
+  date: 2026-12-15
 requirements.memberships.fixed-household:
   origin: told
   quote: the household goes only into tokens for the service the stub is installed
@@ -424,9 +476,17 @@ requirements.memberships.fixed-household:
       - https://auth0.com/docs/secure/tokens/json-web-tokens/create-custom-claims
     date: 2026-12-14
 requirements.responses.same-everywhere:
-  origin: own
+  # Said of the revision as the review page showed it, with its cases marked
+  # reviewed: it no longer leaves out fields that take arguments.
+  origin: told
+  quote: i approved everything in on the review server
+  date: 2026-12-15
 requirements.responses.unsupported-shapes-refused:
-  origin: own
+  # Said of the revision as the review page showed it, with its cases marked
+  # reviewed and the choice accepted: a field that takes arguments is refused.
+  origin: told
+  quote: i approved everything in on the review server
+  date: 2026-12-15
 requirements.rest.parameter-conversion:
   origin: own
 requirements.rest.parser-limits:
@@ -446,16 +506,6 @@ requirements.transactions.all-or-nothing:
 requirements.transactions.reads-cannot-write:
   origin: own
 requirements.values.wire-forms:
-  origin: own
-notes.fields-with-arguments:
-  # The reviewer approved the contract fix that refuses such a service, but the
-  # finding didn't say it went against this plan, so the choice is still open.
-  origin: own
-notes.tenants-beside-the-caller:
-  origin: own
-notes.scope-name-form:
-  origin: own
-notes.sign-in-check-after-setup:
   origin: own
 notes.no-sql-generation:
   origin: told

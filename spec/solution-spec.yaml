@@ -66,9 +66,11 @@ components:
       - the Tenant-Id header as how a request names its tenant
       - the tenant a request may run in
       - the default tenant the token marks
+      - the list of tenants a valid token gives, beside the caller
       - refusing a token with no user, no tenant or a stray default
       - checking for the user before the tenant
-      - moving a caller into another tenant its token lists
+      - giving the caller in any tenant its token lists, when a call
+        names one
       - the scopes handed on with the caller
       - turning a check's result into a caller or a refusal
       - logging a check that failed, without flooding the log
@@ -116,6 +118,7 @@ components:
       - a handler's way to refuse its arguments as bad input
       - checking the caller's roles and scopes before a handler runs
       - dropping roles the schema doesn't declare
+      - the shape of the caller it runs an operation for
       - declared errors as the payload's error list
       - the wire forms of IDs and the framework's scalars
       - the generated response for each operation
@@ -144,6 +147,8 @@ components:
       - verify tokens
       - speak any surface's protocol
       - write or migrate the database schema
+      - choose a page size a caller leaves out, or cap one a caller
+        asks for; the handler does both
     requirements:
       - requirements.author.schema-and-handlers
       - requirements.author.reserved-argument-names
@@ -287,6 +292,9 @@ components:
       - a link as the linked entity's bare ID
       - the token check, before any body is read
       - login challenges in MCP's own form
+      - a refusal that is neither a tool error nor a challenge, as a
+        plain HTTP status
+      - every answer a client may cache marked as its caller's alone
       - the scope challenge for a tool call, before the call runs
       - MCP's body limit
     does-not:
@@ -623,7 +631,8 @@ connections:
     to: components.jwt-tenant-auth
     uses:
       - authenticate a request's headers
-      - move the caller into a tenant a tool call names
+      - get the caller in the tenant a tool call names
+      - get the tenants the token lists, for the tenant argument
     contract-owner: components.jwt-tenant-auth
   rest-authenticates:
     from: components.rest-surface
@@ -693,6 +702,13 @@ connections:
     to: components.auth0
     uses: [fetch the published signing keys]
     contract-owner: components.auth0
+  auth-follows-caller-shape:
+    from: components.jwt-tenant-auth
+    to: components.graphql-command-runner
+    uses:
+      - the shape of a caller, with IDs in wire form and with roles
+        and scopes always lists
+    contract-owner: components.graphql-command-runner
   stub-adds-claims:
     from: components.auth0-membership-stub
     to: components.auth0
@@ -711,7 +727,11 @@ connections:
   setup-installs-stub:
     from: components.service-deployment-setup
     to: components.auth0-membership-stub
-    uses: [the stub's code, the secrets it reads, the roles it gives]
+    uses:
+      - the stub's code
+      - the secrets it reads
+      - the roles it gives
+      - the stub's installation rules
     contract-owner: components.auth0-membership-stub
   setup-configures-auth0:
     from: components.service-deployment-setup
@@ -768,10 +788,14 @@ constraints:
       One authenticate function, given a request's headers, returns
       the caller, in the tenant the Tenant-Id header names or else the
       token's default. Each surface calls it from its own library's
-      hook; nothing passes the caller alongside the request. Over MCP,
-      a tenant a tool call names then moves the caller into that
-      tenant through the same token check, unless the header names a
-      different one.
+      hook; nothing passes the caller alongside the request. If no
+      tenant is named and the token lists several but marks no
+      default, there is no caller yet: the refusal names the tenants
+      listed, which is all MCP needs to list its tools. Over MCP, a
+      tool call that names a tenant goes through the same token check
+      again, which returns the caller in that tenant if the token
+      lists it, whether or not there was one before. If the header
+      names a different tenant, the call is refused as bad input.
   verify-only:
     statement: >
       Services only verify JWTs from a list of trusted issuers, Auth0
@@ -802,7 +826,9 @@ constraints:
     statement: >
       One framework-wide table gives each outcome's code per surface:
       NotFound, any other declared error, bad input, no valid token,
-      a role not allowed and an unexpected failure
+      a tenant or role not allowed, a missing scope and an unexpected
+      failure. GraphQL has no code for NotFound or another declared
+      error, only its type name in the payload.
   stateless:
     statement: >
       Each service is a stateless process in a small Docker image

@@ -8,13 +8,12 @@ page or error, is included in full. A link from that entity to
 another entity is that entity's ID, and a list of links is a list
 of IDs. Over Connect each of those IDs sits in a message of its
 own, so the contract can later grow without breaking; everywhere
-else it is the bare ID. Fields that take arguments are left out.
+else it is the bare ID.
 
 Background:
 Given the entity specs make Booking, Room and Guest entities
 And Money a value type
 And a Booking with a start, a price in Money, one room, two guests
-And a notes field that takes a format argument
 
 Scenario Outline: one booking, four surfaces
 When a caller gets the booking over <surface>
@@ -22,7 +21,6 @@ Then the response has the booking's ID, start and status
 And its price with both amount and currency
 And its room as the room's ID
 And its guests as a list of two guest IDs
-And no notes
 
 Examples:
 | surface  |

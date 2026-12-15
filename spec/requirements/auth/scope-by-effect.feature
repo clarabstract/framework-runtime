@@ -1,7 +1,8 @@
 Feature: auth.scope-by-effect
 
 A query needs the service's read scope, and a mutation needs its
-write scope, whether it writes or destroys. Neither scope implies
+write scope, whether it writes or destroys. A scope is named after
+the service: its name, a colon, then read or write. Neither implies
 the other, and a scope counts only when the token grants exactly
 that name. A call without the scope it needs is refused as not
 allowed, whatever the caller's roles, and changes nothing. Over MCP
