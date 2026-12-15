@@ -33,27 +33,27 @@
     "solution-spec.components.jwt-tenant-auth": {
       "factors": {
         "decided": {
-          "value": "yes",
+          "value": "partly",
           "origin": "specialist",
-          "why": "Security decided it; the spec's two bullets match the decision, scope exception included"
+          "why": "Security decided the claims split; the tenants-list line and the reworded tenant line are the planner's and newer"
         },
         "uncertainty": {
-          "value": "low",
-          "why": "Decision and spec wording agree; the claim split is narrow and checked against the draft contract"
+          "value": "medium",
+          "why": "The tenant line now matches the contract, but the tenants list reverses an approved contract and rests on an open note"
         },
         "impact": {
           "value": "high",
           "why": "A wrong token check lets anyone in, in every service"
         },
         "leverage": {
-          "value": "low",
-          "why": "Security decided it alone; nothing left for the reviewer"
+          "value": "medium",
+          "why": "Whether default-tenant callers get the tenant argument is usability; the mechanism is security's"
         }
       },
-      "specialist": null,
-      "level": "skip",
-      "route": "reviewer",
-      "step": 1
+      "specialist": "security",
+      "level": "maybe",
+      "route": "specialist:security",
+      "step": 3
     },
     "solution-spec.components.graphql-command-runner": {
       "factors": {
@@ -766,11 +766,11 @@
         },
         "uncertainty": {
           "value": "low",
-          "why": "Follows the one-authenticate constraint, tenant argument included"
+          "why": "Uses match the token check's two functions and its tenants list; nothing moves a caller that may not exist"
         },
         "impact": {
-          "value": "high",
-          "why": "A wrong tenant move crosses the wall"
+          "value": "medium",
+          "why": "A wrong list offers wrong tenants, but any move still goes through the token check"
         },
         "leverage": {
           "value": "low",
@@ -1162,11 +1162,11 @@
         "decided": {
           "value": "yes",
           "origin": "specialist",
-          "why": "Security upheld reading roles from the stub's contract; its wording that no Auth0 roles are made matches"
+          "why": "Security upheld reading roles from the stub's contract and, on 2026-12-15, following its installation rules; the uses go no further"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Decided by security; makes the setup's role rule checkable"
+          "why": "Decided by security; says who follows the stub's install rules"
         },
         "impact": {
           "value": "medium",
@@ -1185,13 +1185,13 @@
     "solution-spec.connections.setup-configures-auth0": {
       "factors": {
         "decided": {
-          "value": "yes",
+          "value": "partly",
           "origin": "specialist",
-          "why": "Security approved A1 to A9, now that the setup's entry was seen; the spec's connection goes no further"
+          "why": "Security set A1 to A14; only the fit with one-run setup is open, and the sign-in-check note carries it"
         },
         "uncertainty": {
           "value": "medium",
-          "why": "Vendor claims read from docs only; free plan's controls unchecked and nothing tried on a tenant"
+          "why": "Auth0 behaviour read from docs only and nothing tried on a tenant"
         },
         "impact": {
           "value": "high",
@@ -1199,13 +1199,13 @@
         },
         "leverage": {
           "value": "low",
-          "why": "Authentication setup; security's alone"
+          "why": "Security decided the conditions alone; the usability half is rated as the sign-in-check note"
         }
       },
       "specialist": null,
-      "level": "skip",
+      "level": "maybe",
       "route": "reviewer",
-      "step": 1
+      "step": 3
     },
     "solution-spec.connections.setup-hosts-service": {
       "factors": {
@@ -1391,7 +1391,7 @@
         },
         "uncertainty": {
           "value": "low",
-          "why": "Matches the approved token-check contract; the codes rule no longer refuses a listing on that refusal"
+          "why": "Both sentences now match the approved contract: the refusal that names tenants, and a fresh check for a tool call's tenant"
         },
         "impact": {
           "value": "high",
@@ -2250,22 +2250,22 @@
           "why": "Record says own; no words of the reviewer's are on file"
         },
         "uncertainty": {
-          "value": "low",
-          "why": "Exact rule with no gaps"
+          "value": "medium",
+          "why": "Scope name form matches built packages but the runner's draft contract has it reversed and its note leaves it open"
         },
         "impact": {
-          "value": "high",
-          "why": "Scripts could write with a read scope"
+          "value": "medium",
+          "why": "A name-form change touches packages and the provider setup; the access rule itself is unchanged"
         },
         "leverage": {
-          "value": "low",
-          "why": "Access; security's alone"
+          "value": "medium",
+          "why": "The name form is a product choice carried by its note; the access rule is security's"
         }
       },
       "specialist": "security",
-      "level": "skip",
+      "level": "maybe",
       "route": "specialist:security",
-      "step": 4
+      "step": 3
     },
     "requirements.auth.valid-token": {
       "factors": {
@@ -2782,7 +2782,7 @@
         },
         "uncertainty": {
           "value": "low",
-          "why": "Listing with no tenant named now agrees with the codes rule, one-authenticate and the token-check contract"
+          "why": "The source of tenants is now settled by the token check's list and the MCP connection; the open choice sits in its note"
         },
         "impact": {
           "value": "medium",
@@ -3307,6 +3307,81 @@
       "level": "review",
       "route": "reviewer",
       "step": 2
+    },
+    "notes.tenants-beside-the-caller": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "Grounded in the tenant-argument requirement, but it changes a contract the reviewer approved, so it needs her say"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "One field added to a contract already being built"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Whether callers can switch tenants over MCP is usability"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 3
+    },
+    "notes.scope-name-form": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "Planner's pick follows the built packages; the opposite order follows the provider's own examples, and she hasn't chosen"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Either way some packages or a draft contract change"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "How scope names look to people setting up apps is product design"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 3
+    },
+    "notes.sign-in-check-after-setup": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "Taking one-run setup as still met is the planner's reading of the reviewer's decision, not hers"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "The manual check recurs on every listed change; redesigning it later touches the setup and stub contracts"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Whether a manual sign-in after setup is acceptable is the owner's usability, hers alone"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 3
     }
   }
 }
