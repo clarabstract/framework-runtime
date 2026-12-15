@@ -6,20 +6,15 @@ solution-spec.components.jwt-tenant-auth:
   origin: specialist
   specialist: security
   decision: >-
-    the token check owning the claims' names and shapes is sound, on condition they are namespaced apart from any claim the provider writes or a user or client can set
+    the token check owns the claims' names and shapes, namespaced apart from any claim the provider writes or a user or client can set, except the standard scope, which the provider writes and which only ever gives scopes; this narrows the earlier decision, which stands for the user, tenants, roles and default tenant
   why: >-
-    a name the provider's own features or user metadata also write could carry a role or tenant the stub never gave
+    a name the provider or a user also writes could carry a role or tenant the stub never gave; scope can't, and a namespaced copy would make the stub work out grants itself, where a mistake bypasses Auth0's grant and consent
   checked:
-    - solution-spec.components.jwt-tenant-auth
-    - solution-spec.components.auth0-membership-stub
-    - solution-spec.components.service-deployment-setup
-    - solution-spec.connections.stub-follows-claims-mapping
-    - solution-spec.connections.setup-installs-stub
-    - solution-spec.constraints.memberships-in-token
-    - requirements.memberships.fixed-household
-    - requirements.auth.caller-from-token
-    - requirements.auth.roles-allowed
-    - https://auth0.com/docs/secure/tokens/json-web-tokens/create-custom-claims
+    - "bundle jwt-tenant-auth-security-1: the package's draft contract, spec/api.draft.d.ts:69-79, and its slice of the plan"
+    - "bundle framework-runtime-security-3: the plan draft, for the earlier decision"
+    - https://auth0.com/docs/get-started/apis/enable-role-based-access-control-for-apis
+    - https://auth0.com/docs/get-started/apis/api-access-policies-for-applications
+    - "not checked: the plan's wording of the exception, which follows the specialist's"
   date: 2026-12-14
 solution-spec.components.graphql-command-runner:
   origin: specialist
@@ -83,13 +78,14 @@ solution-spec.components.service-deployment-setup:
   origin: specialist
   specialist: security
   decision: >-
-    approved with conditions D1 to D7; the direct address carries the service's login, which can't make tables
+    approved with conditions D1 to D7; the direct address carries the service's login, which can't make tables; on 2026-12-14 also that apps may skip a user's consent only if every first-party app in the Auth0 tenant is the owner's
   why: >-
-    one misplaced credential or over-privileged login gets round the tenant wall
+    one misplaced credential or over-privileged login gets round the tenant wall; an app that skips consent can take scopes the user never agreed to
   checked:
     - "plan commit f24f4ea: the plan spec, requirement statements and ratings; conditions in C:/agents/data/review-bundles/framework-runtime-security-2/findings.md"
+    - "2026-12-14, bundle jwt-tenant-auth-security-1: Auth0's consent and access policy docs; not this component's entry, which wasn't in the bundle"
     - "not checked: package code"
-  date: 2026-12-10
+  date: 2026-12-14
 solution-spec.components.auth0:
   origin: own
 solution-spec.components.postgres:

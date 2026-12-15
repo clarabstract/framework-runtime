@@ -35,11 +35,11 @@
         "decided": {
           "value": "yes",
           "origin": "specialist",
-          "why": "Security decided it, on the condition that the spec now states (namespaced claims)"
+          "why": "Security decided it; the spec's two bullets match the decision, scope exception included"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Security upheld the ownership and the spec carries its condition"
+          "why": "Decision and spec wording agree; the claim split is narrow and checked against the draft contract"
         },
         "impact": {
           "value": "high",
@@ -312,11 +312,11 @@
         "decided": {
           "value": "partly",
           "origin": "specialist",
-          "why": "Security decided credentials, logins and access; hosting, cost stop, custom domain and the one-run scope go further"
+          "why": "Security decided credentials and access, and the consent condition, without seeing this entry; hosting, cost stop and one-run scope go further"
         },
         "uncertainty": {
-          "value": "medium",
-          "why": "How several services' setups share one project's free-tier stop still isn't said"
+          "value": "high",
+          "why": "Consent line matches the decision, but the scope exception's safety needs per-app authorization and grant limits, which this entry doesn't state"
         },
         "impact": {
           "value": "high",
@@ -327,10 +327,10 @@
           "why": "Sign-in and credentials are settled; the cost and one-run promises are rated as requirements, leaving an architecture call"
         }
       },
-      "specialist": null,
-      "level": "maybe",
-      "route": "reviewer",
-      "step": 3
+      "specialist": "security",
+      "level": "review",
+      "route": "specialist:security",
+      "step": 2
     },
     "solution-spec.components.auth0": {
       "factors": {
