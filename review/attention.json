@@ -2172,13 +2172,13 @@
     "requirements.auth.caller-from-token": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "partly",
+          "origin": "specialist",
+          "why": "Security decided the tenant-listed-twice rule; the rest of the requirement is the planner's and wasn't checked"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Every case has a stated answer"
+          "why": "Rest states an answer for each token shape; open only whether the offered tenants list drops a doubled tenant"
         },
         "impact": {
           "value": "high",

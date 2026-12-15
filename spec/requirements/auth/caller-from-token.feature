@@ -11,7 +11,10 @@ so over MCP the tenant argument of a tool call names it just as
 well. Nothing else in a request picks the tenant. A request that
 names none runs in the tenant the token marks as the default, or in
 its only tenant; if the token lists several and marks none, the call
-is refused as bad input. A token that carries a user but lists no
+is refused as bad input. A tenant the token lists twice, in different
+letter case, counts as not listed. What is left is then never taken as
+the only tenant: a request that names none, with no default marked, is
+refused as bad input. A token that carries a user but lists no
 tenant, or marks a default it doesn't list, is refused as not
 allowed. The caller's roles are those the token lists for that
 tenant that the service's schema declares. Any other role name is
@@ -95,6 +98,37 @@ Examples:
 | no household | none    |
 | H only       | G       |
 | H and G      | K       |
+
+Example: a tenant listed twice leaves one, none named
+Given a token listing household H twice, in different letter case
+And listing household G once and marking no default
+When the request names no tenant
+Then the call is refused as bad input
+And the operation never runs
+
+Example: a tenant listed twice leaves one, and it is named
+Given a token listing household H twice, in different letter case
+And listing household G once and marking no default
+When the request's Tenant-Id header names household G
+Then the operation runs in G
+
+Example: a tenant listed twice can't be named
+Given a token listing household H twice, in different letter case
+And listing household G once and marking no default
+When the request's Tenant-Id header names household H
+Then the call is refused as not allowed
+
+Example: a tenant listed twice can't be the default
+Given a token listing household H twice, in different letter case
+And listing household G once and marking H as the default
+When the request names no tenant
+Then the call is refused as not allowed
+
+Example: the only tenant listed twice leaves none
+Given a token listing household H twice, in different letter case
+And listing no other household and marking no default
+When the request names no tenant
+Then the call is refused as not allowed
 
 Example: undeclared roles are dropped
 Given a schema declaring the roles CHAT and SCRIPT

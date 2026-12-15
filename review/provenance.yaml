@@ -355,7 +355,17 @@ solution-spec.no-gos.command-audit-record:
 solution-spec.no-gos.home-server-setup:
   origin: own
 requirements.auth.caller-from-token:
-  origin: own
+  # The decision covers a tenant listed twice. The rest is the planner's.
+  origin: specialist
+  specialist: security
+  decision: >-
+    a tenant the token lists twice, in different letter case, counts as not listed, and what is left is never taken as the only tenant
+  why: >-
+    read literally, the plan ran a call in the one tenant left where both contracts refuse it
+  checked:
+    - "bundle C:/agents/data/review-bundles/graphql-command-runner-security-2, decision 3 in its findings.md"
+    - "not checked: the rest of the requirement"
+  date: 2026-12-15
 requirements.auth.refused-before-body:
   origin: own
 requirements.auth.roles-allowed:
