@@ -14,7 +14,27 @@ const stepGlobs = area
 
 const reportName = area ?? (cliFeatures.length ? 'selected' : 'all');
 
-export default {
+// TARGET names one library to run by itself, with no service: only the requirement files it has a part in,
+// with the steps in library/<target>/ in place of steps/ and support/.
+const LIBRARY_TARGETS = {
+  'pg-tenant-guard': [
+    'tenancy/caller-in-transaction',
+    'tenancy/one-tenant-per-operation',
+    'tenancy/privileged-login-refused',
+    'tenancy/unguarded-table-refused',
+    'transactions/reads-cannot-write',
+  ],
+};
+const target = process.env.TARGET;
+if (target && !LIBRARY_TARGETS[target]) throw new Error(`TARGET must be one of: ${Object.keys(LIBRARY_TARGETS).join(', ')}`);
+
+const library = target && {
+  paths: cliFeatures.length ? [] : LIBRARY_TARGETS[target].map((f) => `${requirementsDir}/${f}.feature`),
+  import: [`library/${target}/**/*.ts`],
+  format: ['progress-bar', `summary:reports/${target}-summary.txt`, `json:reports/${target}.json`],
+};
+
+export default library || {
   // Used only when no feature file is given on the command line.
   paths: cliFeatures.length ? [] : [area ? `${requirementsDir}/${area}/**/*.feature` : `${requirementsDir}/**/*.feature`],
   import: ['support/**/*.ts', ...stepGlobs],

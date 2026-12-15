@@ -44,6 +44,16 @@ The framework packages are `file:` dependencies installed as copies (`install-li
 
 `AREA` and `REQUIREMENTS_DIR` are environment variables; clear them with `Remove-Item Env:AREA`. When a single file (or files from one area) is named on the command line, only `steps/shared/` and that area's steps are loaded.
 
+## One library by itself
+
+`TARGET` runs the cases one library has a part in against that library alone, with no service:
+
+```powershell
+$env:TARGET = 'pg-tenant-guard'; npm test
+```
+
+It loads `library/<target>/` in place of `steps/` and `support/` (only `support/cluster.ts` is shared), and runs the requirement files listed for the target in `cucumber.mjs`. For `pg-tenant-guard`, "the service starts" is `assertTenantWall` on the login's own pool, a handler is work in `tenantTransaction`, and a call that "fails as an internal error" is a tenant transaction that rejects. A scenario that needs a surface ends skipped. A pass here covers the library's part of a requirement, not the runner's or the host's. The report is `reports/<target>.json`. Check the installed copy matches the built package first (see `refresh-packages` above).
+
 ## Where steps go
 
 - `steps/shared/`: steps used by more than one area.

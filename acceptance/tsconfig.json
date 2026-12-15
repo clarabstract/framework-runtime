@@ -15,5 +15,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["steps", "support", "scripts"]
+  "include": ["steps", "support", "scripts", "library"]
 }
