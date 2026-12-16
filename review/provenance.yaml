@@ -99,7 +99,7 @@ solution-spec.components.service-deployment-setup:
   origin: specialist
   specialist: security
   decision: >-
-    approved with conditions D1 to D7; the direct address carries the service's login, which can't make tables; on 2026-12-14 also that apps may skip a user's consent only if every first-party app in the Auth0 tenant is the owner's, only granted apps get tokens, each with the scopes meant for it, and the setup makes no roles in Auth0
+    approved with conditions D1 to D7; the direct address carries the service's login, which can't make tables; on 2026-12-14 also that apps may skip a user's consent only if every first-party app in the Auth0 tenant is the owner's, only granted apps get tokens, each with the scopes meant for it, and the setup makes no roles in Auth0; on 2026-12-16 also the login's rules named in full, and no token got for a check kept past a run
   why: >-
     one misplaced credential or over-privileged login gets round the tenant wall; an app that skips consent can take scopes the user never agreed to; Auth0 roles would do nothing and invite someone to read them later
   checked:
@@ -107,7 +107,8 @@ solution-spec.components.service-deployment-setup:
     - "2026-12-14, bundle jwt-tenant-auth-security-1: Auth0's consent and access policy docs, without this component's entry"
     - "2026-12-14, bundle C:/agents/data/review-bundles/framework-runtime-security-4: this entry, the diff and Auth0's docs as quoted by fetch agents"
     - "not checked: package code; that Auth0's free plan includes every control; nothing was tried on a tenant"
-  date: 2026-12-14
+    - "2026-12-16: bundle C:/agents/data/review-bundles/framework-runtime-plan-security-setup-connections, points L1 and V5"
+  date: 2026-12-16
 solution-spec.components.auth0:
   origin: own
 solution-spec.components.postgres:
@@ -244,6 +245,28 @@ solution-spec.connections.setup-hosts-service:
   origin: own
 solution-spec.connections.setup-creates-database:
   origin: own
+solution-spec.connections.setup-proves-tokens:
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved with conditions V1 to V8: the setup runs its own pinned copy of the token check with the values it configured itself, never the description's, also reads the claims, and keeps real tokens in memory only
+  why: >-
+    the check's result alone can't show that the household is marked as default or that a stranger's token has no claim in the namespace, and a bad dependency could make the description name another issuer
+  checked:
+    - "bundle C:/agents/data/review-bundles/framework-runtime-plan-security-setup-connections: the two connections, the setup's entry, A14, D1 to D7 and both packages' api.d.ts; conditions in its findings.md"
+    - "not checked: no code was run and no account touched; whether Auth0 lets the setup add and remove the check's redirect address cleanly"
+  date: 2026-12-16
+solution-spec.connections.setup-follows-login-rules:
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved with conditions L1 to L5: the guard's list is a minimum, the setup's own rules for the login are in its owns, and every run reads the login back after the migrations
+  why: >-
+    the startup check accepts a login that can make roles or belongs to some other roles, and such a login could get past the wall
+  checked:
+    - "bundle C:/agents/data/review-bundles/framework-runtime-plan-security-setup-connections: the two connections, the setup's entry, A14, D1 to D7 and both packages' api.d.ts; conditions in its findings.md"
+    - "not checked: no code was run and no account touched; whether Auth0 lets the setup add and remove the check's redirect address cleanly"
+  date: 2026-12-16
 solution-spec.constraints.typescript-on-node:
   origin: own
 solution-spec.constraints.one-contract:

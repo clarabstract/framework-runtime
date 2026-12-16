@@ -312,7 +312,7 @@
         "decided": {
           "value": "partly",
           "origin": "specialist",
-          "why": "Security decided the access and Auth0 parts after seeing this entry; hosting, cost stop, custom domain and one-run scope go further"
+          "why": "Security decided the access, Auth0, login and token lines; hosting, cost stop, custom domain and one-run scope go further"
         },
         "uncertainty": {
           "value": "medium",
@@ -1185,9 +1185,9 @@
     "solution-spec.connections.setup-configures-auth0": {
       "factors": {
         "decided": {
-          "value": "partly",
+          "value": "yes",
           "origin": "specialist",
-          "why": "Security set A1 to A14; only the fit with one-run setup is open, and the sign-in-check note carries it"
+          "why": "Security set A1 to A14, A14 since corrected, and the reviewer accepted that the manual check still fits one-run setup"
         },
         "uncertainty": {
           "value": "medium",
@@ -1199,13 +1199,13 @@
         },
         "leverage": {
           "value": "low",
-          "why": "Security decided the conditions alone; the usability half is rated as the sign-in-check note"
+          "why": "Security decided it alone and the reviewer settled the one-run fit"
         }
       },
       "specialist": null,
-      "level": "maybe",
+      "level": "skip",
       "route": "reviewer",
-      "step": 3
+      "step": 1
     },
     "solution-spec.connections.setup-hosts-service": {
       "factors": {
@@ -3280,6 +3280,56 @@
         "impact": {
           "value": "high",
           "why": "The caller carries the tenant into every operation"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Security decided it alone; nothing left for the reviewer"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "solution-spec.connections.setup-proves-tokens": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security approved it with V1 to V8; the uses are its wording and go no further"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Uses match the decision word for word"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "A wrong proof calls the stub proven when it isn't"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Security decided it alone; nothing left for the reviewer"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "solution-spec.connections.setup-follows-login-rules": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security approved it with L1 to L5; the uses are its wording and go no further"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "The guard's list is now a minimum, and the setup's own rules are named in its owns"
+        },
+        "impact": {
+          "value": "high",
+          "why": "A login past the wall serves every tenant's rows"
         },
         "leverage": {
           "value": "low",

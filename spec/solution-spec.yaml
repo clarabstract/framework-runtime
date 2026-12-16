@@ -455,8 +455,10 @@ components:
       - the Cloud Run service, scaled to zero, and its caps
       - the stop that keeps a Google Cloud project within its free tier
       - the Neon project and the role that owns the tables
-      - the service's login, made without a way past the wall or the
-        right to make tables, temporary ones included
+      - the service's login, made with SQL and a member of no other
+        role, with no way past the wall, no right to make roles,
+        databases, schemas or tables, temporary ones included, and
+        only the table rights the service needs
       - the pooled and direct database addresses for the service's
         login, and a direct one for migrations
       - keeping the migration login from the running service
@@ -466,7 +468,8 @@ components:
       - checking from outside who can get a token the service accepts
     does-not:
       - change the service's handlers, schema or migrations
-      - keep a credential past a run, or write one into its state
+      - keep past a run a credential it runs with or a token it gets
+        for its checks, or write any credential into its state
       - issue tokens
       - store memberships
       - give a service roles the membership stub doesn't give
@@ -755,6 +758,24 @@ connections:
     to: components.postgres
     uses: [create a project, roles and the service's login]
     contract-owner: components.postgres
+  setup-proves-tokens:
+    from: components.service-deployment-setup
+    to: components.jwt-tenant-auth
+    uses:
+      - set up the token check in production mode, with the same
+        settings the setup gives the service
+      - authenticate a request's headers
+      - the names and shapes of the claims, and the forms of an ID
+        and of the claims' namespace
+    contract-owner: components.jwt-tenant-auth
+  setup-follows-login-rules:
+    from: components.service-deployment-setup
+    to: components.pg-tenant-guard
+    uses:
+      - what the startup wall check refuses in a service's login,
+        which the setup's login must pass as well as meeting the
+        setup's own rules
+    contract-owner: components.pg-tenant-guard
 
 constraints:
   typescript-on-node:
