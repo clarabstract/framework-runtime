@@ -226,9 +226,9 @@ solution-spec.connections.setup-configures-auth0:
   origin: specialist
   specialist: security
   decision: >-
-    approved with conditions A1 to A9, which go in the contract; on 2026-12-14 A4 was replaced (RBAC off, no permissions claim, no Auth0 roles, default audience still empty) and A7 to A9 added (named scopes read back, consent skipping off by default, no Action changes scopes); on 2026-12-15 A10 to A14 added (one source for shared values, nothing unnamed in the token path, the installed stub is the reviewed one, one API per refresh token, the stub proven on the real tenant, with a manual sign-in by the owner); A1 to A9 stand
+    approved with conditions A1 to A9, which go in the contract; on 2026-12-14 A4 was replaced (RBAC off, no permissions claim, no Auth0 roles, default audience still empty) and A7 to A9 added (named scopes read back, consent skipping off by default, no Action changes scopes); on 2026-12-15 A10 to A14 added (one source for shared values, nothing unnamed in the token path, the installed stub is the reviewed one, one API per refresh token, the stub proven on the real tenant, with a manual sign-in by the owner), and A14 then corrected (the owner's sign-in is also repeated when the owner's internal user ID or the household ID changes, and the service's own token check must find the owner's user ID in both tokens); A1 to A9 stand
   why: >-
-    Auth0's defaults let more apps get tokens than the plan intends; with RBAC on, the setup would also have to assign the owner's permissions; another Action, a linked account, a mistyped value or a refresh token for several APIs could put a stranger in the household or the household in another service's token, with no sign
+    Auth0's defaults let more apps get tokens than the plan intends; with RBAC on, the setup would also have to assign the owner's permissions; another Action, a linked account, a mistyped value or a refresh token for several APIs could put a stranger in the household or the household in another service's token, with no sign; a wrong but well-formed internal ID would sign the owner in as another internal user, which the script's check can't see
   checked:
     - "plan commit f24f4ea: the plan spec, requirement statements and ratings; conditions in C:/agents/data/review-bundles/framework-runtime-security-2/findings.md"
     - "2026-12-14: bundle C:/agents/data/review-bundles/framework-runtime-security-4"
@@ -237,6 +237,7 @@ solution-spec.connections.setup-configures-auth0:
     - https://auth0.com/docs/secure/tokens/access-tokens/access-token-profiles
     - "not checked: package code; that Auth0's free plan includes every control"
     - "2026-12-15: bundle C:/agents/data/review-bundles/auth0-membership-stub-security-1, whose findings.md has the wording of A10 to A14"
+    - "2026-12-15: bundle C:/agents/data/review-bundles/auth0-membership-stub-security-2-code, whose findings.md, section 1, has two replacements in A14 that win over the wording above"
     - "not checked: nothing was tried on an Auth0 tenant; what Auth0 does rests on its documentation"
   date: 2026-12-15
 solution-spec.connections.setup-hosts-service:
