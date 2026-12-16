@@ -98,8 +98,8 @@ solution-spec.components.auth0-membership-stub:
 solution-spec.components.service-deployment-setup:
   # Newer than the specialist's decision: the place for migrations, running them
   # without the service's code, and making the key table and the grants in the
-  # setup, added by the planner on 2026-12-16
-  # (notes.migrations-in-one-place).
+  # setup. The reviewer accepted all of it as a choice on the review page
+  # (2026-12-16). Security hasn't decided it yet.
   origin: specialist
   specialist: security
   decision: >-
@@ -250,6 +250,8 @@ solution-spec.connections.setup-hosts-service:
 solution-spec.connections.setup-creates-database:
   origin: own
 solution-spec.connections.setup-makes-key-table:
+  # The reviewer accepted on the review page (2026-12-16) that the setup makes
+  # the key table. Security hasn't decided the connection yet.
   origin: own
 solution-spec.connections.setup-proves-tokens:
   origin: specialist
@@ -419,8 +421,11 @@ requirements.author.reserved-argument-names:
   origin: own
 requirements.author.schema-and-handlers:
   # The migrations, the lines that start the service and the generated code were
-  # added on 2026-12-16, for a finding from the host's contract review.
-  origin: own
+  # added on 2026-12-16, for a finding from the host's contract review. Said of
+  # the statement as the review page showed it, with its cases marked reviewed.
+  origin: told
+  quote: approvbed the rest of the review items
+  date: 2026-12-16
 requirements.connect.served-three-ways:
   origin: own
 requirements.connect.stable-numbers:
@@ -548,10 +553,6 @@ requirements.transactions.all-or-nothing:
 requirements.transactions.reads-cannot-write:
   origin: own
 requirements.values.wire-forms:
-  origin: own
-notes.migrations-in-one-place:
-  origin: own
-notes.what-an-author-writes:
   origin: own
 notes.no-sql-generation:
   origin: told

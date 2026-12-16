@@ -100,7 +100,7 @@ answers:
     verdict: accept
   - on: requirements.author.schema-and-handlers
     cases: reviewed
-    reviewed-hash: Vj6CSzv6RLFO873p
+    reviewed-hash: xIMVdDLXaR7SDsvG
   - on: requirements.responses.same-everywhere
     cases: reviewed
     reviewed-hash: -Po_sAU3CT6L_kD-
