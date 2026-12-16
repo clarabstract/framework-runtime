@@ -96,6 +96,10 @@ solution-spec.components.auth0-membership-stub:
     - https://auth0.com/docs/customize/actions/handling-scopes-in-actions
   date: 2026-12-14
 solution-spec.components.service-deployment-setup:
+  # Newer than the specialist's decision: the place for migrations, running them
+  # without the service's code, and making the key table and the grants in the
+  # setup, added by the planner on 2026-12-16
+  # (notes.migrations-in-one-place).
   origin: specialist
   specialist: security
   decision: >-
@@ -244,6 +248,8 @@ solution-spec.connections.setup-configures-auth0:
 solution-spec.connections.setup-hosts-service:
   origin: own
 solution-spec.connections.setup-creates-database:
+  origin: own
+solution-spec.connections.setup-makes-key-table:
   origin: own
 solution-spec.connections.setup-proves-tokens:
   origin: specialist
@@ -412,6 +418,8 @@ requirements.auth.valid-token:
 requirements.author.reserved-argument-names:
   origin: own
 requirements.author.schema-and-handlers:
+  # The migrations, the lines that start the service and the generated code were
+  # added on 2026-12-16, for a finding from the host's contract review.
   origin: own
 requirements.connect.served-three-ways:
   origin: own
@@ -540,6 +548,10 @@ requirements.transactions.all-or-nothing:
 requirements.transactions.reads-cannot-write:
   origin: own
 requirements.values.wire-forms:
+  origin: own
+notes.migrations-in-one-place:
+  origin: own
+notes.what-an-author-writes:
   origin: own
 notes.no-sql-generation:
   origin: told

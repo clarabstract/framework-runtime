@@ -3,7 +3,7 @@
   "reviewer": "clara",
   "skill": "solution-planner",
   "scope": "framework-runtime",
-  "rated": "2026-12-15",
+  "rated": "2026-12-16",
   "items": {
     "solution-spec.components.pg-tenant-guard": {
       "factors": {
@@ -312,11 +312,11 @@
         "decided": {
           "value": "partly",
           "origin": "specialist",
-          "why": "Security decided the access, Auth0, login and token lines; hosting, cost stop, custom domain and one-run scope go further"
+          "why": "Security decided the access, Auth0, login and token lines; the migration, key-table and grant lines are newer, and hosting and the cost stop go further"
         },
         "uncertainty": {
           "value": "medium",
-          "why": "Access lines match security's conditions; how several services share one project's free-tier stop still isn't said"
+          "why": "Doesn't say how the setup learns which table rights a service needs; the shared free-tier stop is still open too"
         },
         "impact": {
           "value": "high",
@@ -324,12 +324,12 @@
         },
         "leverage": {
           "value": "medium",
-          "why": "Access is settled; the cost stop and one-run promises leave an architecture call"
+          "why": "Grants and running SQL as the table owner are security's; the layout choice is rated as its note, and the cost stop is architecture"
         }
       },
-      "specialist": null,
+      "specialist": "security",
       "level": "maybe",
-      "route": "reviewer",
+      "route": "specialist:security",
       "step": 3
     },
     "solution-spec.components.auth0": {
@@ -2327,8 +2327,8 @@
           "why": "Record says own; no words of the reviewer's are on file"
         },
         "uncertainty": {
-          "value": "low",
-          "why": "Restates the problem's aim"
+          "value": "medium",
+          "why": "Migrations now leave out the key table and grants, but nothing says who makes them for a service run without the setup"
         },
         "impact": {
           "value": "high",
@@ -2342,7 +2342,7 @@
       "specialist": null,
       "level": "review",
       "route": "reviewer",
-      "step": 4
+      "step": 3
     },
     "requirements.connect.served-three-ways": {
       "factors": {
@@ -3340,6 +3340,81 @@
       "level": "skip",
       "route": "reviewer",
       "step": 1
+    },
+    "notes.migrations-in-one-place": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "The key-table and login gap is closed for hosted services; the note doesn't say what a home-server or test database does instead"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "A layout every service follows, and the first service must change; costlier to move once several exist"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "How authors write and ship migrations is usability and architecture"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 3
+    },
+    "notes.what-an-author-writes": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows the host contract's finding; some start code and migrations were always needed"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Widens the promise to authors, but only to what they already have to write"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "What an author has to write is functionality"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.connections.setup-makes-key-table": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "Doesn't say whose copy of the runner the SQL comes from, and the runner's contract still gives this job to the service's migrations"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "A wrong table or missing right stops the service at start, so it fails closed"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Loading a package beside the table owner's login, and granting rights, are security's"
+        }
+      },
+      "specialist": "security",
+      "level": "maybe",
+      "route": "specialist:security",
+      "step": 3
     }
   }
 }
