@@ -102,7 +102,7 @@ solution-spec.components.service-deployment-setup:
   origin: specialist
   specialist: security
   decision: >-
-    approved with conditions D1 to D7; the direct address carries the service's login, which can't make tables; on 2026-12-14 also that apps may skip a user's consent only if every first-party app in the Auth0 tenant is the owner's, only granted apps get tokens, each with the scopes meant for it, and the setup makes no roles in Auth0; on 2026-12-16 also the login's rules named in full, and no token got for a check kept past a run; on 2026-12-22 also the migration, key-table and grant lines, with conditions K1 to K7, and the spend cap with D8, which retires D5; its addendum adds F1 (a check that finds a stranger getting in takes the service off the internet)
+    approved with conditions D1 to D7; the direct address carries the service's login, which can't make tables; on 2026-12-14 also that apps may skip a user's consent only if every first-party app in the Auth0 tenant is the owner's, only granted apps get tokens, each with the scopes meant for it, and the setup makes no roles in Auth0; on 2026-12-16 also the login's rules named in full, and no token got for a check kept past a run; on 2026-12-22 also the migration, key-table and grant lines, with conditions K1 to K7 (K1 and K2 amended in an addendum: the key table gets what the runner states, never delete), and the spend cap with D8, which retires D5; its addendum adds F1 (a check that finds a stranger getting in takes the service off the internet)
   why: >-
     one misplaced credential or over-privileged login gets round the tenant wall; an app that skips consent can take scopes the user never agreed to; Auth0 roles would do nothing and invite someone to read them later
   checked:
@@ -260,9 +260,9 @@ solution-spec.connections.setup-makes-key-table:
   origin: specialist
   specialist: security
   decision: >-
-    approved with conditions K1 and K2: the SQL is read as a file, never by importing the runner, from either copy, and the key table gets at most select and insert
+    approved with conditions K1 and K2 as amended in the decision's addendum: the SQL comes from the setup's own pinned copy of the runner, or from the description printed by the child process with none of the setup's credentials, never from importing the service's copy where credentials are held; the key table gets what the runner states (select, insert and update), never delete
   why: >-
-    the SQL runs as the table owner, so it is trusted like the migrations; keys are never changed or forgotten
+    the SQL runs as the table owner, so it is trusted like the migrations; update stays inside the tenant wall because the key table is a tenant table; a copy that differs from the service's fails closed at the service's startup check
   checked:
     - "bundle C:/agents/data/review-bundles/framework-runtime-service-deployment-setup-security-1: the setup's draft contract at eb2c669, its conditions, its plan slice and the planner's questions; conditions in its findings.md"
     - "not checked: no code was run and no account touched; whether the cap counts use before the free allowance or covers outbound traffic"
