@@ -477,7 +477,8 @@ components:
         in the schemas the service names, and use of their sequences;
         select only on those schemas' other tables and invoker-rights
         views; on the key table what the runner states, never delete;
-        nothing on the migrations' own record
+        nothing on the migrations' own record; and PUBLIC's default
+        rights to call functions and use types in those schemas
       - checking from outside who can get a token the service accepts
     does-not:
       - change the service's handlers, schema or migrations
