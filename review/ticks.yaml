@@ -2,6 +2,15 @@
 # commit it with the review. reviewed-hash is what the tick covers, as it read then.
 
 ticks:
+  - on: requirements.auth.caller-from-token
+    cases: reviewed
+    reviewed-hash: vndEb33L_OpT8R2S
+  - on: requirements.idempotency.retry-returns-first-result
+    cases: reviewed
+    reviewed-hash: u4n7vrpMyZq1jJVS
+  - on: requirements.deploy.stays-free
+    cases: reviewed
+    reviewed-hash: kzREQIOuu13FvLiw
   - on: requirements.tenancy.caller-in-transaction
     cases: reviewed
     reviewed-hash: F6of5cAn7v-9DNUo
@@ -14,9 +23,6 @@ ticks:
   - on: requirements.tenancy.unguarded-table-refused
     cases: reviewed
     reviewed-hash: GNIp3NQTlFiML29I
-  - on: requirements.auth.caller-from-token
-    cases: reviewed
-    reviewed-hash: vndEb33L_OpT8R2S
   - on: requirements.auth.refused-before-body
     cases: reviewed
     reviewed-hash: TVGBT14wzNbLxqv0
@@ -29,9 +35,6 @@ ticks:
   - on: requirements.auth.valid-token
     cases: reviewed
     reviewed-hash: ZFLkl4htBE2oyJt6
-  - on: requirements.idempotency.retry-returns-first-result
-    cases: reviewed
-    reviewed-hash: u4n7vrpMyZq1jJVS
   - on: requirements.memberships.fixed-household
     cases: reviewed
     reviewed-hash: 1VdYGHH9YSR4xP8W
@@ -50,9 +53,6 @@ ticks:
   - on: requirements.connect.served-three-ways
     cases: reviewed
     reviewed-hash: dzXRjsvybhMtUgga
-  - on: requirements.deploy.stays-free
-    cases: reviewed
-    reviewed-hash: r9HuV-DqUcQpuxZu
   - on: requirements.responses.unsupported-shapes-refused
     cases: reviewed
     reviewed-hash: oANvJ0aAOgcjB3ni
