@@ -310,27 +310,27 @@
     "solution-spec.components.service-deployment-setup": {
       "factors": {
         "decided": {
-          "value": "partly",
+          "value": "yes",
           "origin": "specialist",
-          "why": "Security decided access, Auth0, login and tokens, and D5 for a stop that no longer exists; the cap, migration and key-table lines are the planner's"
+          "why": "Security now covers the migration, key-table, grant and cap lines (K1 to K7, D8); the reviewer chose the layout and the cap"
         },
         "uncertainty": {
-          "value": "medium",
-          "why": "Doesn't say the cap's amount or who owns it when several services share a project; D5 now governs nothing, and table rights are open"
+          "value": "low",
+          "why": "K2 is in the owns word for word, and the cap is one per project, never raised"
         },
         "impact": {
           "value": "high",
-          "why": "Sets up hosting, cost limits and Auth0 access for every hosted service"
+          "why": "Sets up hosting, cost limits, Auth0 access and the login for every hosted service"
         },
         "leverage": {
-          "value": "medium",
-          "why": "Grants and running SQL as the table owner are security's; the layout choice is rated as its note, and the cost stop is architecture"
+          "value": "low",
+          "why": "Security decided it alone; nothing left for the reviewer"
         }
       },
-      "specialist": "security",
-      "level": "maybe",
-      "route": "specialist:security",
-      "step": 3
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
     },
     "solution-spec.components.auth0": {
       "factors": {
@@ -2503,11 +2503,11 @@
           "origin": "told",
           "quote": "thats all fine",
           "date": "2026-12-22",
-          "why": "She accepted the cap alone and its lag; the list of what it doesn't cover is the planner's, from the vendor page"
+          "why": "She accepted the cap and its unbounded overrun; the record doesn't show she saw the cap set below the free allowance, one per project"
         },
         "uncertainty": {
-          "value": "medium",
-          "why": "Still says it stops rather than charging while also saying it bills before acting, and never says what amount the cap is set to"
+          "value": "low",
+          "why": "The late stop and the cap amount are now both stated, matching the vendor page as security read it"
         },
         "impact": {
           "value": "high",
@@ -2521,7 +2521,7 @@
       "specialist": null,
       "level": "review",
       "route": "reviewer",
-      "step": 3
+      "step": 4
     },
     "requirements.errors.codes-per-surface": {
       "factors": {
@@ -3296,11 +3296,11 @@
         "decided": {
           "value": "yes",
           "origin": "specialist",
-          "why": "Security approved it with V1 to V8; the uses are its wording and go no further"
+          "why": "Security approved it with V1 to V8, V1 amended and T1 to T4 added; the uses go no further"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Uses match the decision word for word"
+          "why": "Uses match the decision"
         },
         "impact": {
           "value": "medium",
@@ -3321,11 +3321,11 @@
         "decided": {
           "value": "yes",
           "origin": "specialist",
-          "why": "Security approved it with L1 to L5; the uses are its wording and go no further"
+          "why": "Security approved it with L1 and L2, L3 to L5 now replaced by K3 and K4; the uses go no further"
         },
         "uncertainty": {
           "value": "low",
-          "why": "The guard's list is now a minimum, and the setup's own rules are named in its owns"
+          "why": "The guard's list stays a minimum, and the read-back moved to K3"
         },
         "impact": {
           "value": "high",
@@ -3394,27 +3394,27 @@
     "solution-spec.connections.setup-makes-key-table": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security approved it with K1 and K2, and the reviewer accepted that the setup makes the key table"
         },
         "uncertainty": {
-          "value": "medium",
-          "why": "Doesn't say whose copy of the runner the SQL comes from, and the runner's contract still gives this job to the service's migrations"
+          "value": "low",
+          "why": "Decided; reading the SQL as a file settles which copy"
         },
         "impact": {
           "value": "medium",
-          "why": "A wrong table or missing right stops the service at start, so it fails closed"
+          "why": "A wrong table or right stops the service at start"
         },
         "leverage": {
           "value": "low",
-          "why": "Loading a package beside the table owner's login, and granting rights, are security's"
+          "why": "Security decided it alone; nothing left for the reviewer"
         }
       },
-      "specialist": "security",
-      "level": "maybe",
-      "route": "specialist:security",
-      "step": 3
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
     }
   }
 }

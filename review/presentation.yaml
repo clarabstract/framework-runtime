@@ -1,6 +1,6 @@
 summary: >
-  A service author writes a GraphQL schema, entity specs and one handler
-  per operation. Eleven libraries turn that into a running service: a host
+  A service author writes a GraphQL schema, entity specs, one handler per
+  operation and the SQL for its tables. Eleven libraries turn that into a running service: a host
   that only routes, a command runner that puts every operation in one
   tenant-scoped Postgres transaction, a token check, and one package per
   surface, GraphQL's included. The first build is proven by running
@@ -87,7 +87,7 @@ story:
         caption: >
           Eleven libraries, the Auth0 membership stub and two external
           services. Every surface makes the same call into the runner and
-          checks the token itself. The handlers are the only code a
+          checks the token itself. The handlers are the only logic a
           service author writes.
 
   - title: One request, start to finish
@@ -130,7 +130,7 @@ story:
              to: solution-spec.components.postgres,
              label: "commit with the result, or roll back on any error"}
         caption: >
-          The handler is the only code the service author writes, and it
+          The handler is the only logic the service author writes, and it
           never sees or names the tenant or the key.
 
   - title: "The core: runner and tenant guard"

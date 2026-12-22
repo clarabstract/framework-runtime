@@ -1,10 +1,14 @@
 Feature: author.schema-and-handlers
 
-A service author writes only a GraphQL schema, entity specs and one
-handler per operation, and the service serves every operation on
-GraphQL, MCP, REST, JSON-RPC and Connect, less any surface the
-service turns off. A service whose operations and handlers don't
-match one to one refuses to start and names every mismatch.
+A service author writes only a GraphQL schema, entity specs, one
+handler per operation, the SQL migrations for the service's own
+tables, and the few lines that put these together and start the
+service. Migrations name no login and leave out the runtime's tables.
+Code generated from the schema is passed on as it was generated. The
+service serves every operation on GraphQL, MCP, REST, JSON-RPC and
+Connect, less any surface the service turns off. A service whose
+operations and handlers don't match one to one refuses to start and
+names every mismatch.
 
 Example: every operation on every surface
 Given a schema with one query and two mutations

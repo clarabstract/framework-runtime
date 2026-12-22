@@ -96,14 +96,13 @@ solution-spec.components.auth0-membership-stub:
     - https://auth0.com/docs/customize/actions/handling-scopes-in-actions
   date: 2026-12-14
 solution-spec.components.service-deployment-setup:
-  # Newer than the specialist's decision: the place for migrations, running them
-  # without the service's code, and making the key table and the grants in the
-  # setup. The reviewer accepted all of it as a choice on the review page
-  # (2026-12-16). Security hasn't decided it yet.
+  # The place for migrations, running them without the service's code, and the
+  # spend cap are the reviewer's choices (accepted on the review page,
+  # 2026-12-16, and "thats all fine", 2026-12-22).
   origin: specialist
   specialist: security
   decision: >-
-    approved with conditions D1 to D7; the direct address carries the service's login, which can't make tables; on 2026-12-14 also that apps may skip a user's consent only if every first-party app in the Auth0 tenant is the owner's, only granted apps get tokens, each with the scopes meant for it, and the setup makes no roles in Auth0; on 2026-12-16 also the login's rules named in full, and no token got for a check kept past a run
+    approved with conditions D1 to D7; the direct address carries the service's login, which can't make tables; on 2026-12-14 also that apps may skip a user's consent only if every first-party app in the Auth0 tenant is the owner's, only granted apps get tokens, each with the scopes meant for it, and the setup makes no roles in Auth0; on 2026-12-16 also the login's rules named in full, and no token got for a check kept past a run; on 2026-12-22 also the migration, key-table and grant lines, with conditions K1 to K7, and the spend cap with D8, which retires D5; its addendum adds F1 (a check that finds a stranger getting in takes the service off the internet)
   why: >-
     one misplaced credential or over-privileged login gets round the tenant wall; an app that skips consent can take scopes the user never agreed to; Auth0 roles would do nothing and invite someone to read them later
   checked:
@@ -112,7 +111,9 @@ solution-spec.components.service-deployment-setup:
     - "2026-12-14, bundle C:/agents/data/review-bundles/framework-runtime-security-4: this entry, the diff and Auth0's docs as quoted by fetch agents"
     - "not checked: package code; that Auth0's free plan includes every control; nothing was tried on a tenant"
     - "2026-12-16: bundle C:/agents/data/review-bundles/framework-runtime-plan-security-setup-connections, points L1 and V5"
-  date: 2026-12-16
+    - "2026-12-22: bundle C:/agents/data/review-bundles/framework-runtime-service-deployment-setup-security-1: the setup's draft contract at eb2c669, its conditions, its plan slice and the planner's questions; conditions in its findings.md"
+    - "not checked: no code was run and no account touched; whether the cap counts use before the free allowance or covers outbound traffic"
+  date: 2026-12-22
 solution-spec.components.auth0:
   origin: own
 solution-spec.components.postgres:
@@ -255,30 +256,41 @@ solution-spec.connections.setup-creates-database:
   origin: own
 solution-spec.connections.setup-makes-key-table:
   # The reviewer accepted on the review page (2026-12-16) that the setup makes
-  # the key table. Security hasn't decided the connection yet.
-  origin: own
+  # the key table.
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved with conditions K1 and K2: the SQL is read as a file, never by importing the runner, from either copy, and the key table gets at most select and insert
+  why: >-
+    the SQL runs as the table owner, so it is trusted like the migrations; keys are never changed or forgotten
+  checked:
+    - "bundle C:/agents/data/review-bundles/framework-runtime-service-deployment-setup-security-1: the setup's draft contract at eb2c669, its conditions, its plan slice and the planner's questions; conditions in its findings.md"
+    - "not checked: no code was run and no account touched; whether the cap counts use before the free allowance or covers outbound traffic"
+  date: 2026-12-22
 solution-spec.connections.setup-proves-tokens:
   origin: specialist
   specialist: security
   decision: >-
-    approved with conditions V1 to V8: the setup runs its own pinned copy of the token check with the values it configured itself, never the description's, also reads the claims, and keeps real tokens in memory only
+    approved with conditions V1 to V8: the setup runs its own pinned copy of the token check with the values it configured itself, never the description's, also reads the claims, and keeps real tokens in memory only; on 2026-12-22 V1 was amended so the service's own copy may run in a child process with only access tokens, and T1 to T4 added
   why: >-
     the check's result alone can't show that the household is marked as default or that a stranger's token has no claim in the namespace, and a bad dependency could make the description name another issuer
   checked:
     - "bundle C:/agents/data/review-bundles/framework-runtime-plan-security-setup-connections: the two connections, the setup's entry, A14, D1 to D7 and both packages' api.d.ts; conditions in its findings.md"
     - "not checked: no code was run and no account touched; whether Auth0 lets the setup add and remove the check's redirect address cleanly"
-  date: 2026-12-16
+    - "2026-12-22: bundle C:/agents/data/review-bundles/framework-runtime-service-deployment-setup-security-1"
+  date: 2026-12-22
 solution-spec.connections.setup-follows-login-rules:
   origin: specialist
   specialist: security
   decision: >-
-    approved with conditions L1 to L5: the guard's list is a minimum, the setup's own rules for the login are in its owns, and every run reads the login back after the migrations
+    approved with conditions L1 to L5: the guard's list is a minimum, the setup's own rules for the login are in its owns, and every run reads the login back after the migrations; on 2026-12-22 L3 to L5 were replaced by K3 and K4: revoke, re-grant and read back after the migrations, and no SECURITY DEFINER function
   why: >-
     the startup check accepts a login that can make roles or belongs to some other roles, and such a login could get past the wall
   checked:
     - "bundle C:/agents/data/review-bundles/framework-runtime-plan-security-setup-connections: the two connections, the setup's entry, A14, D1 to D7 and both packages' api.d.ts; conditions in its findings.md"
     - "not checked: no code was run and no account touched; whether Auth0 lets the setup add and remove the check's redirect address cleanly"
-  date: 2026-12-16
+    - "2026-12-22: bundle C:/agents/data/review-bundles/framework-runtime-service-deployment-setup-security-1"
+  date: 2026-12-22
 solution-spec.constraints.typescript-on-node:
   origin: own
 solution-spec.constraints.one-contract:
@@ -472,7 +484,9 @@ requirements.deploy.stays-free:
   # planner's, from the setup's draft and Google's spend cap page:
   # https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps
   # On 2026-12-22 the reviewer read the reworded statement, overrun with no stated
-  # limit included, and marked its cases reviewed ("DONE").
+  # limit included, and marked its cases reviewed ("DONE"). The tick was saved
+  # at 09:48:12 local time, after the last edit to the file at 09:46:59, and the
+  # review server refuses a tick for an older wording, so it covers this one.
   origin: told
   quote: thats all fine
   date: 2026-12-22

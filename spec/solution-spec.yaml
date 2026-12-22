@@ -21,7 +21,8 @@ stakes: >
   personal data will run on the same code unchanged. A setup that
   lets the wrong caller get a token, or leaves a credential lying
   around, does the same harm from outside the code; one that runs
-  up a bill costs money the owner has ruled out spending.
+  up a bill costs money the owner has ruled out spending, beyond
+  what a spend cap can't stop.
 
 components:
   pg-tenant-guard:
@@ -453,7 +454,9 @@ components:
       - letting an app skip the user's consent only if every
         first-party app in the Auth0 tenant is the owner's
       - the Cloud Run service, scaled to zero, and its caps
-      - the stop that keeps a Google Cloud project within its free tier
+      - the monthly spend cap on a Google Cloud project's Cloud Run
+        use, one for the whole project and shared by every service in
+        it, never raised by a run
       - the Neon project and the role that owns the tables
       - the service's login, made with SQL and a member of no other
         role, with no way past the wall, no right to make roles,
@@ -464,7 +467,17 @@ components:
       - keeping the migration login from the running service
       - the service's credentials, kept where the service reads them
         and nowhere else
-      - running the service's own migrations
+      - the one place in a service's package its migrations sit, as
+        SQL files
+      - running the service's own migrations, without running any of
+        the service's code to do it
+      - making the runner's key table, and making every grant to the
+        service's login, so that no migration grants anything. The
+        grants are select, insert, update and delete on tenant tables
+        in the schemas the service names, and use of their sequences;
+        select only on those schemas' other tables and invoker-rights
+        views; on the key table what the runner states, at most select
+        and insert; nothing on the migrations' own record
       - checking from outside who can get a token the service accepts
     does-not:
       - change the service's handlers, schema or migrations
@@ -532,7 +545,7 @@ components:
       - an address per service that can be worked out in advance
       - a cap on how many copies of a service run at once
       - holding the service's credentials where only it reads them
-      - telling a program when a project's spending crosses a budget
+      - pausing a project's Cloud Run use at a monthly spend cap
     replace-with: >
       Any host that runs a container at scale to zero behind a fixed
       HTTPS address, such as Fly.io or the home server behind
@@ -751,13 +764,20 @@ connections:
     uses:
       - run the service's image with caps
       - store the service's credentials
-      - stop the service when the budget is spent
+      - pause Cloud Run use at a monthly spend cap
     contract-owner: components.google-cloud
   setup-creates-database:
     from: components.service-deployment-setup
     to: components.postgres
     uses: [create a project, roles and the service's login]
     contract-owner: components.postgres
+  setup-makes-key-table:
+    from: components.service-deployment-setup
+    to: components.graphql-command-runner
+    uses:
+      - the SQL that makes the key table
+      - the rights the service's login needs on it
+    contract-owner: components.graphql-command-runner
   setup-proves-tokens:
     from: components.service-deployment-setup
     to: components.jwt-tenant-auth
