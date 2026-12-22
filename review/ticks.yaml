@@ -1,0 +1,58 @@
+# The reviewer's "cases checked" ticks, written by the review server. A record:
+# commit it with the review. reviewed-hash is what the tick covers, as it read then.
+
+ticks:
+  - on: requirements.tenancy.caller-in-transaction
+    cases: reviewed
+    reviewed-hash: F6of5cAn7v-9DNUo
+  - on: requirements.tenancy.one-tenant-per-operation
+    cases: reviewed
+    reviewed-hash: vgkZ0kR1TryyEupz
+  - on: requirements.tenancy.privileged-login-refused
+    cases: reviewed
+    reviewed-hash: bROULtETJYgfGI4E
+  - on: requirements.tenancy.unguarded-table-refused
+    cases: reviewed
+    reviewed-hash: GNIp3NQTlFiML29I
+  - on: requirements.auth.caller-from-token
+    cases: reviewed
+    reviewed-hash: vndEb33L_OpT8R2S
+  - on: requirements.auth.refused-before-body
+    cases: reviewed
+    reviewed-hash: TVGBT14wzNbLxqv0
+  - on: requirements.auth.roles-allowed
+    cases: reviewed
+    reviewed-hash: uAa_HncE1OL-dGT2
+  - on: requirements.auth.scope-by-effect
+    cases: reviewed
+    reviewed-hash: zsfs2jt1D3vOrCrG
+  - on: requirements.auth.valid-token
+    cases: reviewed
+    reviewed-hash: ZFLkl4htBE2oyJt6
+  - on: requirements.idempotency.retry-returns-first-result
+    cases: reviewed
+    reviewed-hash: u4n7vrpMyZq1jJVS
+  - on: requirements.memberships.fixed-household
+    cases: reviewed
+    reviewed-hash: 1VdYGHH9YSR4xP8W
+  - on: requirements.deploy.no-credential-kept
+    cases: reviewed
+    reviewed-hash: YPMLcOKU-0pD5UlE
+  - on: requirements.deploy.only-intended-callers
+    cases: reviewed
+    reviewed-hash: iAjifBD82pfPsvZd
+  - on: requirements.author.schema-and-handlers
+    cases: reviewed
+    reviewed-hash: xIMVdDLXaR7SDsvG
+  - on: requirements.responses.same-everywhere
+    cases: reviewed
+    reviewed-hash: -Po_sAU3CT6L_kD-
+  - on: requirements.connect.served-three-ways
+    cases: reviewed
+    reviewed-hash: dzXRjsvybhMtUgga
+  - on: requirements.deploy.stays-free
+    cases: reviewed
+    reviewed-hash: r9HuV-DqUcQpuxZu
+  - on: requirements.responses.unsupported-shapes-refused
+    cases: reviewed
+    reviewed-hash: oANvJ0aAOgcjB3ni

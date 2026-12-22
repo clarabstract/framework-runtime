@@ -118,6 +118,8 @@ solution-spec.components.auth0:
 solution-spec.components.postgres:
   origin: own
 solution-spec.components.google-cloud:
+  # The spend cap replaced the budget-triggered stop on 2026-12-22, after the
+  # reviewer accepted the cap alone ("thats all fine").
   origin: own
 solution-spec.connections.host-runs-operations:
   origin: own
@@ -246,6 +248,8 @@ solution-spec.connections.setup-configures-auth0:
     - "not checked: nothing was tried on an Auth0 tenant; what Auth0 does rests on its documentation"
   date: 2026-12-15
 solution-spec.connections.setup-hosts-service:
+  # The spend cap replaced the budget-triggered stop on 2026-12-22, after the
+  # reviewer accepted the cap alone ("thats all fine").
   origin: own
 solution-spec.connections.setup-creates-database:
   origin: own
@@ -461,11 +465,15 @@ requirements.deploy.only-intended-callers:
     - "not checked: package code; that Auth0's free plan includes every control"
   date: 2026-12-10
 requirements.deploy.stays-free:
-  # Asked: can OpenTofu, the public package, one-run setup and staying free be
-  # recorded as already yours? The question did not repeat the plan's wording.
+  # Asked on 2026-12-22, in the deployment setup's contract thread: accept
+  # Google's spend cap alone, though it isn't instant and bills what was used
+  # before it stops the service. Staying free was first recorded as hers on
+  # 2026-12-09 ("yes to those 4"). The list of what can still be billed is the
+  # planner's, from the setup's draft and Google's spend cap page:
+  # https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps
   origin: told
-  quote: yes to those 4
-  date: 2026-12-09
+  quote: thats all fine
+  date: 2026-12-22
 requirements.errors.codes-per-surface:
   # Said of the revision as the review page showed it: the lines on GraphQL's
   # declared errors and on MCP's refusals are new in it.

@@ -3,7 +3,7 @@
   "reviewer": "clara",
   "skill": "solution-planner",
   "scope": "framework-runtime",
-  "rated": "2026-12-16",
+  "rated": "2026-12-22",
   "items": {
     "solution-spec.components.pg-tenant-guard": {
       "factors": {
@@ -312,11 +312,11 @@
         "decided": {
           "value": "partly",
           "origin": "specialist",
-          "why": "Security decided the access, Auth0, login and token lines; the migration, key-table and grant lines are newer, and hosting and the cost stop go further"
+          "why": "Security decided access, Auth0, login and tokens, and D5 for a stop that no longer exists; the cap, migration and key-table lines are the planner's"
         },
         "uncertainty": {
           "value": "medium",
-          "why": "Doesn't say how the setup learns which table rights a service needs; the shared free-tier stop is still open too"
+          "why": "Doesn't say the cap's amount or who owns it when several services share a project; D5 now governs nothing, and table rights are open"
         },
         "impact": {
           "value": "high",
@@ -387,15 +387,15 @@
         "decided": {
           "value": "no",
           "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "why": "Record says own; the note says the reviewer accepted the cap alone, but the entry's wording is the planner's"
         },
         "uncertainty": {
-          "value": "medium",
-          "why": "Relies on a budget alert to stop spending, with no word on how late alerts arrive"
+          "value": "low",
+          "why": "Now names the spend cap, matching the vendor page as reported"
         },
         "impact": {
           "value": "medium",
-          "why": "Late alerts could let a bill through"
+          "why": "A wrong reliance could let a bill through, fixable in the setup"
         },
         "leverage": {
           "value": "medium",
@@ -403,9 +403,9 @@
         }
       },
       "specialist": null,
-      "level": "maybe",
+      "level": "skip",
       "route": "reviewer",
-      "step": 3
+      "step": 4
     },
     "solution-spec.connections.host-runs-operations": {
       "factors": {
@@ -1212,15 +1212,15 @@
         "decided": {
           "value": "no",
           "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "why": "Record says own; the note says the reviewer accepted the cap alone, but the wording is the planner's"
         },
         "uncertainty": {
-          "value": "medium",
-          "why": "Stopping on spent budget acts on a whole project and alerts lag; neither is addressed"
+          "value": "low",
+          "why": "Pausing at the cap replaces the budget-triggered stop, as the statement now says"
         },
         "impact": {
           "value": "medium",
-          "why": "May stop other services too, or stop late"
+          "why": "May pause other services in the project too, which the statement accepts"
         },
         "leverage": {
           "value": "medium",
@@ -1228,9 +1228,9 @@
         }
       },
       "specialist": null,
-      "level": "maybe",
+      "level": "skip",
       "route": "reviewer",
-      "step": 3
+      "step": 4
     },
     "solution-spec.connections.setup-creates-database": {
       "factors": {
@@ -2501,21 +2501,21 @@
         "decided": {
           "value": "partly",
           "origin": "told",
-          "quote": "yes to those 4",
-          "date": "2026-12-09",
-          "why": "Yes covers staying free; never whatever the traffic, stopping service and shared allowances are added"
+          "quote": "thats all fine",
+          "date": "2026-12-22",
+          "why": "She accepted the cap alone and its lag; the list of what it doesn't cover is the planner's, from the vendor page"
         },
         "uncertainty": {
           "value": "medium",
-          "why": "Promises never, but budget alerts lag, and nothing in the plan says how that gap is closed"
+          "why": "Still says it stops rather than charging while also saying it bills before acting, and never says what amount the cap is set to"
         },
         "impact": {
           "value": "high",
-          "why": "Spending money is ruled out in the stakes"
+          "why": "Spending money is ruled out in the stakes, apart from what a cap can't stop"
         },
         "leverage": {
           "value": "high",
-          "why": "Stopping service, and one service stopping the others, is functionality"
+          "why": "How much a flood may cost the owner is a product decision"
         }
       },
       "specialist": null,
