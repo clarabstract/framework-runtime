@@ -258,10 +258,11 @@ solution-spec.connections.setup-configures-auth0:
   origin: specialist
   specialist: security
   decision: >-
-    approved with conditions A1 to A9, which go in the contract; on 2026-12-14 A4 was replaced (RBAC off, no permissions claim, no Auth0 roles, default audience still empty) and A7 to A9 added (named scopes read back, consent skipping off by default, no Action changes scopes); on 2026-12-15 A10 to A14 added (one source for shared values, nothing unnamed in the token path, the installed stub is the reviewed one, one API per refresh token, the stub proven on the real tenant, with a manual sign-in by the owner), and A14 then corrected (the owner's sign-in is also repeated when the owner's internal user ID or the household ID changes, and the service's own token check must find the owner's user ID in both tokens); on 2026-12-23 A1 replaced and A5, A7, A13 and A14 added to, for the admin UI's app: only while the admin UI is on, it gets a grant for users only with the service's read and write scopes by name; it has no secret, no refresh token and no multi-resource refresh policy; its one callback and one logout address are the page's; and it is proven by hand on the page, a second login refused first and then the owner let in, again when the app or the declared roles change or the admin UI is turned on. The stub's rule that a refresh through that app is allowed is only a ceiling on what it tolerates. A2 to A4, A6 and A8 to A12 stand
+    approved with conditions A1 to A9, which go in the contract; on 2026-12-14 A4 was replaced (RBAC off, no permissions claim, no Auth0 roles, default audience still empty) and A7 to A9 added (named scopes read back, consent skipping off by default, no Action changes scopes); on 2026-12-15 A10 to A14 added (one source for shared values, nothing unnamed in the token path, the installed stub is the reviewed one, one API per refresh token, the stub proven on the real tenant, with a manual sign-in by the owner), and A14 then corrected (the owner's sign-in is also repeated when the owner's internal user ID or the household ID changes, and the service's own token check must find the owner's user ID in both tokens); on 2026-12-23 A1 replaced and A5, A7, A13 and A14 added to, for the admin UI's app: only while the admin UI is on, it gets a grant for users only with the service's read and write scopes by name; it has no secret, no refresh token and no multi-resource refresh policy; its one callback and one logout address are the page's; and it is proven by hand on the page, a second login refused first and then the owner let in, again when the app or the declared roles change or the admin UI is turned on; the same day, from the stub's contract review (auth0-membership-stub 6c22258), what the owner confirms under A14 became that their Auth0 user has no linked identity at all, not even one they control, in place of none they don't control. The stub's rule that a refresh through that app is allowed is only a ceiling on what it tolerates. A2 to A4, A6 and A8 to A12 stand
   why: >-
     Auth0's defaults let more apps get tokens than the plan intends; with RBAC on, the setup would also have to assign the owner's permissions; another Action, a linked account, a mistyped value or a refresh token for several APIs could put a stranger in the household or the household in another service's token, with no sign; a wrong but well-formed internal ID would sign the owner in as another internal user, which the script's check can't see; the page comes back through Auth0's own session, so a refresh token would only be a long-lived credential with every role in a browser
   checked:
+    - "2026-12-23: the stub's contract at auth0-membership-stub 6c22258, no linked identity"
     - "plan commit f24f4ea: the plan spec, requirement statements and ratings; conditions in C:/agents/data/review-bundles/framework-runtime-security-2/findings.md"
     - "2026-12-14: bundle C:/agents/data/review-bundles/framework-runtime-security-4"
     - https://auth0.com/docs/get-started/apis/enable-role-based-access-control-for-apis
@@ -521,6 +522,8 @@ requirements.deploy.stays-signed-in:
   # Asked for as "i dont want to have to re-authenticate every 30 days for every
   # service btw - eg media wishlist should just stay logged in for a long time"
   # (2026-12-22). The quote accepts the lengths then offered.
+  # The one click more is the reviewer's too: "both sound good" (2026-12-23), to
+  # "Is one extra click OK when Auth0 has forgotten your browser?"
   origin: told
   quote: for admin thats fine - for normal users, yeah a year ok
   date: 2026-12-22
@@ -623,7 +626,7 @@ requirements.memberships.fixed-household:
     specialist: security
     outcome: agrees
     why: >-
-      the reworded statement keeps what the quote fixed and adds the testable form of the missing contract; the clause that the role names are the stub's own changes if the reviewer decides otherwise; on 2026-12-22 also that every role only on the admin page is unambiguous with one owner login
+      the reworded statement keeps what the quote fixed and adds the testable form of the missing contract; the clause that the role names are the stub's own changes if the reviewer decides otherwise; on 2026-12-22 also that every role only on the admin page is unambiguous with one owner login; on 2026-12-23 it decided, in the stub's contract, that the owner's login is denied while the Auth0 user has any linked identity, since a login through one carries the owner's user ID, and that locking the owner out over a harmless link is accepted; the statement's wording of that is the planner's
     checked:
       - solution-spec.components.jwt-tenant-auth
       - solution-spec.components.auth0-membership-stub
@@ -636,8 +639,9 @@ requirements.memberships.fixed-household:
       - requirements.auth.roles-allowed
       - https://auth0.com/docs/secure/tokens/json-web-tokens/create-custom-claims
       - "2026-12-22: bundle framework-runtime-admin-ui-security-1: the plan before and after, and the requirement statements"
+      - "2026-12-23: the stub's contract at auth0-membership-stub 6c22258, denied: linked identity"
       - "not checked: anything on a real Auth0 tenant"
-    date: 2026-12-22
+    date: 2026-12-23
 requirements.responses.same-everywhere:
   # Said of the revision as the review page showed it, with its cases marked
   # reviewed: it no longer leaves out fields that take arguments.

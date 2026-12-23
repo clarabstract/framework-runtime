@@ -1187,7 +1187,7 @@
         "decided": {
           "value": "yes",
           "origin": "specialist",
-          "why": "Security decided it, with the 2026-12-23 admin UI app conditions; the reviewer had accepted that the manual check fits one-run setup"
+          "why": "Security decided it, the no-linked-identity condition included; the reviewer had accepted that the manual check fits one-run setup"
         },
         "uncertainty": {
           "value": "medium",
@@ -2788,19 +2788,19 @@
           "origin": "told",
           "quote": "the household goes only into tokens for the service the stub is installed for, with the same logins and the same chat and script roles",
           "date": "2026-12-03",
-          "why": "Quote covers service, logins and the two roles; every role on the admin page is added, which security agreed to"
+          "why": "Quote covers service, logins and roles; admin-page roles and refusal on a linked identity are added, both decided by security"
         },
         "uncertainty": {
           "value": "low",
-          "why": "The added clause matches the stub's decided entry; security agreed"
+          "why": "The refusal matches the stub's recorded security decisions; nothing was tried on a real Auth0 tenant"
         },
         "impact": {
           "value": "high",
-          "why": "Decides who gets into the household, and with which roles"
+          "why": "Decides who gets into the household and with which roles; even a harmless linked identity locks the owner out"
         },
         "leverage": {
           "value": "low",
-          "why": "Access; security agreed and decides alone"
+          "why": "Access, the lockout included; security decides alone and accepted it"
         }
       },
       "specialist": null,
@@ -3701,11 +3701,11 @@
           "origin": "told",
           "quote": "for admin thats fine - for normal users, yeah a year ok",
           "date": "2026-12-22",
-          "why": "Quote fixes a year for chat and accepts the admin page's length; how a sign-in can still be ended is added, and security agreed"
+          "why": "Reviewer accepted the chat year, the admin page's length and one extra click; how a sign-in can still be ended is added, security agreed"
         },
         "uncertainty": {
           "value": "low",
-          "why": "The added clauses are the conditions security set for a year-long sign-in; nothing was tried on a real Auth0 tenant"
+          "why": "The click is the reviewer's own answer; ending a sign-in follows security's conditions; nothing tried on a real Auth0 tenant"
         },
         "impact": {
           "value": "medium",
@@ -3713,7 +3713,7 @@
         },
         "leverage": {
           "value": "low",
-          "why": "The reviewer chose the lengths; ending a sign-in is security's, which agreed and decides alone"
+          "why": "The reviewer chose the lengths and the extra click; ending a sign-in is security's, which agreed and decides alone"
         }
       },
       "specialist": null,

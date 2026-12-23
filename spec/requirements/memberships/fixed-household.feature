@@ -6,13 +6,15 @@ gets it with the role CHAT, and that service's script credential
 gets it with the role SCRIPT; the two role names are the stub's own.
 Signed in on the service's admin page, the owner's login gets it with
 every role the service declares, and a sign-in anywhere else never
-does. Each of those tokens carries an internal user ID, never only the
-provider's own, and marks the household as the default tenant. The
-stub writes all of this under the claim names and in the shapes the
-service's token check reads, so the service sees the caller the stub
-meant. Any other login or credential, whatever email address it
-gives, and any token for another service, gets no household and no
-internal user ID.
+does. The owner's login is refused at that service while any other
+identity is linked to the owner's Auth0 user, even one of the owner's
+own, because the stub can't tell which of them signed in. Each of
+those tokens carries an internal user ID, never only the provider's
+own, and marks the household as the default tenant. The stub writes
+all of this under the claim names and in the shapes the service's
+token check reads, so the service sees the caller the stub meant. Any
+other login or credential, whatever email address it gives, and any
+token for another service, gets no household and no internal user ID.
 
 Example: the owner
 When the owner logs in for the service

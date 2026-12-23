@@ -3,7 +3,8 @@ Feature: deploy.stays-signed-in
 The owner signs in to a service once and isn't made to do it again
 more than once a year, however little a chat app is used in that
 year. Coming back to the admin page never takes more than choosing
-the account, while the browser is signed in to it. Signing in can
+the account, while the browser is signed in to it, and one click
+before that when Auth0 no longer remembers the browser. Signing in can
 still be ended: when the owner takes an app's access away, that app
 has to sign in again; and once an app and someone holding a copy of
 its sign-in have both used it, both have to.
