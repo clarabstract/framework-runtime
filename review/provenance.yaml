@@ -744,5 +744,34 @@ solution-spec.connections.page-signs-in:
     - "2026-12-22: bundle framework-runtime-admin-ui-security-1: the plan before and after, and the requirement statements"
     - "not checked: anything on a real Auth0 tenant"
   date: 2026-12-22
-notes.admin-links-as-ids:
+notes.label-every-entity:
   origin: own
+notes.linked-labels-looked-up:
+  origin: own
+requirements.author.entity-label:
+  # Overruling the note that a label is a guess. The reviewer offered a template,
+  # a marked property or a render function; the template alone, and refusing to
+  # start without one, are the planner's.
+  origin: told
+  quote: require each entity have a way to label itself - template string from properties for example
+  date: 2026-12-23
+requirements.admin.records-by-label:
+  origin: built-on
+  on: requirements.author.entity-label
+  added: the page uses the label everywhere, finds a linked record's through the service's own query, and falls back to the ID
+solution-spec.components.spec-component:
+  origin: own
+solution-spec.connections.runner-reads-entity-specs:
+  origin: own
+requirements.admin.forms-like-graphql:
+  # The layout as code, with parentheses and braces, that it covers what comes
+  # back too, and that nobody writes GraphQL are the planner's.
+  origin: told
+  quote: visually the generated forms should roughly resemble graphql command/query schemas since that's what they map 1:1 to
+  date: 2026-12-23
+solution-spec.constraints.admin-ui-in-react:
+  # The conventions are the reviewer's standing ones for React state. IndexedDB
+  # is left out, since the page keeps nothing there.
+  origin: told
+  quote: the admin should be 100% react with the state management conventions I mentioned elsewhwe already
+  date: 2026-12-23

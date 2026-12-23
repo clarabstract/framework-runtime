@@ -80,6 +80,17 @@ answers:
       maybe even a react rendering function for rich rendering with
       icons. I can see that being useful in all sorts of places, error
       rendering among other things
+    outcome: Changed. Every entity spec must now give a label, a template
+      over the record's properties, and a service without one doesn't
+      start. The page uses it wherever it names a record. For a linked
+      record it runs the service's own query that finds it by ID, and
+      shows the ID if there is none. The runner hands the label out as
+      plain data, so error messages can use it later; nothing in this
+      plan does yet. I left out React rendering functions, because
+      they'd be code written for one service. See
+      {requirements.author.entity-label} and
+      {requirements.admin.records-by-label}.
+    resolved: 2026-12-23T10:33:35.808Z
   - note: admin-one-login
     verdict: accept
   - note: admin-two-packages
@@ -88,3 +99,6 @@ answers:
     verdict: accept
     comment: And suffice to say the admin should be 100% react with the
       state management conventions I mentioned elsewhwe already.
+    outcome: "Added as a constraint, with your conventions for each kind
+      of state: {solution-spec.constraints.admin-ui-in-react}."
+    resolved: 2026-12-23T10:30:36.771Z

@@ -3,7 +3,7 @@
   "reviewer": "clara",
   "skill": "solution-planner",
   "scope": "framework-runtime",
-  "rated": "2026-12-22",
+  "rated": "2026-12-23",
   "items": {
     "solution-spec.components.pg-tenant-guard": {
       "factors": {
@@ -60,19 +60,19 @@
         "decided": {
           "value": "partly",
           "origin": "specialist",
-          "why": "Security decided the wall check and page cap, the reviewer the shape and page size; the new entity-spec data and the rest go beyond both"
+          "why": "Security decided the wall check and page cap; labels, their startup refusals and the entity-spec data go beyond both"
         },
         "uncertainty": {
           "value": "medium",
-          "why": "No source for how schema parts are tied to entity-spec properties and lifecycles; the lock test is still unrun"
+          "why": "No source for how schema parts are tied to entity-spec properties and lifecycles, or how a label is checked against them"
         },
         "impact": {
           "value": "high",
-          "why": "Holds the startup wall check and the execution path every surface uses"
+          "why": "Holds the startup checks and the execution path every surface uses"
         },
         "leverage": {
           "value": "medium",
-          "why": "Security settles the wall check; the many jobs in one library, now with entity specs, are an architecture point"
+          "why": "Security settles the wall check; the label behaviour is asked in its requirement"
         }
       },
       "specialist": null,
@@ -1595,11 +1595,11 @@
         },
         "uncertainty": {
           "value": "low",
-          "why": "Built in this order so far; the admin UI is added last"
+          "why": "The label format has to come before the page that uses it"
         },
         "impact": {
           "value": "low",
-          "why": "Only the last step is left"
+          "why": "Only the last steps are left"
         },
         "leverage": {
           "value": "high",
@@ -1620,7 +1620,7 @@
         },
         "uncertainty": {
           "value": "low",
-          "why": "Matches the problem statement"
+          "why": "Adding labels follows from requiring one of every entity"
         },
         "impact": {
           "value": "low",
@@ -3348,19 +3348,19 @@
         "decided": {
           "value": "partly",
           "origin": "specialist",
-          "why": "Security upheld what is served with and without a token; the description's form, record arguments, lifecycle rules and labels go further"
+          "why": "Security upheld what is served with and without a token; labels, the by-ID query, document text and field order go further"
         },
         "uncertainty": {
           "value": "medium",
-          "why": "The record label is a stated guess, and nothing says how an operation's record argument is found"
+          "why": "Nothing says how the query that finds a record by ID is recognised from a schema"
         },
         "impact": {
           "value": "medium",
-          "why": "A new library's contract, now with the description's form; only the page depends on it so far"
+          "why": "A new library's contract for the description; only the page depends on it so far"
         },
         "leverage": {
           "value": "medium",
-          "why": "Access is security's; the split is asked in a note and the record behaviour in its requirement"
+          "why": "Access is security's; labels and form layout are asked in their requirements"
         }
       },
       "specialist": null,
@@ -3373,11 +3373,11 @@
         "decided": {
           "value": "partly",
           "origin": "specialist",
-          "why": "Security upheld where the token lives and when the page may sign back in; the screens and forms it owns go further"
+          "why": "Security upheld where the token lives and sign-in behaviour; the screens, form layout and labels go further"
         },
         "uncertainty": {
           "value": "low",
-          "why": "The screens follow the admin requirements one to one, and it no longer owns a data format"
+          "why": "Restates the admin requirements; the open choices are rated there"
         },
         "impact": {
           "value": "medium",
@@ -3695,31 +3695,6 @@
       "route": "reviewer",
       "step": 1
     },
-    "notes.admin-links-as-ids": {
-      "factors": {
-        "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
-        },
-        "uncertainty": {
-          "value": "medium",
-          "why": "The record label is an unspecified guess, and the entity-spec change that would fix it is left undecided"
-        },
-        "impact": {
-          "value": "low",
-          "why": "Display only, and the first service has no links"
-        },
-        "leverage": {
-          "value": "high",
-          "why": "Usability of the page, the reviewer's"
-        }
-      },
-      "specialist": null,
-      "level": "review",
-      "route": "reviewer",
-      "step": 3
-    },
     "requirements.deploy.stays-signed-in": {
       "factors": {
         "decided": {
@@ -3796,6 +3771,213 @@
       "level": "skip",
       "route": "reviewer",
       "step": 4
+    },
+    "requirements.author.entity-label": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "told",
+          "quote": "require each entity have a way to label itself - template string from properties for example",
+          "date": "2026-12-23",
+          "why": "The required template is the reviewer's; refusing to start and the check against what the schema returns are added"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "Doesn't say which returned type must carry a label's properties; own properties only may leave a linking record hard to label"
+        },
+        "impact": {
+          "value": "high",
+          "why": "Entity spec format and startup rule; breaks every existing entity spec"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "What every service author must write and what people see"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 3
+    },
+    "requirements.admin.records-by-label": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "built-on",
+          "on": "requirements.author.entity-label",
+          "why": "The label is asked for; using it everywhere, the linked lookup and the ID fallback are added"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows from the label rule with an ID fallback; the lookup choice is asked in its note"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "What people see across the page; easy to change within it"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Usability, the reviewer's"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 4
+    },
+    "requirements.admin.forms-like-graphql": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "told",
+          "quote": "visually the generated forms should roughly resemble graphql command/query schemas since that's what they map 1:1 to",
+          "date": "2026-12-23",
+          "why": "The resemblance is asked for; code-style layout, results in braces, unchanged names and no typed GraphQL are added"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "'Roughly resemble' and 'schemas' were read as literal operation code with raw names; a looser or type-definition look also fits"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Shapes every screen of the page, though only the page"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Look and usability, the reviewer's"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 3
+    },
+    "solution-spec.components.spec-component": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Carries the label requirement into the format; the written form is left to its contract stage"
+        },
+        "impact": {
+          "value": "high",
+          "why": "A breaking change to the entity spec format that other packages and skills read"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "General architecture, but the label choice is asked in its requirement and note"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.connections.runner-reads-entity-specs": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "The runner already reads entity specs; this records the dependency on their format"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Names a dependency and adds no behaviour"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "An architecture point carried by the two components' entries"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.constraints.admin-ui-in-react": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "told",
+          "quote": "the admin should be 100% react with the state management conventions I mentioned elsewhwe already",
+          "date": "2026-12-23",
+          "why": "All React with the reviewer's standing state conventions, which the list follows; the token rule was settled by security"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Matches the standing conventions"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Sets how the page's code is built"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "React UI, the reviewer's specialty"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "notes.label-every-entity": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "A template only, though the reviewer also floated a React rendering function"
+        },
+        "impact": {
+          "value": "high",
+          "why": "Settles the entity spec format and breaks every existing spec"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Product design and architecture, the reviewer's"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 3
+    },
+    "notes.linked-labels-looked-up": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "Labels sent with links is a sound alternative, and the cost of a query per link on long lists is not weighed"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Choosing the other way changes every surface's responses"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Usability and API shape, the reviewer's"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 3
     }
   }
 }
