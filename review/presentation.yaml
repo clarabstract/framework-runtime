@@ -1,9 +1,10 @@
 summary: >
   A service author writes a GraphQL schema, entity specs, one handler per
-  operation and the SQL for its tables. Eleven libraries turn that into a running service: a host
+  operation and the SQL for its tables. Twelve libraries turn that into a running service: a host
   that only routes, a command runner that puts every operation in one
   tenant-scoped Postgres transaction, a token check, and one package per
-  surface, GraphQL's included. The first build is proven by running
+  surface, GraphQL's included. Every service also gets an admin page
+  drawn from the same schema and specs. The first build is proven by running
   media-wishlist-service on it.
 
 story:
@@ -85,8 +86,9 @@ story:
               - solution-spec.components.rest-surface
               - solution-spec.components.jsonrpc-surface
         caption: >
-          Eleven libraries, the Auth0 membership stub and two external
-          services. Every surface makes the same call into the runner and
+          The libraries every call goes through, the Auth0 membership
+          stub and two external services. The admin UI has a section of
+          its own. Every surface makes the same call into the runner and
           checks the token itself. The handlers are the only logic a
           service author writes.
 
@@ -262,6 +264,74 @@ story:
           - requirements.limits.request-body
       - block: constraints
 
+  - title: The admin UI
+    key: admin-ui
+    text: >
+      A page at the service's own address, drawn from what the schema
+      and entity specs already say: a screen per query, a form per
+      mutation, and on each record the operations that act on it. What
+      they don't cover is getting in, so the shared packages gain a page
+      served without a token and a sign-in app of its own.
+    blocks:
+      - block: map
+        layers:
+          - [{item: person, span: 3}]
+          - [{item: solution-spec.components.service-surfaces-host, span: 2}, ~]
+          - [~, solution-spec.components.graphql-admin-ui,
+             solution-spec.components.auth0-membership-stub]
+          - [solution-spec.components.admin-ui-surface,
+             solution-spec.components.graphql-surface,
+             solution-spec.components.auth0]
+          - [{item: solution-spec.components.graphql-command-runner, span: 2}, ~]
+        subtitles:
+          solution-spec.components.graphql-admin-ui: the page, in the browser
+          solution-spec.components.admin-ui-surface: serves the page and its description
+          solution-spec.components.graphql-surface: registered documents only
+          solution-spec.components.auth0-membership-stub: every role, this app only
+        labels:
+          solution-spec.connections.page-runs-operations: runs by ID
+          solution-spec.connections.page-signs-in: signs in
+          solution-spec.connections.admin-ui-reads-service: schema and specs
+        arrows:
+          - {from: person, to: solution-spec.components.graphql-admin-ui,
+             label: uses}
+        caption: >
+          The page is an ordinary GraphQL caller. It has no way in that
+          another client lacks.
+      - block: flow
+        steps:
+          - {from: person, to: solution-spec.components.admin-ui-surface,
+             label: opens the page, with no token}
+          - {from: person, to: solution-spec.components.auth0,
+             label: signs in through the admin UI's own app}
+          - {from: solution-spec.components.auth0-membership-stub,
+             to: solution-spec.components.auth0,
+             label: adds every role the service declares}
+          - {from: solution-spec.components.graphql-admin-ui,
+             to: solution-spec.components.admin-ui-surface,
+             label: asks for the description, with the token}
+          - {from: solution-spec.components.admin-ui-surface,
+             to: solution-spec.components.graphql-command-runner,
+             label: "reads operations, entities and lifecycles"}
+          - {from: solution-spec.components.graphql-admin-ui,
+             to: solution-spec.components.graphql-surface,
+             label: "runs an operation's registered document"}
+        caption: Opening the page and running one operation.
+      - block: components
+        items:
+          - solution-spec.components.admin-ui-surface
+          - solution-spec.components.graphql-admin-ui
+      - block: requirements
+        items:
+          - requirements.admin.generated-from-contract
+          - requirements.admin.actions-on-records
+          - requirements.admin.no-unmeant-change
+          - requirements.admin.sign-in-not-borrowed
+          - requirements.auth.valid-token
+          - requirements.graphql.registered-documents-only
+          - requirements.memberships.fixed-household
+          - requirements.deploy.only-intended-callers
+
   - title: Putting a service online
     key: deployment-setup
     text: >
@@ -311,6 +381,7 @@ story:
           - requirements.deploy.only-intended-callers
           - requirements.deploy.no-credential-kept
           - requirements.deploy.stays-free
+          - requirements.deploy.stays-signed-in
       - block: constraints
         items:
           - solution-spec.constraints.hosting
@@ -359,9 +430,23 @@ story:
               - solution-spec.components.service-surfaces-host
               - solution-spec.components.service-deployment-setup
             text: >
-              Not built. The runner and the host first gain a direct
+              Built. The runner and the host first gained a direct
               connection for the startup check and a description of a
               service.
+          - title: The admin UI
+            components:
+              - solution-spec.components.graphql-command-runner
+              - solution-spec.components.admin-ui-surface
+              - solution-spec.components.graphql-admin-ui
+              - solution-spec.components.service-surfaces-host
+              - solution-spec.components.auth0-membership-stub
+              - solution-spec.components.service-deployment-setup
+            text: >
+              Not built. The runner's new data comes first, then what
+              describes the service and the page that draws it, then
+              the host, the stub and the setup. The page gets a UI spec
+              for you to approve first: its screens, what you can do on
+              each and what happens on failure, not its looks.
       - block: no-gos
 
   - title: What needs your decision
@@ -370,6 +455,16 @@ story:
         remaining: true
 
 notes:
+  - key: admin-links-as-ids
+    kind: left-out
+    on: requirements.admin.actions-on-records
+    text: >
+      A linked record shows as its bare ID, because links are IDs on
+      every surface, and a record's label is a guess, because an entity
+      spec names it only in prose. With no name to show, it shows the ID.
+      The wishlist has no links, so it
+      won't show there. A label field in the entity spec format would
+      fix the second; that is a change to spec-component.
   - key: no-sql-generation
     kind: left-out
     on: solution-spec.no-gos.schema-generation

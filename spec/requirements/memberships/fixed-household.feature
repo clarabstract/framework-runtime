@@ -4,7 +4,9 @@ Until the membership store exists, tokens for the service the stub
 is installed for carry one fixed household. The owner's own login
 gets it with the role CHAT, and that service's script credential
 gets it with the role SCRIPT; the two role names are the stub's own.
-Each of those two tokens carries an internal user ID, never only the
+Signed in on the service's admin page, the owner's login gets it with
+every role the service declares, and a sign-in anywhere else never
+does. Each of those tokens carries an internal user ID, never only the
 provider's own, and marks the household as the default tenant. The
 stub writes all of this under the claim names and in the shapes the
 service's token check reads, so the service sees the caller the stub
@@ -29,6 +31,17 @@ Then the token lists the household with the SCRIPT role only
 And it marks the household as the default
 And it carries the script's internal user ID
 
+Example: the owner on the admin page
+Given a service that declares the roles CHAT, SCRIPT and AUDITOR
+When the owner signs in on the service's admin page
+Then the token lists the household with all three roles
+And it carries the owner's internal user ID
+
+Example: the admin page doesn't widen the chat app
+Given the owner is signed in on the service's admin page
+When the owner logs in for the service through the chat app
+Then the token lists the household with the CHAT role only
+
 Scenario Outline: nobody else gets the household
 When <who> gets a token for the service
 Then the token lists no household
@@ -40,6 +53,7 @@ Examples:
 | someone else logging in with their own account        |
 | someone signing up another way with the owner's email |
 | another client credential allowed the service         |
+| someone else signing in on the service's admin page   |
 
 Example: other services
 When the owner gets a token for a service the stub isn't installed for

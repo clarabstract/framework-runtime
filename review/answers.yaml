@@ -72,3 +72,19 @@ answers:
     outcome: No plan change. The tests are written with the deployment
       setup build.
     resolved: 2026-12-10T17:17:31.163Z
+  - note: admin-links-as-ids
+    verdict: overrule
+    comment: If the limiting factor is rendering an entity then require
+      each entity have a way to label itself - template string from
+      properties for example, or marking a property as the label, or
+      maybe even a react rendering function for rich rendering with
+      icons. I can see that being useful in all sorts of places, error
+      rendering among other things
+  - note: admin-one-login
+    verdict: accept
+  - note: admin-two-packages
+    verdict: accept
+  - note: admin-needs-graphql
+    verdict: accept
+    comment: And suffice to say the admin should be 100% react with the
+      state management conventions I mentioned elsewhwe already.

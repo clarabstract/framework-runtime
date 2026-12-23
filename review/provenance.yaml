@@ -744,11 +744,5 @@ solution-spec.connections.page-signs-in:
     - "2026-12-22: bundle framework-runtime-admin-ui-security-1: the plan before and after, and the requirement statements"
     - "not checked: anything on a real Auth0 tenant"
   date: 2026-12-22
-notes.admin-one-login:
-  origin: own
-notes.admin-two-packages:
-  origin: own
-notes.admin-needs-graphql:
-  origin: own
 notes.admin-links-as-ids:
   origin: own

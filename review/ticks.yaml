@@ -56,3 +56,6 @@ ticks:
   - on: requirements.responses.unsupported-shapes-refused
     cases: reviewed
     reviewed-hash: oANvJ0aAOgcjB3ni
+  - on: requirements.admin.actions-on-records
+    cases: reviewed
+    reviewed-hash: OwWfLmgqusbXICzp

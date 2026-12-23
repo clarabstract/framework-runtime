@@ -6,18 +6,19 @@ an operation or learn anything from the service, on any surface. The
 token travels as a bearer token in the Authorization header and
 nowhere else. A request without a valid one is refused as
 unauthenticated, in its surface's own form, the same whether or not
-what it names exists; only the login discovery document is served
-without one. Nobody gets a token accepted by forging it, by
-borrowing one meant for another issuer or another service, by
-pointing the service at keys of their own, or by making one that
-never lapses, and a key its issuer withdraws stops working soon
-after. A service can't end up trusting development keys by accident:
-unless it is explicitly started for development or testing, it is in
-production. When the service can't tell whether a token is good,
-because its issuer can't be reached or its key may be new, the call
-fails as an internal error and not as unauthenticated, so the caller
-retries and doesn't log in again; and a caller can't make the
-service pester an issuer for keys.
+what it names exists. Only two things are served without one: the
+login discovery document, and the admin page's own files with where
+and how to sign in, which say nothing else about the service. Nobody
+gets a token accepted by forging it, by borrowing one meant for
+another issuer or another service, by pointing the service at keys of
+their own, or by making one that never lapses, and a key its issuer
+withdraws stops working soon after. A service can't end up trusting
+development keys by accident: unless it is explicitly started for
+development or testing, it is in production. When the service can't
+tell whether a token is good, because its issuer can't be reached or
+its key may be new, the call fails as an internal error and not as
+unauthenticated, so the caller retries and doesn't log in again; and
+a caller can't make the service pester an issuer for keys.
 
 Scenario Outline: bad tokens are refused
 When a caller calls an operation over GraphQL with <token>
@@ -67,6 +68,17 @@ Examples:
 | a GET to a REST route that names no operation   |
 | a call to a Connect method that doesn't exist   |
 | a CORS preflight for the GraphQL endpoint       |
+
+Example: the admin page opens without a token
+Given a service that keeps a wishlist, with its admin page on
+When a caller with no token opens the page
+Then it loads and offers sign-in
+And asking it what operations there are is refused as unauthenticated
+
+Example: the admin page gives nothing away
+Given two services with different schemas and their admin pages on
+When a caller with no token reads the files of both pages
+Then they differ only in where and how to sign in
 
 Example: two issuers during a provider switch
 Given the trusted list holds issuers X and Y

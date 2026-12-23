@@ -129,6 +129,9 @@ components:
       - refusing a document too large or too deep to check
       - a service's schema and operations, with no database and no way
         to run one
+      - each entity's properties and lifecycles, as plain data from
+        its entity spec, and which of them each type, field, enum
+        value and operation in the schema refers to
       - when an empty result means not found
       - refusing response shapes not every surface can carry
       - the table of each outcome's code on each surface
@@ -171,6 +174,8 @@ components:
       - requirements.tenancy.unguarded-table-refused
       - requirements.tenancy.privileged-login-refused
       - requirements.deploy.one-run-from-code
+      - requirements.admin.generated-from-contract
+      - requirements.admin.actions-on-records
     why-separate: >
       Every surface depends on it and none of their protocols does,
       so it changes at its own rate and is tested without HTTP
@@ -193,12 +198,19 @@ components:
       - hiding the details of failures outside an operation
       - keeping callers' tokens out of the log
       - the login discovery document, at the address the settings give
-      - switching a surface off for one service
+      - switching a surface or the admin UI off for one service
+      - leaving the admin UI off wherever GraphQL is off
+      - refusing to start in production when the admin UI is on and
+        its sign-in app isn't set
+      - registering each operation's generated document with GraphQL
+        while the admin UI is on
+      - handing the page's built files to what serves them
       - opening the direct database connection the startup wall check
         runs on
       - refusing to start when that connection isn't set
-      - describing a service's name, scopes, roles and settings
-        without starting it or being able to run an operation
+      - describing a service's name, scopes, roles, settings and
+        whether its admin UI is on, without starting it or being able
+        to run an operation
     does-not:
       - run operations itself
       - serve any surface itself
@@ -213,6 +225,8 @@ components:
       - requirements.tenancy.unguarded-table-refused
       - requirements.tenancy.privileged-login-refused
       - requirements.deploy.one-run-from-code
+      - requirements.graphql.registered-documents-only
+      - requirements.admin.generated-from-contract
     why-separate: >
       It is the only piece that knows every surface and the process,
       and it changes with the deployment rather than with any one
@@ -374,6 +388,79 @@ components:
     why-separate: >
       A different protocol with rules of its own on batches, and no
       dependency on any other adapter
+  admin-ui-surface:
+    kind: library
+    action: build
+    purpose: >
+      Serves the admin UI for one service
+    owns:
+      - serving the page's files, which the host hands it, to anyone
+        without a token
+      - which issuer and app the page signs in with, and whether it
+        may take a token by hand
+      - checking the token before reading a request's body
+      - the description of the service the page draws, its form
+        included, given only to a caller with a valid token
+      - leaving out of it each operation the caller's roles and scopes
+        don't allow
+      - which argument of an operation says which record it acts on
+      - the ID each generated document is registered under, which no
+        document of the service's own can have
+      - which operations a record's lifecycle state allows
+      - which property a record is labelled by, guessed from its
+        entity spec
+      - the headers that keep other sites and foreign scripts out of
+        the page
+    does-not:
+      - run operations
+      - verify tokens itself
+      - draw anything
+      - add an operation, or a field to one, for the page's sake
+    requirements:
+      - requirements.admin.generated-from-contract
+      - requirements.admin.actions-on-records
+      - requirements.admin.sign-in-not-borrowed
+      - requirements.auth.valid-token
+      - requirements.auth.refused-before-body
+    why-separate: >
+      A different trust boundary: it runs in the service and decides
+      what a caller is told, while the page runs in a browser. It can
+      be tested without one.
+  graphql-admin-ui:
+    kind: ui
+    action: build
+    purpose: >
+      Lets a signed-in person run a service's operations by hand
+    owns:
+      - a screen for each query, with its arguments and results
+      - a form for each mutation
+      - offering an operation on the record it acts on, filled in
+      - asking before an operation that destroys
+      - one idempotency key per submission, kept for its retries
+      - showing why a call was refused, and keeping what was typed
+      - signing the person in and out, and back in without asking when
+        the issuer allows it, but never by itself after they signed
+        out
+      - keeping the token in the page's memory and nowhere else
+      - showing stored values as plain text
+      - picking the tenant when the token lists several
+      - taking a token by hand in place of sign-in, in development and
+        test mode only
+    does-not:
+      - decide what a caller may do
+      - hold anything about one service in its files
+      - take code or layout written for one service
+      - fill in a query, search or edit the service doesn't declare
+    requirements:
+      - requirements.admin.generated-from-contract
+      - requirements.admin.actions-on-records
+      - requirements.admin.no-unmeant-change
+      - requirements.admin.sign-in-not-borrowed
+      - requirements.deploy.stays-signed-in
+    why-separate: >
+      A different rate of change: it is a React app that changes with
+      how people use it, and it never decides what a caller may be
+      told
   node-http-refusal:
     kind: library
     action: build
@@ -395,8 +482,8 @@ components:
       - requirements.auth.refused-before-body
       - requirements.limits.request-body
     why-separate: >
-      The host and all five surfaces need the same connection
-      handling, and it names no framework nouns
+      The host and every surface need the same connection handling,
+      and it names no framework nouns
   graphql-input-json-schema:
     kind: library
     action: build
@@ -423,7 +510,9 @@ components:
     owns:
       - the fixed user ID for each known login
       - the fixed household
-      - the names of the two roles it gives, CHAT and SCRIPT
+      - the names of the two roles it gives by itself, CHAT and SCRIPT
+      - every role the service declares, for the owner's login through
+        the admin UI's app and no other
       - the household as each token's default tenant
       - leaving every other login's token without user or household
     does-not:
@@ -447,6 +536,17 @@ components:
       - an optional custom domain, fixed before the first run
       - the service's API and scopes in Auth0
       - the owner's app, the script's app and what each may call
+      - the admin UI's app, while the service has it on, which returns
+        only to the service's address
+      - telling the stub which app that is and which roles the service
+        declares
+      - the one Google account the service's settings name as the
+        owner's login, for the chat app and the admin UI's app alike
+      - how long a sign-in lasts, up to a year, and that using a copy
+        of it ends it
+      - the Auth0 tenant's Google sign-in, on Google client keys the
+        owner hands it, open only to the apps the owner signs in
+        through
       - tokens for the service only to apps the setup has granted it,
         each with only the scopes meant for that app
       - installing the membership stub's Actions for the service
@@ -487,8 +587,8 @@ components:
       - issue tokens
       - store memberships
       - give a service roles the membership stub doesn't give
-      - create the Auth0 tenant, the Google Cloud project, the Neon
-        account or the credentials it runs with
+      - create the Auth0 tenant, the Google Cloud project, the Google
+        client, the Neon account or the credentials it runs with
       - build the service's image
     requirements:
       - requirements.deploy.one-run-from-code
@@ -496,6 +596,7 @@ components:
       - requirements.deploy.only-intended-callers
       - requirements.deploy.no-credential-kept
       - requirements.deploy.stays-free
+      - requirements.deploy.stays-signed-in
     why-separate: >
       A different rate of change: it follows three vendors' APIs and
       pricing, not the runtime, and nothing in a running service
@@ -509,6 +610,7 @@ components:
       - signed access tokens per service audience
       - published signing keys
       - client-credential tokens for scripts
+      - signing a person in from a page in their browser
       - running the stub's code when it issues a token
       - a management API that sets up APIs, apps, grants and Actions
     replace-with: >
@@ -594,6 +696,61 @@ connections:
     to: components.jsonrpc-surface
     uses: [handle a JSON-RPC request]
     contract-owner: components.jsonrpc-surface
+  host-mounts-admin-ui:
+    from: components.service-surfaces-host
+    to: components.admin-ui-surface
+    uses:
+      - handle a request for the page or its description
+      - get the generated documents to register, each with its ID
+    contract-owner: components.admin-ui-surface
+  admin-ui-reads-service:
+    from: components.admin-ui-surface
+    to: components.graphql-command-runner
+    uses:
+      - describe a service's operations, roles and scopes
+      - get each operation's generated response document
+      - get each entity's properties and lifecycles, and what in the
+        schema refers to them
+    contract-owner: components.graphql-command-runner
+  admin-ui-authenticates:
+    from: components.admin-ui-surface
+    to: components.jwt-tenant-auth
+    uses:
+      - authenticate a request's headers
+      - get the tenants the token lists
+    contract-owner: components.jwt-tenant-auth
+  admin-ui-refuses:
+    from: components.admin-ui-surface
+    to: components.node-http-refusal
+    uses: [refuse and close]
+    contract-owner: components.node-http-refusal
+  admin-ui-describes-inputs:
+    from: components.admin-ui-surface
+    to: components.graphql-input-json-schema
+    uses: [describe an operation's arguments]
+    contract-owner: components.graphql-input-json-schema
+  host-provides-page:
+    from: components.service-surfaces-host
+    to: components.graphql-admin-ui
+    uses: [the page's built files]
+    contract-owner: components.graphql-admin-ui
+  page-reads-description:
+    from: components.graphql-admin-ui
+    to: components.admin-ui-surface
+    uses:
+      - where and how to sign in
+      - the description of the service
+    contract-owner: components.admin-ui-surface
+  page-runs-operations:
+    from: components.graphql-admin-ui
+    to: components.graphql-surface
+    uses: [run a registered document by its ID]
+    contract-owner: components.graphql-surface
+  page-signs-in:
+    from: components.graphql-admin-ui
+    to: components.auth0
+    uses: [sign a person in and get a token for the service]
+    contract-owner: components.auth0
   graphql-runs-operations:
     from: components.graphql-surface
     to: components.graphql-command-runner
@@ -748,6 +905,7 @@ connections:
       - the stub's code
       - the secrets it reads
       - the roles it gives
+      - the admin UI's app and the declared roles it is told
       - the stub's installation rules
     contract-owner: components.auth0-membership-stub
   setup-configures-auth0:
@@ -811,13 +969,15 @@ constraints:
       of them.
   every-surface-on:
     statement: >
-      Every service serves GraphQL, MCP, REST, JSON-RPC and Connect
-      by default, with a per-service switch to turn one off
+      Every service serves GraphQL, MCP, REST, JSON-RPC, Connect and
+      the admin UI by default, with a per-service switch to turn one
+      off
   one-execution-path:
     statement: >
       Every surface runs a GraphQL document through one in-process
       execute against the same schema. No adapter calls resolvers
-      directly or the GraphQL endpoint over HTTP.
+      directly or the GraphQL endpoint over HTTP. The admin UI's page
+      runs in a browser, so it calls GraphQL like any other client.
   chosen-libraries:
     statement: >
       GraphQL Yoga 6 serves GraphQL. The official MCP TypeScript SDK
@@ -883,7 +1043,9 @@ constraints:
       then idempotency keys in the runner; then the input JSON Schema
       converter; then MCP, REST, JSON-RPC and Connect side by side,
       with the membership stub; then the shared refusal library and
-      every surface mounted in the host; then the deployment setup
+      every surface mounted in the host; then the deployment setup;
+      then the admin UI, with what the runner, the host, the stub and
+      the setup gain for it
   first-service:
     statement: >
       The first service to run on it is media-wishlist-service, from
@@ -907,8 +1069,10 @@ constraints:
       tenant or account
 
 no-gos:
-  generated-ui:
-    statement: The generated admin UI and the UI kit
+  ui-kit:
+    statement: >
+      The kit of parts for product UIs. The admin UI is for running a
+      service's operations by hand, not a product's own UI.
   events:
     statement: Emitting or consuming domain events
   compose-layer:
