@@ -269,8 +269,9 @@ story:
     text: >
       A page at the service's own address, drawn from what the schema
       and entity specs already say: a screen per query, a form per
-      mutation, and on each record the operations that act on it. What
-      they don't cover is getting in, so the shared packages gain a page
+      mutation, each with the structure of the GraphQL it runs, and on
+      each record its label and the operations that act on it. What they
+      don't cover is getting in, so the shared packages gain a page
       served without a token and a sign-in app of its own.
     blocks:
       - block: map
@@ -321,10 +322,14 @@ story:
         items:
           - solution-spec.components.admin-ui-surface
           - solution-spec.components.graphql-admin-ui
+          - solution-spec.components.spec-component
       - block: requirements
         items:
+          - requirements.author.entity-label
           - requirements.admin.generated-from-contract
           - requirements.admin.actions-on-records
+          - requirements.admin.records-by-label
+          - requirements.admin.forms-like-graphql
           - requirements.admin.no-unmeant-change
           - requirements.admin.sign-in-not-borrowed
           - requirements.auth.valid-token
@@ -435,6 +440,7 @@ story:
               service.
           - title: The admin UI
             components:
+              - solution-spec.components.spec-component
               - solution-spec.components.graphql-command-runner
               - solution-spec.components.admin-ui-surface
               - solution-spec.components.graphql-admin-ui
@@ -442,7 +448,8 @@ story:
               - solution-spec.components.auth0-membership-stub
               - solution-spec.components.service-deployment-setup
             text: >
-              Not built. The runner's new data comes first, then what
+              Not built. The label in the entity spec format comes
+              first, then the runner's new data, then what
               describes the service and the page that draws it, then
               the host, the stub and the setup. The page gets a UI spec
               for you to approve first: its screens, what you can do on
@@ -455,16 +462,6 @@ story:
         remaining: true
 
 notes:
-  - key: admin-links-as-ids
-    kind: left-out
-    on: requirements.admin.actions-on-records
-    text: >
-      A linked record shows as its bare ID, because links are IDs on
-      every surface, and a record's label is a guess, because an entity
-      spec names it only in prose. With no name to show, it shows the ID.
-      The wishlist has no links, so it
-      won't show there. A label field in the entity spec format would
-      fix the second; that is a change to spec-component.
   - key: no-sql-generation
     kind: left-out
     on: solution-spec.no-gos.schema-generation

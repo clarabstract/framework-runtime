@@ -11,6 +11,9 @@ ticks:
   - on: requirements.deploy.stays-free
     cases: reviewed
     reviewed-hash: kzREQIOuu13FvLiw
+  - on: requirements.admin.forms-like-graphql
+    cases: reviewed
+    reviewed-hash: 9srcXH2jRZN8AyiR
   - on: requirements.tenancy.caller-in-transaction
     cases: reviewed
     reviewed-hash: F6of5cAn7v-9DNUo
@@ -59,3 +62,6 @@ ticks:
   - on: requirements.admin.actions-on-records
     cases: reviewed
     reviewed-hash: OwWfLmgqusbXICzp
+  - on: requirements.author.entity-label
+    cases: reviewed
+    reviewed-hash: bbsOwvpUxRABUx8Q

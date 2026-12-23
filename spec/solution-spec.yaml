@@ -129,9 +129,11 @@ components:
       - refusing a document too large or too deep to check
       - a service's schema and operations, with no database and no way
         to run one
-      - each entity's properties and lifecycles, as plain data from
-        its entity spec, and which of them each type, field, enum
+      - each entity's properties, lifecycles and label, as plain data
+        from its entity spec, and which of them each type, field, enum
         value and operation in the schema refers to
+      - refusing a service with an entity that has no label, or one
+        the schema returns too little to fill in
       - when an empty result means not found
       - refusing response shapes not every surface can carry
       - the table of each outcome's code on each surface
@@ -155,6 +157,7 @@ components:
         asks for; the handler does both
     requirements:
       - requirements.author.schema-and-handlers
+      - requirements.author.entity-label
       - requirements.author.reserved-argument-names
       - requirements.tenancy.one-tenant-per-operation
       - requirements.tenancy.caller-in-transaction
@@ -407,8 +410,11 @@ components:
       - the ID each generated document is registered under, which no
         document of the service's own can have
       - which operations a record's lifecycle state allows
-      - which property a record is labelled by, guessed from its
-        entity spec
+      - each entity's label, and which query finds one of its records
+        by ID
+      - each generated document's text, for the page's own cache
+      - each argument's and returned field's name, order and type, as
+        the schema writes them
       - the headers that keep other sites and foreign scripts out of
         the page
     does-not:
@@ -419,6 +425,8 @@ components:
     requirements:
       - requirements.admin.generated-from-contract
       - requirements.admin.actions-on-records
+      - requirements.admin.records-by-label
+      - requirements.admin.forms-like-graphql
       - requirements.admin.sign-in-not-borrowed
       - requirements.auth.valid-token
       - requirements.auth.refused-before-body
@@ -434,6 +442,8 @@ components:
     owns:
       - a screen for each query, with its arguments and results
       - a form for each mutation
+      - giving each of them the structure of the GraphQL it runs
+      - filling in a record's label, a linked record's included
       - offering an operation on the record it acts on, filled in
       - asking before an operation that destroys
       - one idempotency key per submission, kept for its retries
@@ -454,6 +464,8 @@ components:
     requirements:
       - requirements.admin.generated-from-contract
       - requirements.admin.actions-on-records
+      - requirements.admin.records-by-label
+      - requirements.admin.forms-like-graphql
       - requirements.admin.no-unmeant-change
       - requirements.admin.sign-in-not-borrowed
       - requirements.deploy.stays-signed-in
@@ -461,6 +473,27 @@ components:
       A different rate of change: it is a React app that changes with
       how people use it, and it never decides what a caller may be
       told
+  spec-component:
+    kind: skill
+    action: modify
+    purpose: >
+      Writes a component's contract before it is built
+    owns:
+      - the entity spec format, and the check of a file against it
+      - how a label is written, which is text and references to the
+        entity's own properties and nothing else
+    does-not:
+      - read or run a service
+    requirements:
+      - requirements.author.entity-label
+    location: https://github.com/clarabstract/spec-component
+    changes:
+      - an entity spec has a required label
+    affects:
+      - media-wishlist-service
+      - the test services of the runner, the host and the surfaces
+      - spec-links and spec-reviewer, which read entity specs
+    breaking: true
   node-http-refusal:
     kind: library
     action: build
@@ -703,14 +736,19 @@ connections:
       - handle a request for the page or its description
       - get the generated documents to register, each with its ID
     contract-owner: components.admin-ui-surface
+  runner-reads-entity-specs:
+    from: components.graphql-command-runner
+    to: components.spec-component
+    uses: [the entity spec format, the label's form included]
+    contract-owner: components.spec-component
   admin-ui-reads-service:
     from: components.admin-ui-surface
     to: components.graphql-command-runner
     uses:
       - describe a service's operations, roles and scopes
       - get each operation's generated response document
-      - get each entity's properties and lifecycles, and what in the
-        schema refers to them
+      - get each entity's properties, lifecycles and label, and what
+        in the schema refers to them
     contract-owner: components.graphql-command-runner
   admin-ui-authenticates:
     from: components.admin-ui-surface
@@ -985,6 +1023,13 @@ constraints:
       library serves Connect. WunderGraph's protographic, pinned to an
       exact version, writes the protobuf contract and its lock file,
       and buf generate turns it into code.
+  admin-ui-in-react:
+    statement: >
+      The admin UI is all React. Apollo Client holds what comes from
+      the service, React's form actions hold a form, React Router the
+      address, useState what needn't survive a reload, and
+      use-local-storage-state what the browser keeps, never the token.
+      No Redux, and no other state library.
   one-authenticate:
     statement: >
       One authenticate function, given a request's headers, returns
@@ -1044,12 +1089,14 @@ constraints:
       converter; then MCP, REST, JSON-RPC and Connect side by side,
       with the membership stub; then the shared refusal library and
       every surface mounted in the host; then the deployment setup;
-      then the admin UI, with what the runner, the host, the stub and
-      the setup gain for it
+      then the label in the entity spec format; then the admin UI,
+      with what the runner, the host, the stub and the setup gain for
+      it
   first-service:
     statement: >
       The first service to run on it is media-wishlist-service, from
-      its spec as it stands, against a stub membership store
+      its spec with a label added to each entity, against a stub
+      membership store
   hosting:
     statement: >
       A hosted service runs on Google Cloud Run, scaled to zero, with

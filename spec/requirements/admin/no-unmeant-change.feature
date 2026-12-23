@@ -12,8 +12,8 @@ When the person chooses to remove the note Eggs
 Then they are asked to confirm, and Eggs is named
 And nothing is removed until they do
 
-Example: a record with no name
-Given a booking has nothing but its ID to tell it from the others
+Example: a record whose label is empty
+Given a booking whose label comes out empty
 When the person chooses to cancel it
 Then they are asked to confirm, and its ID is shown
 

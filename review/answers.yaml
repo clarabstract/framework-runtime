@@ -102,3 +102,20 @@ answers:
     outcome: "Added as a constraint, with your conventions for each kind
       of state: {solution-spec.constraints.admin-ui-in-react}."
     resolved: 2026-12-23T10:30:36.771Z
+  - note: label-every-entity
+    verdict: accept
+  - note: linked-labels-looked-up
+    verdict: accept
+  - on: requirements.admin.forms-like-graphql
+    comment: I wouldn't focus too much on replicating the accidental
+      syntax part of the gql (brackets and commas and such) , just the
+      structure of one (named operations have typed properties nested
+      inside them - but the type can be evident from the control input
+      (and the inputs can further label things if required ))
+    outcome: "Changed. The form now has the structure only: the named
+      operation, its arguments inside it, nested inputs inside those,
+      and the returned fields nested the same way. The type shows in
+      the control, with a label where the control doesn't tell, such
+      as an ID and a String that are both text. The parentheses and
+      braces are gone."
+    resolved: 2026-12-23T10:44:42.045Z

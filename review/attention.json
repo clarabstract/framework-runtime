@@ -3373,7 +3373,7 @@
         "decided": {
           "value": "partly",
           "origin": "specialist",
-          "why": "Security upheld where the token lives and sign-in behaviour; the screens, form layout and labels go further"
+          "why": "Security upheld where the token lives and sign-in behaviour; the form structure follows the reviewer's words; the screens and label filling go further"
         },
         "uncertainty": {
           "value": "low",
@@ -3830,17 +3830,17 @@
         "decided": {
           "value": "partly",
           "origin": "told",
-          "quote": "visually the generated forms should roughly resemble graphql command/query schemas since that's what they map 1:1 to",
+          "quote": "just the structure of one (named operations have typed properties nested inside them - but the type can be evident from the control input (and the inputs can further label things if required ))",
           "date": "2026-12-23",
-          "why": "The resemblance is asked for; code-style layout, results in braces, unchanged names and no typed GraphQL are added"
+          "why": "Nesting and types-by-control are asked for; results nested too, unchanged names and order, required marks and no typed GraphQL are added"
         },
         "uncertainty": {
           "value": "medium",
-          "why": "'Roughly resemble' and 'schemas' were read as literal operation code with raw names; a looser or type-definition look also fits"
+          "why": "Raw schema names such as roomCode, not readable labels, is a usability choice the quote does not make"
         },
         "impact": {
           "value": "medium",
-          "why": "Shapes every screen of the page, though only the page"
+          "why": "Shapes how every form and result reads, though only on this page"
         },
         "leverage": {
           "value": "high",
@@ -3928,56 +3928,6 @@
       "level": "skip",
       "route": "reviewer",
       "step": 1
-    },
-    "notes.label-every-entity": {
-      "factors": {
-        "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
-        },
-        "uncertainty": {
-          "value": "medium",
-          "why": "A template only, though the reviewer also floated a React rendering function"
-        },
-        "impact": {
-          "value": "high",
-          "why": "Settles the entity spec format and breaks every existing spec"
-        },
-        "leverage": {
-          "value": "high",
-          "why": "Product design and architecture, the reviewer's"
-        }
-      },
-      "specialist": null,
-      "level": "review",
-      "route": "reviewer",
-      "step": 3
-    },
-    "notes.linked-labels-looked-up": {
-      "factors": {
-        "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
-        },
-        "uncertainty": {
-          "value": "medium",
-          "why": "Labels sent with links is a sound alternative, and the cost of a query per link on long lists is not weighed"
-        },
-        "impact": {
-          "value": "medium",
-          "why": "Choosing the other way changes every surface's responses"
-        },
-        "leverage": {
-          "value": "high",
-          "why": "Usability and API shape, the reviewer's"
-        }
-      },
-      "specialist": null,
-      "level": "review",
-      "route": "reviewer",
-      "step": 3
     }
   }
 }
