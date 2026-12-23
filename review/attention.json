@@ -312,7 +312,7 @@
         "decided": {
           "value": "yes",
           "origin": "specialist",
-          "why": "Security's 2026-12-22 decision covers the admin app, the one Google account and the owner's Google client keys, on top of K1 to K7 and D8"
+          "why": "Security's 2026-12-22 decisions cover the admin app, the Google account from settings and a sign-in of up to a year, on top of K1 to K7 and D8"
         },
         "uncertainty": {
           "value": "low",
@@ -2453,7 +2453,7 @@
         "decided": {
           "value": "yes",
           "origin": "specialist",
-          "why": "Security approved it as worded and, on 2026-12-22, one named Google account as the owner's only way in"
+          "why": "Security approved it as worded and, on 2026-12-22, one Google account named in the service's settings as the owner's only way in"
         },
         "uncertainty": {
           "value": "medium",
@@ -3373,7 +3373,7 @@
         "decided": {
           "value": "partly",
           "origin": "specialist",
-          "why": "Security upheld where the token lives and that the page decides no access; the screens and forms it owns go further"
+          "why": "Security upheld where the token lives and when the page may sign back in; the screens and forms it owns go further"
         },
         "uncertainty": {
           "value": "low",
@@ -3725,7 +3725,7 @@
         "decided": {
           "value": "no",
           "origin": "own",
-          "why": "Record says own; the reviewer asked only to tie the admin page to one Google account"
+          "why": "Record says own; the reviewer's words tie the admin page to one account and make it a setting, and don't speak of the chat login"
         },
         "uncertainty": {
           "value": "medium",
@@ -3733,7 +3733,7 @@
         },
         "impact": {
           "value": "medium",
-          "why": "The owner's password login stops working and a Google client is made by hand; a rerun undoes it"
+          "why": "The owner's password login stops working and a Google client is made by hand; a settings change and a rerun undo it"
         },
         "leverage": {
           "value": "medium",
@@ -3819,6 +3819,33 @@
       "level": "review",
       "route": "reviewer",
       "step": 3
+    },
+    "requirements.deploy.stays-signed-in": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "told",
+          "quote": "for admin thats fine - for normal users, yeah a year ok",
+          "date": "2026-12-22",
+          "why": "Quote fixes a year for chat and accepts the admin page's length; how a sign-in can still be ended is added, and security agreed"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "The added clauses are the conditions security set for a year-long sign-in; nothing was tried on a real Auth0 tenant"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "A stolen sign-in is good for longer, at a wishlist's stakes for now; the lengths are settings a rerun changes"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "The reviewer chose the lengths; ending a sign-in is security's, which agreed and decides alone"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
     }
   }
 }
