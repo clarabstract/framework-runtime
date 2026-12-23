@@ -723,7 +723,13 @@ solution-spec.connections.admin-ui-refuses:
   origin: own
 solution-spec.connections.admin-ui-describes-inputs:
   origin: own
-solution-spec.connections.admin-ui-serves-page:
+# The next two replace one connection the other way round: a UI's contract holds
+# behaviour only, so the description's form belongs to what serves it. The
+# reviewer: "UIs can now be specced btw (reload skills) - the admin UI should do
+# so when we get there" (2026-12-22).
+solution-spec.connections.host-provides-page:
+  origin: own
+solution-spec.connections.page-reads-description:
   origin: own
 solution-spec.connections.page-runs-operations:
   origin: own

@@ -85,7 +85,7 @@
         "decided": {
           "value": "partly",
           "origin": "specialist",
-          "why": "Security decided the direct connection, tokenless paths and the no-sign-in-app refusal; limits and admin UI switches go further"
+          "why": "Security decided the direct connection, tokenless paths and the no-sign-in-app refusal; limits, admin UI switches and handing over page files go further"
         },
         "uncertainty": {
           "value": "low",
@@ -3348,7 +3348,7 @@
         "decided": {
           "value": "partly",
           "origin": "specialist",
-          "why": "Security upheld what is served with and without a token; which record an operation acts on, lifecycle rules and labels go further"
+          "why": "Security upheld what is served with and without a token; the description's form, record arguments, lifecycle rules and labels go further"
         },
         "uncertainty": {
           "value": "medium",
@@ -3356,7 +3356,7 @@
         },
         "impact": {
           "value": "medium",
-          "why": "A new library's contract with the page; only those two depend on it so far"
+          "why": "A new library's contract, now with the description's form; only the page depends on it so far"
         },
         "leverage": {
           "value": "medium",
@@ -3377,11 +3377,11 @@
         },
         "uncertainty": {
           "value": "low",
-          "why": "The screens follow the admin requirements one to one"
+          "why": "The screens follow the admin requirements one to one, and it no longer owns a data format"
         },
         "impact": {
           "value": "medium",
-          "why": "What the owner uses by hand; its screens get their own contract review later"
+          "why": "What the owner uses by hand; its screens get a UI spec to approve before it's built"
         },
         "leverage": {
           "value": "high",
@@ -3517,31 +3517,6 @@
       "level": "skip",
       "route": "reviewer",
       "step": 4
-    },
-    "solution-spec.connections.admin-ui-serves-page": {
-      "factors": {
-        "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
-        },
-        "uncertainty": {
-          "value": "medium",
-          "why": "The page owns the form of the description, yet the page is said to be replaceable without changing what the service tells it"
-        },
-        "impact": {
-          "value": "medium",
-          "why": "The contract between the two new packages; only they depend on it"
-        },
-        "leverage": {
-          "value": "medium",
-          "why": "Who owns a shared format is an architecture point, also raised by the two-packages note"
-        }
-      },
-      "specialist": null,
-      "level": "maybe",
-      "route": "reviewer",
-      "step": 3
     },
     "solution-spec.connections.page-runs-operations": {
       "factors": {
@@ -3754,7 +3729,7 @@
         },
         "uncertainty": {
           "value": "low",
-          "why": "The split has a stated reason and the alternative is named"
+          "why": "The split has a stated reason, the alternative is named, and the description's form now sits with what serves it"
         },
         "impact": {
           "value": "medium",
@@ -3840,6 +3815,56 @@
         "leverage": {
           "value": "low",
           "why": "The reviewer chose the lengths; ending a sign-in is security's, which agreed and decides alone"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.connections.host-provides-page": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "One hand-over of built files, with the owner of each side stated"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Packaging between two new packages, easy to change"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Adds no choice beyond the two-packages note"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.connections.page-reads-description": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Restates what the serving library's entry owns, form included; the earlier ownership clash is gone"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "The contract the page is drawn from; only the page depends on it so far"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "Who reads it with which token is settled on the library's entry; the rest is carried by the two-packages note"
         }
       },
       "specialist": null,
