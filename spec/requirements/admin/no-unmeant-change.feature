@@ -31,9 +31,26 @@ When the person presses submit twice in a row on a new note
 Then one note is added
 
 Example: the answer is lost
-Given a new note was added but the answer never reached the page
-When the person submits the same form again
-Then there is still one such note, and the page shows it
+Given adding a note isn't declared idempotent
+And a new note was added but the answer never reached the page
+When the page stops waiting for it
+Then the page has sent it once, and there is one such note
+And the person is told it isn't known whether the note was added
+And what they typed is still there
+
+Example: sending again after a lost answer
+Given adding a note isn't declared idempotent
+And the page doesn't know whether the note Eggs was added
+When the person goes back to the form to send it again
+Then they are warned that there may be two such notes
+And nothing is sent until they submit it
+
+Example: the answer to an idempotent change is lost
+Given renaming a note is declared idempotent
+And a rename to Eggs was made but the answer never reached the page
+When the connection is back a few seconds later
+Then the page shows that it worked, and the note is named Eggs
+And the person wasn't asked to send it again
 
 Example: a second note on purpose
 Given the person has added the note Eggs and seen it succeed

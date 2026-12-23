@@ -17,7 +17,7 @@ other login or credential, whatever email address it gives, and any
 token for another service, gets no household and no internal user ID.
 
 Example: the owner
-When the owner logs in for the service
+When the owner logs in for the service through the chat app
 Then the token lists the household with the CHAT role only
 And it marks the household as the default
 And it carries the owner's internal user ID
@@ -44,6 +44,24 @@ Given the owner is signed in on the service's admin page
 When the owner logs in for the service through the chat app
 Then the token lists the household with the CHAT role only
 
+Scenario Outline: another identity linked to the owner's user
+Given <identity> is linked to the owner's Auth0 user
+When the owner logs in for the service through <app>
+Then the login is refused, and no token is given
+
+Examples:
+| identity                          | app            |
+| another account of the owner's    | the chat app   |
+| another account of the owner's    | the admin page |
+| an account the owner doesn't have | the chat app   |
+| an account the owner doesn't have | the admin page |
+
+Example: the linked identity is removed
+Given the owner's login was refused because of a linked identity
+When that identity is unlinked
+And the owner logs in again through the chat app
+Then the token lists the household with the CHAT role only
+
 Scenario Outline: nobody else gets the household
 When <who> gets a token for the service
 Then the token lists no household
@@ -56,6 +74,11 @@ Examples:
 | someone signing up another way with the owner's email |
 | another client credential allowed the service         |
 | someone else signing in on the service's admin page   |
+
+Example: a linked identity and other services
+Given another account is linked to the owner's Auth0 user
+When the owner gets a token for a service the stub isn't installed for
+Then the login isn't refused, and the token lists no household
 
 Example: other services
 When the owner gets a token for a service the stub isn't installed for

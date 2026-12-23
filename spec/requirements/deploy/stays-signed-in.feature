@@ -20,11 +20,19 @@ Examples:
 | used it each week |
 | never used it     |
 
-Example: back on the admin page
-Given the owner last used the admin page two months ago
+Scenario Outline: back on the admin page
+Given the owner has used the admin page before in this browser
+And they haven't signed out of the page
 And the browser is still signed in to their Google account
+And Auth0 <remembers> the browser
 When they open the page
-Then they are in without typing a password
+Then they are in after no more than <steps>
+And they type no password
+
+Examples:
+| remembers           | steps                                |
+| still remembers     | choosing the account                 |
+| no longer remembers | one click, then choosing the account |
 
 Example: access taken away
 Given the owner has taken the chat app's access away
