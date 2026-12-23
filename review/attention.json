@@ -1187,11 +1187,11 @@
         "decided": {
           "value": "yes",
           "origin": "specialist",
-          "why": "Security set A1 to A14, A14 since corrected, and the reviewer accepted that the manual check still fits one-run setup"
+          "why": "Security decided it, with the 2026-12-23 admin UI app conditions; the reviewer had accepted that the manual check fits one-run setup"
         },
         "uncertainty": {
           "value": "medium",
-          "why": "Auth0 behaviour read from docs only and nothing tried on a tenant"
+          "why": "Auth0 behaviour unchecked against a tenant, and sign-in with empty web and CORS origins is a stated assumption with a fallback"
         },
         "impact": {
           "value": "high",
@@ -3292,6 +3292,31 @@
       "route": "reviewer",
       "step": 1
     },
+    "solution-spec.connections.setup-follows-sign-in-rules": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security approved it as worded; the connection goes no further"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "The surface's contract states the sign-in rules and the setup's contract already follows them"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "A missed rule would mostly break admin page sign-in; a one-line connection that is easy to change"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Security decided it alone; no functionality or usability choice"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
     "solution-spec.connections.setup-makes-key-table": {
       "factors": {
         "decided": {
@@ -3347,11 +3372,11 @@
         "decided": {
           "value": "partly",
           "origin": "specialist",
-          "why": "Security upheld where the token lives and sign-in behaviour; the form structure follows the reviewer's words; the screens and label filling go further"
+          "why": "Security upheld token and sign-in; form structure and resend-only-if-idempotent follow the reviewer's words; screens and label filling go further"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Restates the admin requirements; the open choices are rated there"
+          "why": "Restates the admin requirements and, on resending, the page's approved contract; the open choices are rated there"
         },
         "impact": {
           "value": "medium",

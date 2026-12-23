@@ -353,7 +353,8 @@ story:
              solution-spec.components.google-cloud,
              solution-spec.components.pg-tenant-guard]
           - [solution-spec.components.jwt-tenant-auth,
-             solution-spec.components.auth0, ~,
+             solution-spec.components.auth0,
+             solution-spec.components.admin-ui-surface,
              solution-spec.components.postgres]
         subtitles:
           solution-spec.components.service-deployment-setup: OpenTofu, one run per service
@@ -364,6 +365,7 @@ story:
           solution-spec.components.auth0: API, apps, grants
           solution-spec.components.jwt-tenant-auth: the service's own token check
           solution-spec.components.pg-tenant-guard: rules for the service's login
+          solution-spec.components.admin-ui-surface: how the admin page signs in
         labels:
           solution-spec.connections.setup-describes-service: describe
           solution-spec.connections.setup-installs-stub: installs
@@ -371,6 +373,7 @@ story:
           solution-spec.connections.setup-creates-database: roles, login
           solution-spec.connections.setup-proves-tokens: checks real tokens
           solution-spec.connections.setup-follows-login-rules: follows login rules
+          solution-spec.connections.setup-follows-sign-in-rules: follows sign-in rules
           solution-spec.connections.stub-adds-claims: adds claims
         caption: >
           Nothing calls the setup, and a running service never imports

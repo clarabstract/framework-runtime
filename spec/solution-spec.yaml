@@ -446,7 +446,9 @@ components:
       - filling in a record's label, a linked record's included
       - offering an operation on the record it acts on, filled in
       - asking before an operation that destroys
-      - one idempotency key per submission, kept for its retries
+      - sending one submission again only when its mutation is declared
+        idempotent, and any other once, with an idempotency key of its
+        own
       - showing why a call was refused, and keeping what was typed
       - signing the person in and out, and back in without asking when
         the issuer allows it, but never by itself after they signed
@@ -1006,6 +1008,13 @@ connections:
         which the setup's login must pass as well as meeting the
         setup's own rules
     contract-owner: components.pg-tenant-guard
+  setup-follows-sign-in-rules:
+    from: components.service-deployment-setup
+    to: components.admin-ui-surface
+    uses:
+      - how the page signs in, which its app and the token issuer must
+        allow
+    contract-owner: components.admin-ui-surface
 
 constraints:
   typescript-on-node:

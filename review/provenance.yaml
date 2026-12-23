@@ -258,9 +258,9 @@ solution-spec.connections.setup-configures-auth0:
   origin: specialist
   specialist: security
   decision: >-
-    approved with conditions A1 to A9, which go in the contract; on 2026-12-14 A4 was replaced (RBAC off, no permissions claim, no Auth0 roles, default audience still empty) and A7 to A9 added (named scopes read back, consent skipping off by default, no Action changes scopes); on 2026-12-15 A10 to A14 added (one source for shared values, nothing unnamed in the token path, the installed stub is the reviewed one, one API per refresh token, the stub proven on the real tenant, with a manual sign-in by the owner), and A14 then corrected (the owner's sign-in is also repeated when the owner's internal user ID or the household ID changes, and the service's own token check must find the owner's user ID in both tokens); A1 to A9 stand
+    approved with conditions A1 to A9, which go in the contract; on 2026-12-14 A4 was replaced (RBAC off, no permissions claim, no Auth0 roles, default audience still empty) and A7 to A9 added (named scopes read back, consent skipping off by default, no Action changes scopes); on 2026-12-15 A10 to A14 added (one source for shared values, nothing unnamed in the token path, the installed stub is the reviewed one, one API per refresh token, the stub proven on the real tenant, with a manual sign-in by the owner), and A14 then corrected (the owner's sign-in is also repeated when the owner's internal user ID or the household ID changes, and the service's own token check must find the owner's user ID in both tokens); on 2026-12-23 A1 replaced and A5, A7, A13 and A14 added to, for the admin UI's app: only while the admin UI is on, it gets a grant for users only with the service's read and write scopes by name; it has no secret, no refresh token and no multi-resource refresh policy; its one callback and one logout address are the page's; and it is proven by hand on the page, a second login refused first and then the owner let in, again when the app or the declared roles change or the admin UI is turned on. The stub's rule that a refresh through that app is allowed is only a ceiling on what it tolerates. A2 to A4, A6 and A8 to A12 stand
   why: >-
-    Auth0's defaults let more apps get tokens than the plan intends; with RBAC on, the setup would also have to assign the owner's permissions; another Action, a linked account, a mistyped value or a refresh token for several APIs could put a stranger in the household or the household in another service's token, with no sign; a wrong but well-formed internal ID would sign the owner in as another internal user, which the script's check can't see
+    Auth0's defaults let more apps get tokens than the plan intends; with RBAC on, the setup would also have to assign the owner's permissions; another Action, a linked account, a mistyped value or a refresh token for several APIs could put a stranger in the household or the household in another service's token, with no sign; a wrong but well-formed internal ID would sign the owner in as another internal user, which the script's check can't see; the page comes back through Auth0's own session, so a refresh token would only be a long-lived credential with every role in a browser
   checked:
     - "plan commit f24f4ea: the plan spec, requirement statements and ratings; conditions in C:/agents/data/review-bundles/framework-runtime-security-2/findings.md"
     - "2026-12-14: bundle C:/agents/data/review-bundles/framework-runtime-security-4"
@@ -271,7 +271,9 @@ solution-spec.connections.setup-configures-auth0:
     - "2026-12-15: bundle C:/agents/data/review-bundles/auth0-membership-stub-security-1, whose findings.md has the wording of A10 to A14"
     - "2026-12-15: bundle C:/agents/data/review-bundles/auth0-membership-stub-security-2-code, whose findings.md, section 1, has two replacements in A14 that win over the wording above"
     - "not checked: nothing was tried on an Auth0 tenant; what Auth0 does rests on its documentation"
-  date: 2026-12-15
+    - "2026-12-23: bundle C:/agents/data/review-bundles/framework-runtime-admin-app-grant-security-1, whose findings.md has the wording for the admin UI's app and which contract lines it changes"
+    - "not checked on 2026-12-23: Auth0's documentation; that a sign-in works with empty web and CORS origins is an assumption, with a fallback in A5-admin"
+  date: 2026-12-23
 solution-spec.connections.setup-hosts-service:
   # The spend cap replaced the budget-triggered stop on 2026-12-22, after the
   # reviewer accepted the cap alone ("thats all fine").
@@ -315,6 +317,19 @@ solution-spec.connections.setup-follows-login-rules:
     - "not checked: no code was run and no account touched; whether Auth0 lets the setup add and remove the check's redirect address cleanly"
     - "2026-12-22: bundle C:/agents/data/review-bundles/framework-runtime-service-deployment-setup-security-1"
   date: 2026-12-22
+solution-spec.connections.setup-follows-sign-in-rules:
+  # From the setup's contract review, 2026-12-23: its contract already checks
+  # the issuer against these rules, and no connection said so.
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved as worded; the setup's own conditions (A5-admin, A7-admin, A13-admin) bind it whatever the page's sign-in rules say, so if those rules ever loosen, the setup doesn't follow until security has decided
+  why: >-
+    it records a dependency that already exists, gives no one new access and changes no rule
+  checked:
+    - "bundle C:/agents/data/review-bundles/framework-runtime-admin-app-grant-security-1: admin-ui-surface's SignInDetails and the setup's draft contract"
+    - "not checked: Auth0's documentation"
+  date: 2026-12-23
 solution-spec.constraints.typescript-on-node:
   origin: own
 solution-spec.constraints.one-contract:
@@ -699,6 +714,10 @@ solution-spec.components.admin-ui-surface:
     - "not checked: anything on a real Auth0 tenant"
   date: 2026-12-22
 solution-spec.components.graphql-admin-ui:
+  # Which submissions are sent again is the reviewer's: "It sounds like it
+  # would not be safe to apply except for commands marked as idempotent."
+  # (2026-12-23, in the page's contract). It replaces "one idempotency key per
+  # submission, kept for its retries".
   origin: specialist
   specialist: security
   decision: >-
