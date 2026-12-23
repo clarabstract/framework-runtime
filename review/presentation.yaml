@@ -340,7 +340,7 @@ story:
   - title: Putting a service online
     key: deployment-setup
     text: >
-      One run of the setup reads a service and
+      One run of the setup reads a service, makes its image, and
       creates its Auth0 API and apps, its Cloud Run service and its Neon
       database, all on free plans. The host describes the service, so
       the setup never has to parse its code.
@@ -359,7 +359,7 @@ story:
           solution-spec.components.service-deployment-setup: OpenTofu, one run per service
           solution-spec.components.service-surfaces-host: describes name, scopes, roles, settings
           solution-spec.components.auth0-membership-stub: its Actions, installed per service
-          solution-spec.components.google-cloud: Cloud Run, secrets, spend cap
+          solution-spec.components.google-cloud: Cloud Run, images, secrets, spend cap
           solution-spec.components.postgres: Neon project, logins
           solution-spec.components.auth0: API, apps, grants
           solution-spec.components.jwt-tenant-auth: the service's own token check
@@ -367,7 +367,7 @@ story:
         labels:
           solution-spec.connections.setup-describes-service: describe
           solution-spec.connections.setup-installs-stub: installs
-          solution-spec.connections.setup-hosts-service: run, cap
+          solution-spec.connections.setup-hosts-service: "image, run, cap"
           solution-spec.connections.setup-creates-database: roles, login
           solution-spec.connections.setup-proves-tokens: checks real tokens
           solution-spec.connections.setup-follows-login-rules: follows login rules
@@ -481,12 +481,6 @@ notes:
       You want it, but not in the first build. It was missing from the
       plan altogether until you asked. Every write already goes through
       the runner in one transaction, which is where it would be added.
-  - key: image-not-built
-    kind: left-out
-    on: solution-spec.components.service-deployment-setup
-    text: >
-      Building and pushing the image stays with the owner, so the setup
-      needs no Cloud Build.
 
 attention:
   - on: solution-spec.components.pg-tenant-guard.does-not

@@ -14,6 +14,12 @@ When the owner runs the setup once
 Then the service answers the owner's signed-in chat
 And its scopes and roles are the ones its schema declares
 
+Example: no image made beforehand
+Given the owner's computer has the service's files and no Docker
+And nobody has made an image of the service
+When the owner runs the setup
+Then the service that answers is the one in those files
+
 Example: nothing changed
 Given a service set up by an earlier run
 When the owner runs the setup again

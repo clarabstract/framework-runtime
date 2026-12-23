@@ -586,6 +586,16 @@ components:
       - the Auth0 tenant settings MCP sign-in needs
       - letting an app skip the user's consent only if every
         first-party app in the Auth0 tenant is the owner's
+      - the service's image, made on the owner's computer from the
+        service's files and installed packages, with no Docker and no
+        build service, unless the owner names one made elsewhere
+      - what may go into that image, which is only what the service
+        and its own packages list, and stopping at a file that looks
+        like a secret
+      - the service's private image repository, which keeps the
+        running image and the last other one that worked
+      - refusing a run that would take the images the project stores
+        past the free storage
       - the Cloud Run service, scaled to zero, and its caps
       - the monthly spend cap on a Google Cloud project's Cloud Run
         use, one for the whole project and shared by every service in
@@ -622,7 +632,8 @@ components:
       - give a service roles the membership stub doesn't give
       - create the Auth0 tenant, the Google Cloud project, the Google
         client, the Neon account or the credentials it runs with
-      - build the service's image
+      - run the service's own build step, or make an image of a
+        package compiled for one system
     requirements:
       - requirements.deploy.one-run-from-code
       - requirements.deploy.audience-is-address
@@ -680,6 +691,7 @@ components:
       - running a container only while it has requests
       - an address per service that can be worked out in advance
       - a cap on how many copies of a service run at once
+      - holding a service's images privately, within a free allowance
       - holding the service's credentials where only it reads them
       - pausing a project's Cloud Run use at a monthly spend cap
     replace-with: >
@@ -959,6 +971,7 @@ connections:
     from: components.service-deployment-setup
     to: components.google-cloud
     uses:
+      - keep the service's images in a private repository
       - run the service's image with caps
       - store the service's credentials
       - pause Cloud Run use at a monthly spend cap
@@ -1078,7 +1091,7 @@ constraints:
       error, only its type name in the payload.
   stateless:
     statement: >
-      Each service is a stateless process in a small Docker image
+      Each service is a stateless process in a small container image
       that starts fast, keeps nothing between requests and does no
       work after a response
   build-order:

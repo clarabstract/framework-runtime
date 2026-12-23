@@ -310,27 +310,27 @@
     "solution-spec.components.service-deployment-setup": {
       "factors": {
         "decided": {
-          "value": "yes",
+          "value": "partly",
           "origin": "specialist",
-          "why": "Security's 2026-12-22 decisions cover the admin app, the Google account from settings and a sign-in of up to a year, on top of K1 to K7 and D8"
+          "why": "Security's decisions and the reviewer's six image points cover most; that it never runs a service's build step, and the secret-file stop, aren't in this record"
         },
         "uncertainty": {
           "value": "low",
-          "why": "New lines match the decision; nothing was checked on a real Auth0 tenant"
+          "why": "The image lines match the setup's contract, and its own record shows security decided the secret-file stop there"
         },
         "impact": {
-          "value": "high",
-          "why": "Sets up hosting, cost limits, Auth0 access and the login for every hosted service"
+          "value": "medium",
+          "why": "The added part leaves a build step to the owner before each run; easy to change later"
         },
         "leverage": {
-          "value": "low",
-          "why": "Security decided it alone; the login change reaches the reviewer through its note"
+          "value": "high",
+          "why": "Whether the owner still has a step before the one run is usability; security covers the rest alone"
         }
       },
       "specialist": null,
-      "level": "skip",
+      "level": "maybe",
       "route": "reviewer",
-      "step": 1
+      "step": 4
     },
     "solution-spec.components.auth0": {
       "factors": {
@@ -387,11 +387,11 @@
         "decided": {
           "value": "no",
           "origin": "own",
-          "why": "Record says own; the note says the reviewer accepted the cap alone, but the entry's wording is the planner's"
+          "why": "Record says own; its note covers only the spend cap, and the new image storage line is the planner's wording"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Now names the spend cap, matching the vendor page as reported"
+          "why": "Image storage within a free allowance matches the setup's contract and the reviewer's choice to refuse past it"
         },
         "impact": {
           "value": "medium",
@@ -1212,15 +1212,15 @@
         "decided": {
           "value": "no",
           "origin": "own",
-          "why": "Record says own; the note says the reviewer accepted the cap alone, but the wording is the planner's"
+          "why": "Record says own; its note covers only the spend cap, and the new image repository use is the planner's wording"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Pausing at the cap replaces the budget-triggered stop, as the statement now says"
+          "why": "Keeping images in a private repository follows from the setup making the image, as its contract says"
         },
         "impact": {
           "value": "medium",
-          "why": "May pause other services in the project too, which the statement accepts"
+          "why": "Stored images count against a shared free allowance; the cap may pause other services too"
         },
         "leverage": {
           "value": "medium",
@@ -2432,7 +2432,7 @@
         },
         "uncertainty": {
           "value": "low",
-          "why": "The additions spell out one run, and the image step left to the owner is an accepted note"
+          "why": "The additions spell out one run; the statement is unchanged, and the setup now makes the image as the reviewer chose"
         },
         "impact": {
           "value": "medium",
@@ -3183,32 +3183,6 @@
         "leverage": {
           "value": "medium",
           "why": "Product scope call, already settled by her"
-        }
-      },
-      "specialist": null,
-      "level": "skip",
-      "route": "reviewer",
-      "step": 1
-    },
-    "notes.image-not-built": {
-      "factors": {
-        "decided": {
-          "value": "yes",
-          "origin": "told",
-          "quote": "accept",
-          "why": "Her verdict on this note as worded; the item goes no further"
-        },
-        "uncertainty": {
-          "value": "low",
-          "why": "A left-out item she accepted"
-        },
-        "impact": {
-          "value": "low",
-          "why": "The owner builds the image by hand; easy to change later"
-        },
-        "leverage": {
-          "value": "low",
-          "why": "Already settled by her"
         }
       },
       "specialist": null,

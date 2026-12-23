@@ -61,6 +61,11 @@ answers:
     resolved: 2026-12-02T03:49:28.191Z
   - note: image-not-built
     verdict: accept
+    outcome: Replaced. You later asked for this to be standard for every
+      service, so the setup now makes the image itself, on your
+      computer and without Docker or Cloud Build. The plan says so in
+      {solution-spec.components.service-deployment-setup}.
+    resolved: 2026-12-23T10:48:55.922Z
   - at: story.one-request-start-to-finish.flow-1
     comment: clarify wording around "claim the key" arrow - it refers to
       idempocy
