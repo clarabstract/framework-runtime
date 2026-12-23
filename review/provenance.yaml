@@ -756,6 +756,15 @@ requirements.author.entity-label:
   origin: told
   quote: require each entity have a way to label itself - template string from properties for example
   date: 2026-12-23
+  specialist-review:
+    specialist: security
+    outcome: agrees
+    why: >-
+      a label shows a caller only what the schema already returns to them; conditions for the contracts: only secret is refused; a label is as sensitive as its strictest property or linked label, and untrusted if any is, followed through; a filled label is data, shown as plain text and escaped for where it goes, never markup, a link target or instructions to a model; a label above none stays out of logs, errors and diagnostics, which use the ID, and goes in a message only to someone who could read every property in it; a linked label comes only through the service's own query under the caller's rights, and when it can't be had the ID is shown without saying why; a confirmation sets the label apart from the page's own words and shows the ID or type beside it
+    checked:
+      - "entity-spec-format.md in the spec-component skill, as being changed on 2026-12-23: its label section, Sensitivity and untrusted"
+      - "not checked: any code, a schema or the admin page"
+    date: 2026-12-23
 requirements.admin.records-by-label:
   origin: built-on
   on: requirements.author.entity-label
