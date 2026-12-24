@@ -875,26 +875,14 @@ solution-spec.components.google-sign-in:
     - "not checked: the vendors' own pages, and anything on a real Auth0 tenant"
   date: 2026-12-24
 solution-spec.components.discord-sign-in:
-  # Google, Discord and GitHub, plus email and password, are the reviewer's:
-  # "that should be enough for a while" (2026-12-24).
+  # Google and Discord are the reviewer's: "Yes Google and discord for now"
+  # (2026-12-24), GitHub to follow.
   origin: specialist
   specialist: security
   decision: >-
     approved with condition 18
   why: >-
     its own verified field is what counts
-  checked:
-    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan after, and the requirement statements; conditions in its findings.md"
-    - "not checked: the vendors' own pages, and anything on a real Auth0 tenant"
-  date: 2026-12-24
-solution-spec.components.github-sign-in:
-  # As for Discord.
-  origin: specialist
-  specialist: security
-  decision: >-
-    approved with condition 18
-  why: >-
-    an address it doesn't vouch for falls to our message
   checked:
     - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan after, and the requirement statements; conditions in its findings.md"
     - "not checked: the vendors' own pages, and anything on a real Auth0 tenant"
@@ -986,17 +974,6 @@ solution-spec.connections.auth0-signs-in-with-discord:
     - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan after, and the requirement statements; conditions in its findings.md"
     - "not checked: the vendors' own pages, and anything on a real Auth0 tenant"
   date: 2026-12-24
-solution-spec.connections.auth0-signs-in-with-github:
-  origin: specialist
-  specialist: security
-  decision: >-
-    approved, naming the provider's own account ID and whether it vouches for the address
-  why: >-
-    an account is keyed by that ID, and only a vouched address counts
-  checked:
-    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan after, and the requirement statements; conditions in its findings.md"
-    - "not checked: the vendors' own pages, and anything on a real Auth0 tenant"
-  date: 2026-12-24
 solution-spec.connections.auth0-sends-mail:
   origin: own
 solution-spec.constraints.directory-tenant:
@@ -1024,9 +1001,9 @@ solution-spec.no-gos.public-signup:
   # As for shared invites.
   origin: own
 solution-spec.no-gos.other-providers:
-  origin: built-on
-  on: requirements.memberships.one-sign-in
-  added: that Microsoft and the rest wait
+  origin: told
+  quote: Yes Google and discord for now
+  date: 2026-12-24
 solution-spec.no-gos.merging-accounts:
   origin: own
 solution-spec.no-gos.several-tenancy-groups:
@@ -1068,10 +1045,11 @@ requirements.memberships.invited-by:
   date: 2026-12-24
 requirements.memberships.one-sign-in:
   # One sign-in for a person across all services is the reviewer's, on file as a
-  # paraphrase. The quote is about Google, Discord and GitHub, plus email and
-  # password. The order on the page is the planner's.
+  # paraphrase, and so is an account with email and password. The quote settles
+  # which providers come first, with GitHub later. The order on the page is the
+  # planner's.
   origin: told
-  quote: that should be enough for a while
+  quote: Yes Google and discord for now
   date: 2026-12-24
   specialist-review:
     specialist: security

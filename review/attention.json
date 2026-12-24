@@ -4007,32 +4007,6 @@
       "route": "reviewer",
       "step": 1
     },
-    "solution-spec.components.github-sign-in": {
-      "factors": {
-        "decided": {
-          "value": "yes",
-          "origin": "specialist",
-          "date": "2026-12-24",
-          "why": "approved with condition 18"
-        },
-        "uncertainty": {
-          "value": "medium",
-          "why": "A note says it is untried whether an address nobody confirmed comes out as unverified"
-        },
-        "impact": {
-          "value": "medium",
-          "why": "A wrong verified flag would count an address nobody confirmed; the provider itself is optional and replaceable"
-        },
-        "leverage": {
-          "value": "low",
-          "why": "Whether a provider's flag can be trusted is security's area"
-        }
-      },
-      "specialist": null,
-      "level": "skip",
-      "route": "reviewer",
-      "step": 1
-    },
     "solution-spec.components.mail-service": {
       "factors": {
         "decided": {
@@ -4335,32 +4309,6 @@
       "route": "reviewer",
       "step": 1
     },
-    "solution-spec.connections.auth0-signs-in-with-github": {
-      "factors": {
-        "decided": {
-          "value": "yes",
-          "origin": "specialist",
-          "date": "2026-12-24",
-          "why": "approved, naming the provider's own account ID and whether it vouches for the address"
-        },
-        "uncertainty": {
-          "value": "low",
-          "why": "Standard social sign-in; whether its verified flag can be trusted is rated on the component"
-        },
-        "impact": {
-          "value": "medium",
-          "why": "The address it gives feeds the rule of one account per address"
-        },
-        "leverage": {
-          "value": "low",
-          "why": "Sign-in is security's area"
-        }
-      },
-      "specialist": null,
-      "level": "skip",
-      "route": "reviewer",
-      "step": 1
-    },
     "solution-spec.connections.auth0-sends-mail": {
       "factors": {
         "decided": {
@@ -4514,10 +4462,11 @@
     "solution-spec.no-gos.other-providers": {
       "factors": {
         "decided": {
-          "value": "partly",
-          "origin": "built-on",
-          "on": "requirements.memberships.one-sign-in",
-          "why": "Builds on the reviewer's pick of providers; that Microsoft and the rest wait is added"
+          "value": "yes",
+          "quote": "Yes Google and discord for now",
+          "origin": "told",
+          "date": "2026-12-24",
+          "why": "The reviewer decided it"
         },
         "uncertainty": {
           "value": "low",
@@ -4535,7 +4484,7 @@
       "specialist": null,
       "level": "skip",
       "route": "reviewer",
-      "step": 4
+      "step": 1
     },
     "solution-spec.no-gos.merging-accounts": {
       "factors": {
