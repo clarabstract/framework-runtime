@@ -1138,9 +1138,15 @@ requirements.memberships.owner-manages:
 notes.stub-stays:
   origin: own
 notes.groups-as-tenants-later:
-  origin: own
+  # Said of the summary in chat, before opening the review page: one tenant for now, with a data migration when shared invites start.
+  origin: told
+  quote: ok all 3 points sound good
+  date: 2026-12-24
 notes.new-service-appears:
-  origin: own
+  # Said of the summary in chat, before opening the review page: a new service is listed after the first sign-in attempt, which gives nobody access, and the owner lets people in from there.
+  origin: told
+  quote: ok all 3 points sound good
+  date: 2026-12-24
 notes.code-shown-once:
   origin: own
 notes.sign-in-ways-to-try:
@@ -1150,7 +1156,10 @@ notes.new-role-goes-live:
 notes.nobody-in-while-down:
   origin: own
 notes.link-offer-later:
-  origin: own
+  # Said of the summary in chat, before opening the review page: the offer to link waits for shared invites; a code from the owner until then.
+  origin: told
+  quote: ok all 3 points sound good
+  date: 2026-12-24
 notes.admin-or-member:
   origin: own
 notes.code-lifetimes:

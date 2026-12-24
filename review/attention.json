@@ -4667,9 +4667,11 @@
     "notes.groups-as-tenants-later": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "yes",
+          "quote": "ok all 3 points sound good",
+          "origin": "told",
+          "date": "2026-12-24",
+          "why": "The reviewer decided it"
         },
         "uncertainty": {
           "value": "medium",
@@ -4685,16 +4687,18 @@
         }
       },
       "specialist": null,
-      "level": "review",
+      "level": "skip",
       "route": "reviewer",
-      "step": 3
+      "step": 1
     },
     "notes.new-service-appears": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "yes",
+          "quote": "ok all 3 points sound good",
+          "origin": "told",
+          "date": "2026-12-24",
+          "why": "The reviewer decided it"
         },
         "uncertainty": {
           "value": "medium",
@@ -4710,9 +4714,9 @@
         }
       },
       "specialist": null,
-      "level": "review",
+      "level": "skip",
       "route": "reviewer",
-      "step": 3
+      "step": 1
     },
     "notes.code-shown-once": {
       "factors": {
@@ -4767,9 +4771,11 @@
     "notes.link-offer-later": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; a comment says the reviewer asked for the offer and that putting it off is the planner's"
+          "value": "yes",
+          "quote": "ok all 3 points sound good",
+          "origin": "told",
+          "date": "2026-12-24",
+          "why": "The reviewer decided it"
         },
         "uncertainty": {
           "value": "medium",
@@ -4785,9 +4791,9 @@
         }
       },
       "specialist": null,
-      "level": "review",
+      "level": "skip",
       "route": "reviewer",
-      "step": 3
+      "step": 1
     },
     "notes.admin-or-member": {
       "factors": {
