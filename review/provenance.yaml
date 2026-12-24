@@ -8,7 +8,7 @@ solution-spec.components.jwt-tenant-auth:
   origin: specialist
   specialist: security
   decision: >-
-    the token check owns the claims' names and shapes, namespaced apart from any claim the provider writes or a user or client can set, except the standard scope, which the provider writes and which only ever gives scopes; this narrows the earlier decision, which stands for the user, tenants, roles and default tenant; on 2026-12-15 also approved, with conditions J1 to J3, giving the list of tenants and checking the token again for a tenant a call names
+    the token check owns the claims' names and shapes, namespaced apart from any claim the provider writes or a user or client can set, except the standard scope, which the provider writes and which only ever gives scopes; this narrows the earlier decision, which stands for the user, tenants, roles and default tenant; on 2026-12-15 also approved, with conditions J1 to J3, giving the list of tenants and checking the token again for a tenant a call names; on 2026-12-24 also the tenants' names, with condition 22
   why: >-
     a name the provider or a user also writes could carry a role or tenant the stub never gave; scope can't, and a namespaced copy would make the stub work out grants itself, where a mistake bypasses Auth0's grant and consent; the caller already holds the listed tenant IDs in their own token, so the list grants nothing
   checked:
@@ -18,7 +18,8 @@ solution-spec.components.jwt-tenant-auth:
     - https://auth0.com/docs/get-started/apis/api-access-policies-for-applications
     - "not checked: the plan's wording of the exception, which follows the specialist's"
     - "2026-12-15: bundle C:/agents/data/review-bundles/framework-runtime-security-6; conditions in its findings.md"
-  date: 2026-12-15
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
+  date: 2026-12-24
 solution-spec.components.graphql-command-runner:
   # That it owns the caller's shape, and that the handler chooses a page size,
   # come from the contract findings list, which the reviewer approved whole
@@ -83,7 +84,7 @@ solution-spec.components.auth0-membership-stub:
   origin: specialist
   specialist: security
   decision: >-
-    upheld: the stub owns the fixed household and the role names CHAT and SCRIPT, and doesn't choose the claims' names or shapes; it also never adds or removes a token's scopes; on 2026-12-22 also every declared role, only to the owner's login through the admin app, and nothing to one service's admin app asking for another service's audience
+    upheld: the stub owns the fixed household and the role names CHAT and SCRIPT, and doesn't choose the claims' names or shapes; it also never adds or removes a token's scopes; on 2026-12-22 also every declared role, only to the owner's login through the admin app, and nothing to one service's admin app asking for another service's audience; on 2026-12-24 also that it stays for services that don't use the membership service, that service itself included
   why: >-
     a role-name mismatch fails closed, locking the owner out and letting nobody in; who and which audience get the household are already stated; scopes an Action adds skip Auth0's grant and consent
   checked:
@@ -100,7 +101,8 @@ solution-spec.components.auth0-membership-stub:
     - https://auth0.com/docs/customize/actions/handling-scopes-in-actions
     - "2026-12-22: bundle framework-runtime-admin-ui-security-1: the plan before and after, and the requirement statements"
     - "not checked: anything on a real Auth0 tenant"
-  date: 2026-12-22
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
+  date: 2026-12-24
 solution-spec.components.service-deployment-setup:
   # The place for migrations, running them without the service's code, and the
   # spend cap are the reviewer's choices (accepted on the review page,
@@ -115,7 +117,7 @@ solution-spec.components.service-deployment-setup:
   origin: specialist
   specialist: security
   decision: >-
-    approved with conditions D1 to D7; the direct address carries the service's login, which can't make tables; on 2026-12-14 also that apps may skip a user's consent only if every first-party app in the Auth0 tenant is the owner's, only granted apps get tokens, each with the scopes meant for it, and the setup makes no roles in Auth0; on 2026-12-16 also the login's rules named in full, and no token got for a check kept past a run; on 2026-12-22 also the migration, key-table and grant lines, with conditions K1 to K7 (K1 and K2 amended in an addendum: the key table gets what the runner states, never delete; a later addendum lets the login keep PUBLIC's default rights to call functions and use types in the named schemas; two more addenda that day change no plan text: T5 on http loopback redirects, V7 amended to cover the login's two addresses, conditions on the check from outside, and W1 to W3 with a credential remake and the closed-service rule for apply --adopt; and from the runner's security review (graphql-command-runner-security-3, last addendum, point 1), the setup sets idle_in_transaction_session_timeout on the login it makes; from its close-out addendum (point 2), it also sets statement_timeout on that login; K3's read-back accepts these two role settings, which apply to the login only, not to the role that runs migrations), and the spend cap with D8, which retires D5; its addendum adds F1 (a check that finds a stranger getting in takes the service off the internet); on 2026-12-22 also the one Google account as the owner's login, on Google client keys of the owner's own: the old password login stops being a known login, nothing in the tenant links accounts automatically, the admin app has no secret and gets no refresh token, and the setup binds the account on a confirmed first sign-in and lets nobody in until then; the same day, that a sign-in lasts up to a year with rotation kept, which replaces the 15 and 30 days approved before, that the outside check reads the values back, and that a run which changes the owner's account tells the stub in the same run, clears the old binding and confirms the old account gets no accepted token; and, decided in the package's contract review, that only what the service and its own packages list goes into its image, and that a file that looks like a secret stops the run
+    approved with conditions D1 to D7; the direct address carries the service's login, which can't make tables; on 2026-12-14 also that apps may skip a user's consent only if every first-party app in the Auth0 tenant is the owner's, only granted apps get tokens, each with the scopes meant for it, and the setup makes no roles in Auth0; on 2026-12-16 also the login's rules named in full, and no token got for a check kept past a run; on 2026-12-22 also the migration, key-table and grant lines, with conditions K1 to K7 (K1 and K2 amended in an addendum: the key table gets what the runner states, never delete; a later addendum lets the login keep PUBLIC's default rights to call functions and use types in the named schemas; two more addenda that day change no plan text: T5 on http loopback redirects, V7 amended to cover the login's two addresses, conditions on the check from outside, and W1 to W3 with a credential remake and the closed-service rule for apply --adopt; and from the runner's security review (graphql-command-runner-security-3, last addendum, point 1), the setup sets idle_in_transaction_session_timeout on the login it makes; from its close-out addendum (point 2), it also sets statement_timeout on that login; K3's read-back accepts these two role settings, which apply to the login only, not to the role that runs migrations), and the spend cap with D8, which retires D5; its addendum adds F1 (a check that finds a stranger getting in takes the service off the internet); on 2026-12-22 also the one Google account as the owner's login, on Google client keys of the owner's own: the old password login stops being a known login, nothing in the tenant links accounts automatically, the admin app has no secret and gets no refresh token, and the setup binds the account on a confirmed first sign-in and lets nobody in until then; the same day, that a sign-in lasts up to a year with rotation kept, which replaces the 15 and 30 days approved before, that the outside check reads the values back, and that a run which changes the owner's account tells the stub in the same run, clears the old binding and confirms the old account gets no accepted token; and, decided in the package's contract review, that only what the service and its own packages list goes into its image, and that a file that looks like a secret stops the run; on 2026-12-24 also installing the membership Action and the other ways to sign in, with conditions 18 to 21 and 27
   why: >-
     one misplaced credential or over-privileged login gets round the tenant wall; an app that skips consent can take scopes the user never agreed to; Auth0 roles would do nothing and invite someone to read them later
   checked:
@@ -132,9 +134,19 @@ solution-spec.components.service-deployment-setup:
     - https://auth0.com/pricing
     - https://auth0.com/docs/authenticate/identity-providers/social-identity-providers/devkeys
     - https://auth0.com/docs/manage-users/user-accounts/user-account-linking
-  date: 2026-12-22
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
+  date: 2026-12-24
 solution-spec.components.auth0:
-  origin: own
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved with two wordings: it also ends a sign-in, and a new provider's login is added with a code, never by a matching address
+  why: >-
+    an address match alone would let a migration hand over accounts
+  checked:
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan after, and the requirement statements; conditions in its findings.md"
+    - "not checked: the vendors' own pages, and anything on a real Auth0 tenant"
+  date: 2026-12-24
 solution-spec.components.postgres:
   origin: own
 solution-spec.components.google-cloud:
@@ -359,7 +371,16 @@ solution-spec.constraints.one-authenticate:
 solution-spec.constraints.verify-only:
   origin: own
 solution-spec.constraints.memberships-in-token:
-  origin: own
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved, names being for display only (conditions 22 and 23)
+  why: >-
+    a name never decides access
+  checked:
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
+    - "not checked: anything on a real Auth0 tenant; the vendors' own pages for Discord, GitHub and Google"
+  date: 2026-12-24
 solution-spec.constraints.tenant-wall:
   origin: own
 solution-spec.constraints.no-orm:
@@ -400,8 +421,6 @@ solution-spec.no-gos.ui-kit:
 solution-spec.no-gos.events:
   origin: own
 solution-spec.no-gos.compose-layer:
-  origin: own
-solution-spec.no-gos.membership-store:
   origin: own
 solution-spec.no-gos.immediate-revocation:
   origin: own
@@ -513,6 +532,9 @@ requirements.deploy.no-credential-kept:
     - "not checked: package code"
   date: 2026-12-10
 requirements.deploy.one-run-from-code:
+  # 2026-12-24: that a role added to the schema no longer stops the run is the
+  # reviewer's ("go with your picks", on the holdout tests); its wording, and the
+  # clause for services on the membership service, are the planner's.
   # Asked: can OpenTofu, the public package, one-run setup and staying free be
   # recorded as already yours? The question did not repeat the plan's wording.
   origin: told
@@ -548,7 +570,7 @@ requirements.deploy.only-intended-callers:
   origin: specialist
   specialist: security
   decision: >-
-    approved as worded, with client registration off and refusals tested (O1 to O3); on 2026-12-22 also that one named Google account is the owner's only way in; the same day, that the account is named in the service's settings, since only a trusted party changes those
+    approved as worded, with client registration off and refusals tested (O1 to O3); on 2026-12-22 also that one named Google account is the owner's only way in; the same day, that the account is named in the service's settings, since only a trusted party changes those; on 2026-12-24 also, for a service on the membership service, the people the owner let in, and a way to sign in the owner added on purpose, and what the check from outside reports, the same for both kinds of service (condition 27)
   why: >-
     open registration would let a stranger's app ask the owner for consent and hold their rights
   checked:
@@ -559,7 +581,8 @@ requirements.deploy.only-intended-callers:
     - https://auth0.com/pricing
     - https://auth0.com/docs/authenticate/identity-providers/social-identity-providers/devkeys
     - https://auth0.com/docs/manage-users/user-accounts/user-account-linking
-  date: 2026-12-22
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
+  date: 2026-12-24
 requirements.deploy.stays-free:
   # Asked on 2026-12-22, in the deployment setup's contract thread: accept
   # Google's spend cap alone, though it isn't instant and bills what was used
@@ -641,7 +664,8 @@ requirements.memberships.fixed-household:
       - "2026-12-22: bundle framework-runtime-admin-ui-security-1: the plan before and after, and the requirement statements"
       - "2026-12-23: the stub's contract at auth0-membership-stub 6c22258, denied: linked identity"
       - "not checked: anything on a real Auth0 tenant"
-    date: 2026-12-23
+      - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
+    date: 2026-12-24
 requirements.responses.same-everywhere:
   # Said of the revision as the review page showed it, with its cases marked
   # reviewed: it no longer leaves out fields that take arguments.
@@ -699,24 +723,26 @@ requirements.admin.sign-in-not-borrowed:
   origin: specialist
   specialist: security
   decision: >-
-    upheld, except that a browser still signed in to the owner's Google account can sign in again
+    upheld, except that a browser still signed in to the owner's Google account can sign in again; on 2026-12-24 the exception covers whichever provider the person signed in with
   why: >-
     whoever holds that Google session is the trusted login, and ending it would sign the owner out of Google everywhere
   checked:
     - "2026-12-22: bundle framework-runtime-admin-ui-security-1: the plan before and after, and the requirement statements"
     - "not checked: anything on a real Auth0 tenant"
-  date: 2026-12-22
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
+  date: 2026-12-24
 solution-spec.components.admin-ui-surface:
   origin: specialist
   specialist: security
   decision: >-
-    upheld: page files and sign-in details without a token, the description only with one and only what the caller may run; in its contract, the page files are a fixed set and no request path reaches the filesystem, and the page forbids framing and loads scripts only from itself
+    upheld: page files and sign-in details without a token, the description only with one and only what the caller may run; in its contract, the page files are a fixed set and no request path reaches the filesystem, and the page forbids framing and loads scripts only from itself; on 2026-12-24 also the tenants' names, with condition 23
   why: >-
     it tells nobody more than they could already do
   checked:
     - "2026-12-22: bundle framework-runtime-admin-ui-security-1: the plan before and after, and the requirement statements"
     - "not checked: anything on a real Auth0 tenant"
-  date: 2026-12-22
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
+  date: 2026-12-24
 solution-spec.components.graphql-admin-ui:
   # Which submissions are sent again is the reviewer's: "It sounds like it
   # would not be safe to apply except for commands marked as idempotent."
@@ -725,13 +751,14 @@ solution-spec.components.graphql-admin-ui:
   origin: specialist
   specialist: security
   decision: >-
-    upheld; the same day, it never signs back in by itself after a sign-out, and signing out also ends the Auth0 session
+    upheld; the same day, it never signs back in by itself after a sign-out, and signing out also ends the Auth0 session; on 2026-12-24 also showing the tenant by name, with ID where names could be confused
   why: >-
     it runs on the service's own origin, keeps the token in memory only, and decides nothing about access
   checked:
     - "2026-12-22: bundle framework-runtime-admin-ui-security-1: the plan before and after, and the requirement statements"
     - "not checked: anything on a real Auth0 tenant"
-  date: 2026-12-22
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
+  date: 2026-12-24
 solution-spec.connections.host-mounts-admin-ui:
   origin: own
 solution-spec.connections.admin-ui-reads-service:
@@ -810,3 +837,325 @@ solution-spec.constraints.admin-ui-in-react:
   origin: told
   quote: the admin should be 100% react with the state management conventions I mentioned elsewhwe already
   date: 2026-12-23
+# The membership service, 2026-12-24. The reviewer decided much of it in another
+# conversation; where only a paraphrase of theirs is on file, a comment says so
+# and the entry stays own or built-on.
+solution-spec.components.membership-service:
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved with conditions 1 to 10 and 24 to 26
+  why: >-
+    a sign-in is keyed by the provider and its own user ID, so an address alone never opens an account
+  checked:
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
+    - "not checked: anything on a real Auth0 tenant; the vendors' own pages for Discord, GitHub and Google"
+  date: 2026-12-24
+solution-spec.components.auth0-membership-action:
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved with conditions 11 to 17, 24 and 28
+  why: >-
+    it runs where tokens are made, so what it takes from the request and when it asks decide who gets in
+  checked:
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
+    - "not checked: anything on a real Auth0 tenant; the vendors' own pages for Discord, GitHub and Google"
+  date: 2026-12-24
+solution-spec.components.google-sign-in:
+  # Existing Google accounts as the first way to sign in is the reviewer's.
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved
+  why: >-
+    the earlier accepted risk on addresses outside Gmail and Workspace stands
+  checked:
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan after, and the requirement statements; conditions in its findings.md"
+    - "not checked: the vendors' own pages, and anything on a real Auth0 tenant"
+  date: 2026-12-24
+solution-spec.components.discord-sign-in:
+  # Google, Discord and GitHub, plus email and password, are the reviewer's:
+  # "that should be enough for a while" (2026-12-24).
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved with condition 18
+  why: >-
+    its own verified field is what counts
+  checked:
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan after, and the requirement statements; conditions in its findings.md"
+    - "not checked: the vendors' own pages, and anything on a real Auth0 tenant"
+  date: 2026-12-24
+solution-spec.components.github-sign-in:
+  # As for Discord.
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved with condition 18
+  why: >-
+    an address it doesn't vouch for falls to our message
+  checked:
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan after, and the requirement statements; conditions in its findings.md"
+    - "not checked: the vendors' own pages, and anything on a real Auth0 tenant"
+  date: 2026-12-24
+solution-spec.components.mail-service:
+  origin: own
+solution-spec.connections.setup-installs-membership-action:
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved under conditions 18 to 21
+  why: >-
+    a provider flag mapped wrongly would verify an address nobody confirmed
+  checked:
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
+    - "not checked: anything on a real Auth0 tenant; the vendors' own pages for Discord, GitHub and Google"
+  date: 2026-12-24
+solution-spec.connections.action-asks-memberships:
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved, the credential limited to these five operations (condition 9)
+  why: >-
+    a leaked one can then mint no token and grant nobody a service
+  checked:
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
+    - "not checked: anything on a real Auth0 tenant; the vendors' own pages for Discord, GitHub and Google"
+  date: 2026-12-24
+solution-spec.connections.action-adds-claims:
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved under conditions 11 to 17
+  why: >-
+    the Action refuses rather than guesses
+  checked:
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
+    - "not checked: anything on a real Auth0 tenant; the vendors' own pages for Discord, GitHub and Google"
+  date: 2026-12-24
+solution-spec.connections.action-follows-claims-mapping:
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved
+  why: >-
+    the names and shapes keep one owner
+  checked:
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
+    - "not checked: anything on a real Auth0 tenant; the vendors' own pages for Discord, GitHub and Google"
+  date: 2026-12-24
+solution-spec.connections.membership-service-runs-on-host:
+  origin: own
+solution-spec.connections.membership-service-on-cloud-run:
+  origin: own
+solution-spec.connections.membership-service-keeps-people:
+  origin: own
+solution-spec.connections.membership-service-trusts-auth0:
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved; its own sign-in stays on the stub
+  why: >-
+    it can't depend on asking itself, and the owner gets in when it is down
+  checked:
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
+    - "not checked: anything on a real Auth0 tenant; the vendors' own pages for Discord, GitHub and Google"
+  date: 2026-12-24
+solution-spec.connections.page-served-from-cloud-run:
+  origin: own
+solution-spec.connections.auth0-signs-in-with-google:
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved, naming the provider's own account ID and whether it vouches for the address
+  why: >-
+    an account is keyed by that ID, and only a vouched address counts
+  checked:
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan after, and the requirement statements; conditions in its findings.md"
+    - "not checked: the vendors' own pages, and anything on a real Auth0 tenant"
+  date: 2026-12-24
+solution-spec.connections.auth0-signs-in-with-discord:
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved, naming the provider's own account ID and whether it vouches for the address
+  why: >-
+    an account is keyed by that ID, and only a vouched address counts
+  checked:
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan after, and the requirement statements; conditions in its findings.md"
+    - "not checked: the vendors' own pages, and anything on a real Auth0 tenant"
+  date: 2026-12-24
+solution-spec.connections.auth0-signs-in-with-github:
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved, naming the provider's own account ID and whether it vouches for the address
+  why: >-
+    an account is keyed by that ID, and only a vouched address counts
+  checked:
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan after, and the requirement statements; conditions in its findings.md"
+    - "not checked: the vendors' own pages, and anything on a real Auth0 tenant"
+  date: 2026-12-24
+solution-spec.connections.auth0-sends-mail:
+  origin: own
+solution-spec.constraints.directory-tenant:
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved while only the owner and the Action call it
+  why: >-
+    the tenant wall separates nobody there, so any other caller needs tenancy groups as tenants first
+  checked:
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
+    - "not checked: anything on a real Auth0 tenant; the vendors' own pages for Discord, GitHub and Google"
+  date: 2026-12-24
+solution-spec.no-gos.directory-sync:
+  origin: own
+solution-spec.no-gos.shared-invites:
+  # The three cases and their order are the reviewer's (2026-12-24, on file as
+  # a paraphrase): invites by hand first, then limited invites, then public
+  # signup.
+  origin: own
+solution-spec.no-gos.removing-an-invite-tree:
+  # Removing bad actors at the root of an invite tree is the reviewer's aim.
+  origin: own
+solution-spec.no-gos.public-signup:
+  # As for shared invites.
+  origin: own
+solution-spec.no-gos.other-providers:
+  origin: built-on
+  on: requirements.memberships.one-sign-in
+  added: that Microsoft and the rest wait
+solution-spec.no-gos.merging-accounts:
+  origin: own
+solution-spec.no-gos.several-tenancy-groups:
+  origin: told
+  quote: just the temporary initial universal tenant
+  date: 2026-12-24
+solution-spec.no-gos.own-account-page:
+  origin: own
+solution-spec.no-gos.signup-pages:
+  origin: own
+requirements.memberships.invited-people-only:
+  # People added by hand or given a personal code, for specific services, is the
+  # reviewer's first case (2026-12-24, on file as a paraphrase). The lifetimes,
+  # that an added address is a Google one, and what a refused person is told
+  # are the planner's.
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved; reworded so an added address doesn't get in when an account that signs in another way has it
+  why: >-
+    two accounts can never share an address
+  checked:
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
+    - "not checked: anything on a real Auth0 tenant; the vendors' own pages for Discord, GitHub and Google"
+  date: 2026-12-24
+requirements.memberships.invited-by:
+  # That every user records who invited them, from the first case on, so bad
+  # actors can be removed at the root, is the reviewer's (2026-12-24, on file as
+  # a paraphrase). That it outlasts removal is the planner's.
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved
+  why: >-
+    a record only, which outlasts removal
+  checked:
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
+    - "not checked: anything on a real Auth0 tenant; the vendors' own pages for Discord, GitHub and Google"
+  date: 2026-12-24
+requirements.memberships.one-sign-in:
+  # One sign-in for a person across all services is the reviewer's, on file as a
+  # paraphrase. The quote is about Google, Discord and GitHub, plus email and
+  # password. The order on the page is the planner's.
+  origin: told
+  quote: that should be enough for a while
+  date: 2026-12-24
+  specialist-review:
+    specialist: security
+    outcome: agrees
+    why: >-
+      which services a person may use stays separate for each, so one sign-in opens nothing by itself
+    checked:
+      - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
+    date: 2026-12-24
+requirements.memberships.several-ways-to-sign-in:
+  # Also the reviewer's, on file as paraphrases: one account with one or more
+  # ways to sign in, two accounts never share an email and a match is linked or
+  # denied, only verified addresses count, and the person chooses between the
+  # provider and a message of ours ("couldnt we run unverified emails through
+  # our verification flow instead?"). That the offer to link waits for a page of
+  # the person's own is the planner's.
+  # "you link accounts against signed in ones but we can offer to link over
+  # email matches" (2026-12-24).
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved; reworded for a password made on somebody else's address and for a way to sign in whose address changes
+  why: >-
+    both could otherwise carry a person into somebody else's account
+  checked:
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
+    - "not checked: anything on a real Auth0 tenant; the vendors' own pages for Discord, GitHub and Google"
+  date: 2026-12-24
+requirements.memberships.current-groups-in-token:
+  # Admin per service, not per group, is the reviewer's (2026-12-24, paraphrase).
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved; a refusal when the service can't answer is right
+  why: >-
+    older or guessed access would outlive a removal
+  checked:
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
+    - "not checked: anything on a real Auth0 tenant; the vendors' own pages for Discord, GitHub and Google"
+  date: 2026-12-24
+requirements.memberships.named-groups:
+  # That groups always have a name is the reviewer's (2026-12-24, paraphrase).
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved, with conditions 22 and 23 for the contracts
+  why: >-
+    a name is text the owner types and grants nothing
+  checked:
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
+    - "not checked: anything on a real Auth0 tenant; the vendors' own pages for Discord, GitHub and Google"
+  date: 2026-12-24
+requirements.memberships.owner-manages:
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved, with codes of at least 60 random bits and conditions 9 and 26
+  why: >-
+    nobody but the owner gets a role that runs these
+  checked:
+    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
+    - "not checked: anything on a real Auth0 tenant; the vendors' own pages for Discord, GitHub and Google"
+  date: 2026-12-24
+notes.stub-stays:
+  origin: own
+notes.groups-as-tenants-later:
+  origin: own
+notes.new-service-appears:
+  origin: own
+notes.code-shown-once:
+  origin: own
+notes.sign-in-ways-to-try:
+  origin: own
+notes.new-role-goes-live:
+  origin: own
+notes.nobody-in-while-down:
+  origin: own
+notes.link-offer-later:
+  origin: own
+notes.admin-or-member:
+  origin: own
+notes.code-lifetimes:
+  origin: own
+notes.removed-stays-known:
+  origin: own
+notes.mail-service-open:
+  origin: own

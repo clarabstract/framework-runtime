@@ -3,7 +3,7 @@
   "reviewer": "clara",
   "skill": "solution-planner",
   "scope": "framework-runtime",
-  "rated": "2026-12-23",
+  "rated": "2026-12-24",
   "items": {
     "solution-spec.components.pg-tenant-guard": {
       "factors": {
@@ -35,11 +35,11 @@
         "decided": {
           "value": "yes",
           "origin": "specialist",
-          "why": "Security approved the tenants list and re-check with J1 to J3, and the reviewer chose the list; the entry goes no further"
+          "why": "Security approved the tenants' names on 2026-12-24, with a condition, on top of the list and the re-check; the entry goes no further"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Decision, reviewer choice and entry agree, and match the approved contract"
+          "why": "The one new line matches the decision and the named-groups requirement"
         },
         "impact": {
           "value": "high",
@@ -287,15 +287,15 @@
         "decided": {
           "value": "yes",
           "origin": "specialist",
-          "why": "Security upheld the split and, on 2026-12-22, every declared role only for the owner's login through the admin app; the entry goes no further"
+          "why": "Security upheld the split and, on 2026-12-24, that it stays for services not on the membership service, that service included; the entry goes no further"
         },
         "uncertainty": {
           "value": "low",
-          "why": "The new owns and does-not lines match the decision"
+          "why": "The new purpose and reason to stay match the decision and the fixed-household statement"
         },
         "impact": {
           "value": "high",
-          "why": "Decides who gets a household, and now every role, inside the token issuer"
+          "why": "Decides who gets a household, and every role, inside the token issuer"
         },
         "leverage": {
           "value": "low",
@@ -312,19 +312,19 @@
         "decided": {
           "value": "partly",
           "origin": "specialist",
-          "why": "Security's decisions and the reviewer's six image points cover most; that it never runs a service's build step, and the secret-file stop, aren't in this record"
+          "why": "Security approved the Action's install and the other sign-in ways; the page's name, logo and colours, and the accounts the owner makes by hand, aren't in its decision"
         },
         "uncertainty": {
           "value": "low",
-          "why": "The image lines match the setup's contract, and its own record shows security decided the secret-file stop there"
+          "why": "The new lines follow the membership requirements; which mail service it uses is open, and asked in a note"
         },
         "impact": {
           "value": "medium",
-          "why": "The added part leaves a build step to the owner before each run; easy to change later"
+          "why": "More one-time accounts and keys for the owner to hand over, and a build step before each run; all easy to change later"
         },
         "leverage": {
           "value": "high",
-          "why": "Whether the owner still has a step before the one run is usability; security covers the rest alone"
+          "why": "What the owner prepares before the one run, and how the sign-in page looks, are usability; security covers the rest alone"
         }
       },
       "specialist": null,
@@ -335,27 +335,28 @@
     "solution-spec.components.auth0": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "yes",
+          "origin": "specialist",
+          "date": "2026-12-24",
+          "why": "approved with two wordings: it also ends a sign-in, and a new provider's login is added with a code, never by a matching address"
         },
         "uncertainty": {
-          "value": "low",
-          "why": "Browser sign-in is a standard thing to rely on Auth0 for, and the way out is stated"
+          "value": "medium",
+          "why": "Its notes say unverified addresses and three social sign-ins on the free plan are untried; forms and mail from an Action are stated as fact"
         },
         "impact": {
-          "value": "medium",
-          "why": "Swapping issuers touches the mapping, stub and setup, and now the page's sign-in"
+          "value": "high",
+          "why": "The membership design rests on these; a paid plan is a cost the owner ruled out"
         },
         "leverage": {
           "value": "low",
-          "why": "Token issuing is security's area"
+          "why": "Token issuing is security's area; the free-plan question is asked of the reviewer in a note"
         }
       },
-      "specialist": "security",
+      "specialist": null,
       "level": "skip",
-      "route": "specialist:security",
-      "step": 4
+      "route": "reviewer",
+      "step": 1
     },
     "solution-spec.components.postgres": {
       "factors": {
@@ -1437,13 +1438,13 @@
     "solution-spec.constraints.memberships-in-token": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security approved it on 2026-12-24, names being for display only; the entry goes no further"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Consistent with the stub and the token check"
+          "why": "Consistent with the stub, the Action and the token check"
         },
         "impact": {
           "value": "high",
@@ -1451,13 +1452,13 @@
         },
         "leverage": {
           "value": "low",
-          "why": "Access; security's alone"
+          "why": "Security decided it alone; nothing left for the reviewer"
         }
       },
-      "specialist": "security",
+      "specialist": null,
       "level": "skip",
-      "route": "specialist:security",
-      "step": 4
+      "route": "reviewer",
+      "step": 1
     },
     "solution-spec.constraints.tenant-wall": {
       "factors": {
@@ -1595,19 +1596,19 @@
         },
         "uncertainty": {
           "value": "low",
-          "why": "The label format has to come before the page that uses it"
+          "why": "The new steps follow what depends on what, and the first service still goes online before them"
         },
         "impact": {
-          "value": "low",
-          "why": "Only the last steps are left"
+          "value": "medium",
+          "why": "Sets when the owner can invite anyone: after the admin UI; easy to reorder before the phase starts"
         },
         "leverage": {
           "value": "high",
-          "why": "Order of delivery is the reviewer's, but little is left to change"
+          "why": "Order of delivery is the reviewer's"
         }
       },
       "specialist": null,
-      "level": "skip",
+      "level": "maybe",
       "route": "reviewer",
       "step": 4
     },
@@ -1620,7 +1621,7 @@
         },
         "uncertainty": {
           "value": "low",
-          "why": "Adding labels follows from requiring one of every entity"
+          "why": "Only the stub's name changed, from store to service"
         },
         "impact": {
           "value": "low",
@@ -1756,31 +1757,6 @@
         "impact": {
           "value": "low",
           "why": "Can be added later"
-        },
-        "leverage": {
-          "value": "high",
-          "why": "Product scope"
-        }
-      },
-      "specialist": null,
-      "level": "skip",
-      "route": "reviewer",
-      "step": 4
-    },
-    "solution-spec.no-gos.membership-store": {
-      "factors": {
-        "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
-        },
-        "uncertainty": {
-          "value": "low",
-          "why": "The stub stands in, as the plan says"
-        },
-        "impact": {
-          "value": "low",
-          "why": "Can be added later by design"
         },
         "leverage": {
           "value": "high",
@@ -2428,11 +2404,11 @@
           "origin": "told",
           "quote": "yes to those 4",
           "date": "2026-12-09",
-          "why": "Yes covers one-run setup; no copying by hand, answering at the end and safe re-runs are added"
+          "why": "Yes covers one-run setup, and a comment gives the reviewer's go-ahead on a new role; that wording and the membership clause are added"
         },
         "uncertainty": {
-          "value": "low",
-          "why": "The additions spell out one run; the statement is unchanged, and the setup now makes the image as the reviewer chose"
+          "value": "medium",
+          "why": "A service new to the membership service has nobody let in when its run ends, so the new clause promises little; a miss is logged here"
         },
         "impact": {
           "value": "medium",
@@ -2444,24 +2420,25 @@
         }
       },
       "specialist": null,
-      "level": "maybe",
+      "level": "review",
       "route": "reviewer",
-      "step": 4
+      "step": 3
     },
     "requirements.deploy.only-intended-callers": {
       "factors": {
         "decided": {
           "value": "yes",
           "origin": "specialist",
-          "why": "Security approved it as worded and, on 2026-12-22, one Google account named in the service's settings as the owner's only way in"
+          "date": "2026-12-24",
+          "why": "Security approved it on 2026-12-24, the report of the check from outside included (condition 27)"
         },
         "uncertainty": {
           "value": "medium",
-          "why": "Free-plan controls and anything on a real Auth0 tenant weren't checked"
+          "why": "The check's list was written for the stub; nothing says what it reports for a service on the membership service"
         },
         "impact": {
           "value": "high",
-          "why": "A wrong caller getting a token is a named stake"
+          "why": "A wrong caller getting a token is a named stake, and this check is how the owner would find out"
         },
         "leverage": {
           "value": "low",
@@ -2788,11 +2765,11 @@
           "origin": "told",
           "quote": "the household goes only into tokens for the service the stub is installed for, with the same logins and the same chat and script roles",
           "date": "2026-12-03",
-          "why": "Quote covers service, logins and roles; admin-page roles and refusal on a linked identity are added, both decided by security"
+          "why": "Quote covers service, logins and roles; admin-page roles, the linked-identity refusal and staying for the membership service are added, all decided by security"
         },
         "uncertainty": {
           "value": "low",
-          "why": "The refusal matches the stub's recorded security decisions; nothing was tried on a real Auth0 tenant"
+          "why": "The new opening matches security's 2026-12-24 decision on the stub; nothing was tried on a real Auth0 tenant"
         },
         "impact": {
           "value": "high",
@@ -3347,7 +3324,7 @@
         "decided": {
           "value": "partly",
           "origin": "specialist",
-          "why": "Security upheld what is served with and without a token; labels, the by-ID query, document text and field order go further"
+          "why": "Security upheld what is served with and without a token, and now the tenants' names; labels, the by-ID query, document text and field order go further"
         },
         "uncertainty": {
           "value": "medium",
@@ -3372,11 +3349,11 @@
         "decided": {
           "value": "partly",
           "origin": "specialist",
-          "why": "Security upheld token and sign-in; form structure and resend-only-if-idempotent follow the reviewer's words; screens and label filling go further"
+          "why": "Security upheld token, sign-in and showing the tenant by name; form structure and resending follow the reviewer's words; screens and label filling go further"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Restates the admin requirements and, on resending, the page's approved contract; the open choices are rated there"
+          "why": "Restates the admin and named-groups requirements and, on resending, the page's approved contract; the open choices are rated there"
         },
         "impact": {
           "value": "medium",
@@ -3447,11 +3424,11 @@
         "decided": {
           "value": "yes",
           "origin": "specialist",
-          "why": "Security upheld it: the same token check as every other surface"
+          "why": "Security upheld the call, and on 2026-12-24 approved the tenants' names on both components it joins"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Follows the one-authenticate constraint"
+          "why": "Follows the one-authenticate constraint; names come with the list already given"
         },
         "impact": {
           "value": "high",
@@ -3624,11 +3601,11 @@
         "decided": {
           "value": "no",
           "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "why": "Record says own; today's commit says the reviewer accepted the change, but no words of theirs are on file for it"
         },
         "uncertainty": {
           "value": "medium",
-          "why": "No source for how an operation is tied to a record or a lifecycle state; the statement hedges with a fallback"
+          "why": "Rereading the list after a refusal is new, and how an operation is tied to a record or a state still has no source"
         },
         "impact": {
           "value": "medium",
@@ -3674,11 +3651,11 @@
         "decided": {
           "value": "yes",
           "origin": "specialist",
-          "why": "Security upheld it, with the exception for a browser still signed in to the owner's Google account, which the statement has"
+          "why": "Security upheld it, the exception now covering whichever provider the person signed in with, and sign-out ending the issuer's session"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Decided by security on the final wording"
+          "why": "The draft's new sentences match the decisions on this requirement and on the page"
         },
         "impact": {
           "value": "high",
@@ -3921,6 +3898,1217 @@
         "leverage": {
           "value": "high",
           "why": "React UI, the reviewer's specialty"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "solution-spec.components.membership-service": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "specialist",
+          "why": "Security approved it with conditions; what it keeps about a person, and that services appear through the Action, are design choices no decision on file covers"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "The reviewer's choices for it are on file only as paraphrases, and it must be made to fit a version built before this plan"
+        },
+        "impact": {
+          "value": "high",
+          "why": "People, sign-ins and access for every service: a data shape that is hard to change once people are in"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "A new service's ownership and data are architecture and product design; security covered access alone"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 3
+    },
+    "solution-spec.components.auth0-membership-action": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security approved it with conditions, what people are told at sign-in and which roles an admin and a member get included"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "Gives CHAT and SCRIPT in every service without saying whose names they are; nothing was tried on a real Auth0 tenant"
+        },
+        "impact": {
+          "value": "high",
+          "why": "It runs where tokens are made and decides who gets in"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Security decided it alone; nothing left for the reviewer"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "solution-spec.components.google-sign-in": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "date": "2026-12-24",
+          "why": "approved"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Google vouches for its addresses, and the owner's login already uses it"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "The owner's own login is a Google account, so replacing it means moving that first"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Which provider vouches for what is security's area; the choice of providers is the reviewer's own"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "solution-spec.components.discord-sign-in": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "date": "2026-12-24",
+          "why": "approved with condition 18"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "Its note says it is untried whether an address nobody confirmed comes out as unverified"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "A wrong verified flag would count an address nobody confirmed; the provider itself is optional and replaceable"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Whether a provider's flag can be trusted is security's area"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "solution-spec.components.github-sign-in": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "date": "2026-12-24",
+          "why": "approved with condition 18"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "A note says it is untried whether an address nobody confirmed comes out as unverified"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "A wrong verified flag would count an address nobody confirmed; the provider itself is optional and replaceable"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Whether a provider's flag can be trusted is security's area"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "solution-spec.components.mail-service": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "No service is chosen; the entry asks only for what any mail service Auth0 sends through can do"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Without one there are no password accounts and no verifying by message; changing it later is a setting"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "Which service is the reviewer's pick, asked in its note; the entry itself fits any of them"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 3
+    },
+    "solution-spec.connections.setup-installs-membership-action": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security approved it under conditions 18 to 21; the entry goes no further"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Mirrors the stub's install connection"
+        },
+        "impact": {
+          "value": "high",
+          "why": "A wrongly installed Action decides who gets tokens for every service"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Security decided it alone; nothing left for the reviewer"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "solution-spec.connections.action-asks-memberships": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security approved these five uses and limited the Action's credential to them"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Each use matches a line the Action or the service owns"
+        },
+        "impact": {
+          "value": "high",
+          "why": "This answer decides who gets into every service"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Security decided it alone; nothing left for the reviewer"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "solution-spec.connections.action-adds-claims": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security approved it under conditions 11 to 17; the entry goes no further"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "Forms, sending a message and caching a token from an Action are relied on without a trial on a real Auth0 tenant"
+        },
+        "impact": {
+          "value": "high",
+          "why": "If Auth0 can't do one of these on the free plan, the sign-in flow changes"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Security decided it alone; nothing left for the reviewer"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "solution-spec.connections.action-follows-claims-mapping": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security approved it: the claims' names and shapes keep one owner"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Same shape as the stub's connection, with the names added"
+        },
+        "impact": {
+          "value": "high",
+          "why": "A mismatch here fails every sign-in or misreads a tenant"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Security decided it alone; nothing left for the reviewer"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "solution-spec.connections.membership-service-runs-on-host": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "A service built on the runtime like any other"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Ties the owner's membership page to the generated admin UI"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "Architecture, but it follows from the plan's own aim"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.connections.membership-service-on-cloud-run": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "Scaled to zero, it starts cold inside a sign-in or renewal; nothing says that fits the time an Action gets"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "A slow start fails sign-ins at every service that uses it; keeping one copy warm fixes it, at a cost"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Hosting architecture against the stay-free rule, both the reviewer's"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 3
+    },
+    "solution-spec.connections.membership-service-keeps-people": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "A database of its own, like every service"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Only names Postgres; what is kept is rated on the component"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Nothing here to decide beyond the component"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.connections.membership-service-trusts-auth0": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security approved it: the service's own sign-in stays on the stub"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Matches the stub staying for this service"
+        },
+        "impact": {
+          "value": "high",
+          "why": "Who may call the service that decides everyone's access"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Security decided it alone; nothing left for the reviewer"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "solution-spec.connections.page-served-from-cloud-run": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "The page's files already ship in the service's container"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Names where the files are served from; nothing new is built"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Nothing here to decide"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.connections.auth0-signs-in-with-google": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "date": "2026-12-24",
+          "why": "approved, naming the provider's own account ID and whether it vouches for the address"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Standard social sign-in, already used for the owner's login"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "The address it gives is what an invite by address matches"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Sign-in is security's area"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "solution-spec.connections.auth0-signs-in-with-discord": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "date": "2026-12-24",
+          "why": "approved, naming the provider's own account ID and whether it vouches for the address"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Standard social sign-in; whether its verified flag can be trusted is rated on the component"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "The address it gives feeds the rule of one account per address"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Sign-in is security's area"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "solution-spec.connections.auth0-signs-in-with-github": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "date": "2026-12-24",
+          "why": "approved, naming the provider's own account ID and whether it vouches for the address"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Standard social sign-in; whether its verified flag can be trusted is rated on the component"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "The address it gives feeds the rule of one account per address"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Sign-in is security's area"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "solution-spec.connections.auth0-sends-mail": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Any mail service Auth0 can send through does this; which one is open on the component"
+        },
+        "impact": {
+          "value": "low",
+          "why": "One message to one address; the service behind it is a setting"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Nothing here to decide beyond the component"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.constraints.directory-tenant": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "specialist",
+          "why": "Security approved one reserved tenant while only the owner and the Action call it; putting off groups as tenants is a cost choice outside its area"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "A deliberate choice, with the other way spelled out in its note"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "The next phase starts with a data migration, on a small directory"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Data shape, and when to pay for it, are architecture"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.no-gos.directory-sync": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Split from the old membership-store no-go, which already left SCIM out"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Can be added later by design"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Product scope"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.no-gos.shared-invites": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; a comment says the three cases and their order are the reviewer's, on file as a paraphrase"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows the order the comment gives, and its condition matches the directory-tenant constraint"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Left for the next phase by design"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Product scope"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.no-gos.removing-an-invite-tree": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; the comment gives the reviewer's aim, and putting off removal in one go is the planner's"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "With only the owner inviting, the tree is one level deep, and who invited whom is recorded from the start"
+        },
+        "impact": {
+          "value": "low",
+          "why": "The owner can still remove people one by one"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Product scope"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.no-gos.public-signup": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; a comment says the order of the three cases is the reviewer's, on file as a paraphrase"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Last of the three cases in the order the comment gives"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Left for a later phase by design"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Product scope"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.no-gos.other-providers": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "built-on",
+          "on": "requirements.memberships.one-sign-in",
+          "why": "Builds on the reviewer's pick of providers; that Microsoft and the rest wait is added"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "The reviewer said the chosen providers are enough for now"
+        },
+        "impact": {
+          "value": "low",
+          "why": "A provider can be added later without changing a service"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Product scope"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.no-gos.merging-accounts": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "The rule of one account per address keeps most second accounts from arising"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Someone with two accounts keeps both until the owner removes one; rare, and addable later"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Product scope"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.no-gos.several-tenancy-groups": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "told",
+          "quote": "just the temporary initial universal tenant",
+          "date": "2026-12-24",
+          "why": "The quote covers one group for everyone now; how each service later chooses shared or private space is added"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "The later setting is reasoned from the sign-in answer being per service already"
+        },
+        "impact": {
+          "value": "low",
+          "why": "The added part describes a later phase and builds nothing"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Product scope"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.no-gos.own-account-page": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Consistent with the directory-tenant constraint and the code rule in the sign-in requirement"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Until it exists the owner makes a code by hand each time someone adds a way to sign in"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Product scope and usability"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.no-gos.signup-pages": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "The Action's screens run on the issuer's pages, so nothing in the plan contradicts it"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Pages of our own can be added later"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Product scope"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "notes.stub-stays": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; it reports what security decided on the stub on 2026-12-24"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Matches the stub's entry and its decision"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Keeps a script that is already built"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Security decided it alone on the stub"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "notes.groups-as-tenants-later": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "The note says the other way is better if shared invites follow soon, and the plan calls them wanted next"
+        },
+        "impact": {
+          "value": "high",
+          "why": "The directory's tenant model is a data shape; changing it later is a migration of everyone's records"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Architecture, and when to pay for it, are the reviewer's"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 3
+    },
+    "notes.new-service-appears": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "After a setup run nobody is in, the owner included, while the one-run statement promises an answer to whoever was let in by then"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "A failed sign-in and a visit to another page for every new service; fixable later"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Usability of the owner's own deploy flow"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 3
+    },
+    "notes.code-shown-once": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "The usual handling of a secret that isn't stored readable, and security approved the rule"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Losing a code costs a withdrawal and a new one"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "A small usability point"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "notes.nobody-in-while-down": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; the choice it describes was decided by security on current-groups-in-token"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Security chose refusal over stale access on the requirement"
+        },
+        "impact": {
+          "value": "high",
+          "why": "An outage of one service stops sign-in and renewal at every service that uses it"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Security decides alone and chose refusal; the reviewer can audit it there"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "notes.link-offer-later": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; a comment says the reviewer asked for the offer and that putting it off is the planner's"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "It leaves out something the reviewer asked for, on the planner's own reasoning"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "People need a code from the owner to add a way to sign in until the account page exists"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Product scope and usability"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 3
+    },
+    "notes.admin-or-member": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; a comment says admin per service is the reviewer's, with no quote on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Matches the roles the token requirement gives, which security approved"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Two levels fix what someone who isn't an admin can ever be given"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Who may do what is security's alone, by the reviewer's profile"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "notes.code-lifetimes": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "Both lengths are the planner's own, with no source; security approved the statements that hold them"
+        },
+        "impact": {
+          "value": "low",
+          "why": "A number in a setting, easy to change"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "How long a friend has to use a code is usability; expiry itself is security's"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 3
+    },
+    "notes.removed-stays-known": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; a comment says outlasting removal is the planner's"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "That a person can't be erased is a side effect nobody chose, and no other way is offered"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Removed people's addresses are kept for good; erasing could be added later"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "What is kept about people is a product and privacy choice, not an access one"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 3
+    },
+    "notes.new-role-goes-live": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; the requirement's comment gives the decision to the reviewer and the wording to the planner"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "The wording follows the stub's rule: every role on the admin page, CHAT in chat"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "A new role is live for the owner as soon as a run ends"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "How the owner deploys is functionality and usability"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 4
+    },
+    "notes.mail-service-open": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "high",
+          "why": "No mail service is chosen, and someone has to pick one"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Until then no password accounts and no verifying by message; Google sign-in is unaffected"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "A vendor and cost choice for the owner"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 2
+    },
+    "notes.sign-in-ways-to-try": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "high",
+          "why": "The planner doesn't know whether the free plan takes three such sign-ins, or how addresses nobody confirmed come out"
+        },
+        "impact": {
+          "value": "high",
+          "why": "A wrong answer costs a provider or a paid plan, which the owner ruled out"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Only a trial on the owner's Auth0 account settles it, and what to drop if it fails is theirs"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 2
+    },
+    "requirements.memberships.current-groups-in-token": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security approved it as worded, refusal when the service can't answer included; a comment says admin per service is the reviewer's"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "Gives CHAT in every service without saying whose name it is, or what a service that declares none gets"
+        },
+        "impact": {
+          "value": "high",
+          "why": "Decides each person's roles in every service"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Security decided it alone; nothing left for the reviewer"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "requirements.memberships.invited-by": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "specialist",
+          "why": "Security approved the record; that it can never be erased is a privacy choice outside its area, and the planner's by the comment"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "The statement is clear, and its one open consequence is asked in a note"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Kept for good about every person; erasing could be added later"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "What is kept about people is product design"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 4
+    },
+    "requirements.memberships.invited-people-only": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security approved it after rewording; a comment says inviting by hand or by code is the reviewer's, on file as a paraphrase"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Lifetimes and what a refused person is told are the planner's, approved by security; the lifetimes are asked in a note"
+        },
+        "impact": {
+          "value": "high",
+          "why": "Decides who gets into a service at all"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Security decided it alone; nothing left for the reviewer"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "requirements.memberships.named-groups": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "specialist",
+          "why": "Security approved names as display only; how the page shows them is added, and a comment says groups always having a name is the reviewer's"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Name first, ID where names could be confused or are missing; nothing hedges"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Labels on a page, easy to change"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Usability of a React UI"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "requirements.memberships.one-sign-in": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "told",
+          "quote": "that should be enough for a while",
+          "date": "2026-12-24",
+          "why": "The quote covers the providers; one account everywhere is on file as a paraphrase, and the order on the page is the planner's"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Standard single sign-on through one issuer, and security agrees"
+        },
+        "impact": {
+          "value": "low",
+          "why": "The added part is the order of choices on a page"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Usability of the sign-in page"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "requirements.memberships.owner-manages": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "specialist",
+          "why": "Security approved who may do this and how codes are kept; what the owner can do on the page, and taking over IDs from the stub, are the planner's"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "No source for moving a service over by giving its old IDs, and three notes hang open on it"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "The owner's everyday tool; a wrong ID on moving over hides a service's data until fixed"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Functionality and usability of the owner's own page"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 3
+    },
+    "requirements.memberships.several-ways-to-sign-in": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security approved it after rewording twice; comments give the reviewer's rules, mostly as paraphrases"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "The one part put off, the offer to link, is asked in a note"
+        },
+        "impact": {
+          "value": "high",
+          "why": "A mistake here carries a person into someone else's account"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Security decided it alone; nothing left for the reviewer"
         }
       },
       "specialist": null,
