@@ -185,3 +185,18 @@ Given('a signed token with no user claim that lists no household', async functio
   const ns = (await this.issuer()).namespace;
   this.token = await this.tokenFor({ tenants: {}, claims: { [`${ns}user_id`]: undefined, [`${ns}tenants`]: undefined } });
 });
+
+// One household listed twice: the same ID written in small and in capital letters, as two keys of the claim.
+Given(/^a token listing household (\w) twice, in different letter case$/, function (this: FrameworkWorld, h: string) {
+  const id = this.household(h);
+  assert.notEqual(id, id.toUpperCase(), 'this ID has no letters to write in capitals');
+  this.data.listed = { [id]: this.plan.roles, [id.toUpperCase()]: this.plan.roles };
+});
+
+Given(/^listing (?:household (\w) once|no other household) and marking (no|\w)(?: as the)? default$/, async function (this: FrameworkWorld, g: string | undefined, d: string) {
+  const { namespace } = await this.issuer();
+  this.token = await this.tokenFor({
+    ...(d === 'no' ? {} : { defaultTenant: d }),
+    claims: { [`${namespace}tenants`]: { ...this.data.listed, ...(g ? { [this.household(g)]: this.plan.roles } : {}) } },
+  });
+});

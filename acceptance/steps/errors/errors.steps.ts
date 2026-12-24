@@ -247,3 +247,33 @@ Then("the log holds no part of the caller's token", function (this: FrameworkWor
     }
   }
 });
+
+// Over MCP, refused outside a tool call. Sent by hand, since a client library would hide the HTTP answer.
+When(/^a client with a token listing (?:no household|(\w) only) lists the tools, sending (?:no Tenant-Id|a Tenant-Id (?:naming (\w)|of (\S+)))$/, async function (this: FrameworkWorld, h: string | undefined, named: string | undefined, literal: string | undefined) {
+  const token = await this.tokenFor({ tenants: h ? { [h]: this.plan.roles } : {} });
+  const tenant = named ? this.household(named) : literal;
+  const { url } = await this.service();
+  this.markCalls();
+  this.response = await request(`${url}/mcp`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...(tenant ? { 'tenant-id': tenant } : {}) },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }),
+  });
+});
+
+Then('the answer carries no login challenge', function (this: FrameworkWorld) {
+  assert.equal(this.lastResponse().headers.get('www-authenticate'), null, this.describe());
+});
+
+// No code for a declared error over GraphQL.
+Then("SlotTaken is in the payload's errors", function (this: FrameworkWorld) {
+  const r = this.lastResponse();
+  assert.equal(r.status, 200, this.describe(r));
+  assert.ok(r.json?.data?.bookSlot?.errors?.some((e: any) => e.__typename === 'SlotTaken'), this.describe(r));
+});
+
+Then('the response holds no error code', function (this: FrameworkWorld) {
+  const r = this.lastResponse();
+  assert.equal(r.json?.errors, undefined, this.describe(r));
+  assert.doesNotMatch(r.text, /"(code|extensions)"/, this.describe(r));
+});

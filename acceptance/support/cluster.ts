@@ -8,7 +8,8 @@ import { spawn } from 'node:child_process';
 import postgres from 'postgres';
 
 const ACCEPTANCE_ROOT = path.resolve(import.meta.dirname, '..');
-const DATA_ROOT = path.join(ACCEPTANCE_ROOT, '.pgdata');
+// startCluster stops whatever an earlier run left in this folder, so two runs at once need a folder each.
+const DATA_ROOT = path.resolve(ACCEPTANCE_ROOT, process.env.ACCEPTANCE_DATA_ROOT ?? '.pgdata');
 const TEMP_DIR = path.join(DATA_ROOT, 'tmp');
 
 /** Cluster-wide logins. Each one's password is its name. */

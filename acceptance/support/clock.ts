@@ -3,15 +3,22 @@
 const realNow = Date.now.bind(Date);
 const realPerformanceNow = performance.now.bind(performance);
 let offsetMs = 0;
+let monotonicMs = 0;
 
 Date.now = () => realNow() + offsetMs;
-Object.defineProperty(performance, 'now', { configurable: true, writable: true, value: () => realPerformanceNow() + offsetMs });
+Object.defineProperty(performance, 'now', { configurable: true, writable: true, value: () => realPerformanceNow() + offsetMs + monotonicMs });
 
 export function advanceClock(ms: number): void {
   offsetMs += ms;
 }
 
-/** Back to the real time, after a scenario. */
+/** Moves `performance.now` alone on, for good: for what is limited per process and stretch of time, since the suite runs every service in one. */
+export function advanceMonotonicClock(ms: number): void {
+  monotonicMs += ms;
+}
+
+/** Back to the real time, after a scenario. `performance.now` keeps what it was moved by, since it may never go backwards. */
 export function resetClock(): void {
+  monotonicMs += offsetMs;
   offsetMs = 0;
 }

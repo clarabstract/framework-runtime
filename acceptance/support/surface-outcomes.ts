@@ -58,6 +58,8 @@ export function assertRefusedAs(o: Outcome, kind: Refusal): void {
       if (o.code === 'tool error') {
         assert.ok(o.message && o.message.length > 0, `expected a tool error with a message: ${show}`);
         if (kind === 'internal') assertSaysFailed(o);
+        // An MCP tool error has no code, so the message is all there is: it can't say the call failed unexpectedly.
+        else assert.ok(!/unexpected error/i.test(o.message), `expected the ${kind} refusal, not an unexpected failure: ${show}`);
         return;
       }
       // Refused before the call ran, from the request's headers.

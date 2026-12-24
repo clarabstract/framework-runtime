@@ -205,7 +205,7 @@ Then('each booking on the page comes in full, with its room as an ID', function 
 });
 
 // The form of a link
-Then('its room is {}', function (this: FrameworkWorld, form: string) {
+Then(/^its room is (?!shown )(.+)$/, function (this: FrameworkWorld, form: string) {
   const { o, data } = bookingOf(this);
   const id = wire(this.data.booking.room.id);
   switch (form) {

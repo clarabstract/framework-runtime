@@ -4,7 +4,7 @@ Holdout acceptance tests for the framework-runtime service framework. It runs th
 
 Anyone building the framework packages must not read this folder, for the same reason they must not read the cases: see `..\AGENTS.md`.
 
-Status: step definitions for every area, on every surface the cases name, against a service started with `service-surfaces-host`'s `startService` with all five surfaces on (GraphQL, MCP, REST, JSON-RPC, Connect) and both listeners: HTTP/1.1 (`service.url`, `service.port`), which every call uses unless it says otherwise, and cleartext prior-knowledge HTTP/2 (`service.http2Url`, `service.http2Port`), which native gRPC and the HTTP/2 cases use. No area is pending (`PENDING_AREAS` in `support/hooks.ts` is empty). `NOT_BUILT_AREAS` (skipped whole) is empty.
+Status: step definitions for every scenario, on every surface the cases name, against a service started with `service-surfaces-host`'s `startService` with all five surfaces on (GraphQL, MCP, REST, JSON-RPC, Connect) and both listeners: HTTP/1.1 (`service.url`, `service.port`), which every call uses unless it says otherwise, and cleartext prior-knowledge HTTP/2 (`service.http2Url`, `service.http2Port`), which native gRPC and the HTTP/2 cases use. No area is pending (`PENDING_AREAS` in `support/hooks.ts` is empty). `NOT_BUILT_AREAS` (skipped whole) is empty.
 
 ## Calling a surface
 
@@ -43,6 +43,13 @@ $env:REQUIREMENTS_DIR = 'D:/other/requirements'; npm test                       
 The framework packages are `file:` dependencies installed as copies (`install-links=true` in `.npmrc`), and npm doesn't refresh a copy when only the package's files change. `npm run refresh-packages` (`scripts/refresh-packages.ts`) removes the copies and runs `npm install`, then fails if any copy's `dist` still differs from its package's; `node scripts/refresh-packages.ts check` only compares. It copies each package's `dist` as built: build the package first.
 
 `AREA` and `REQUIREMENTS_DIR` are environment variables; clear them with `Remove-Item Env:AREA`. When a single file (or files from one area) is named on the command line, only `steps/shared/` and that area's steps are loaded.
+
+Starting a run stops whatever an earlier one left in its data folder, so two runs at once each need their own: `$env:ACCEPTANCE_DATA_ROOT = '.pgdata/second'`.
+
+## The admin page and the deployment setup
+
+- `admin` drives the real page in a headless browser, using the Chrome installed on this PC (`support/admin/browser.ts`). Every host name the browser looks up is this process's own loopback listener, and any that no scenario serves is refused. `support/admin/issuer-pages.ts` stands in for Auth0's sign-in, token and sign-out pages; access tokens are the local issuer's.
+- `deploy` tests a snapshot of service-deployment-setup's last commit (`support/deploy/snapshot.ts`), never its working tree. Auth0, Google, Neon and the registries are that package's own fakes, so a pass says what the setup asks for and does, not how a vendor answers. The service, Postgres, the membership Actions and OpenTofu's plan are real; nothing is applied. A scenario only a real account can settle ends pending, after the parts that can be checked, and says what is left. It needs the providers in the package's `.data\tofu`.
 
 ## One library by itself
 

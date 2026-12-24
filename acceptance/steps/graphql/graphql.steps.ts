@@ -1,7 +1,9 @@
+import { createHash } from 'node:crypto';
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { captureServerLog } from '../../support/cluster.ts';
 import { seedNote } from '../../support/seed.ts';
+import { request } from '../../support/http.ts';
 import { assertRan, assertRefused } from '../../support/outcomes.ts';
 import type { FrameworkWorld } from '../../support/world.ts';
 import { linkNotesToTags, seedNoteLinkedToTag, type LinkedNote } from '../../support/note-tag-link.ts';
@@ -122,7 +124,7 @@ Given('a service with one registered document, listItems', function (this: Frame
   this.plan.registeredDocuments = { listItems: LIST_ITEMS };
 });
 
-Given('the service runs in {}', function (this: FrameworkWorld, mode: string) {
+Given(/^the service runs in (?!.* with (?:its admin page on|no documents of its own)$)(.+)$/, function (this: FrameworkWorld, mode: string) {
   this.plan.mode = mode === 'no mode set' ? undefined : mode;
 });
 
@@ -154,3 +156,38 @@ When(/^a caller sends (listItems by its ID|listItems as query text|an unknown do
   return undefined;
 });
 
+// The admin page's own documents.
+const ADD_ITEM = 'mutation AddItem($title: String!) { addItem(title: $title) { item { id } errors { __typename } } }';
+
+Given(/^its admin page is (on|off)$/, function (this: FrameworkWorld, page: string) {
+  this.plan.adminUi = page === 'on';
+});
+
+Given('the service runs in production with its admin page on', function (this: FrameworkWorld) {
+  this.plan.mode = 'production';
+  this.plan.adminUi = true;
+});
+
+When('a caller sends the generated document of addItem by its ID', async function (this: FrameworkWorld) {
+  // The ID admin-ui-surface's contract gives it. With the page on, what the page is told has to agree.
+  const documentId = 'admin-ui:addItem';
+  const token = await this.tokenFor();
+  if (this.plan.adminUi) {
+    const { url } = await this.service();
+    const told = await request(`${url}/admin/description.json`, { headers: { authorization: `Bearer ${token}` } });
+    assert.equal(told.json?.operations?.find((o: any) => o.name === 'addItem')?.documentId, documentId, this.describe(told));
+  }
+  this.data.target = 'addItem';
+  this.markCalls();
+  await this.gql({ documentId, variables: { title: 'lamp' }, token });
+});
+
+When('a caller sends addItem in a document of their own', async function (this: FrameworkWorld) {
+  const token = await this.tokenFor();
+  this.data.target = 'addItem';
+  this.markCalls();
+  // As text with its own hash, which some servers take as a request to register it, and then as text alone.
+  assertRefused(await this.gql({ query: ADD_ITEM, documentId: createHash('sha256').update(ADD_ITEM).digest('hex'), variables: { title: 'lamp' }, token }));
+  await this.gql({ query: ADD_ITEM, variables: { title: 'lamp' }, token });
+  assert.equal(this.callsOf('addItem'), 0, 'addItem ran');
+});

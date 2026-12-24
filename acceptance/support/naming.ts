@@ -14,7 +14,7 @@ export const NAME_ALIASES = new Map<string, NameCheck>();
 /** The text a refusal shows: its message, and its listed problems or gaps if it has them. */
 export function refusalText(error: any): string {
   const parts = [String(error?.message ?? error)];
-  if (Array.isArray(error?.problems)) parts.push(...error.problems.map(String));
+  if (Array.isArray(error?.problems)) parts.push(...error.problems.map((p: any) => String(p?.message ?? p)));
   if (Array.isArray(error?.gaps)) parts.push(deepText(error.gaps));
   return parts.join('\n');
 }
