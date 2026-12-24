@@ -1,6 +1,7 @@
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { badInput, declaredError, newId } from 'service-surfaces-host';
+import { newId } from 'service-surfaces-host';
+import { badInput, declaredError } from '../../support/handler-results.ts';
 import { seedItems } from '../../support/seed.ts';
 import { request } from '../../support/http.ts';
 import { deepText } from '../../support/outcomes.ts';
@@ -8,7 +9,7 @@ import type { FrameworkWorld } from '../../support/world.ts';
 import type { Surface } from '../../support/surfaces.ts';
 import { showOutcome } from '../../support/surface-outcomes.ts';
 
-const SLOT_FOR: Record<string, string> = { NotFound: 'missing', SlotTaken: 'taken', 'bad input': 'unreadable', 'an unexpected failure': 'boom', 'role not allowed': 'any', 'no valid token': 'any' };
+const SLOT_FOR: Record<string, string> = { NotFound: 'missing', SlotTaken: 'taken', 'bad input': 'unreadable', 'an unexpected failure': 'boom', 'role not allowed': 'any', 'missing scope': 'any', 'no valid token': 'any' };
 
 // errors.codes-per-surface: the table
 Given('an operation that can return NotFound and SlotTaken', function (this: FrameworkWorld) {
@@ -52,7 +53,10 @@ When(/^a call over (GraphQL|MCP|REST|JSON-RPC|Connect) ends in (?!that error$)(.
     const slot = SLOT_FOR[outcome];
     if (!slot) return 'pending';
     this.markCalls();
-    const token = outcome === 'no valid token' ? null : await this.tokenFor({ tenants: { A: [outcome === 'role not allowed' ? 'SCRIPT' : 'CHAT'] } });
+    const token = outcome === 'no valid token' ? null : await this.tokenFor({
+      tenants: { A: [outcome === 'role not allowed' ? 'SCRIPT' : 'CHAT'] },
+      ...(outcome === 'missing scope' ? { scopes: [`${this.plan.serviceName}:read`] } : {}),
+    });
     await this.callOver(surface as Surface, 'bookSlot', { slot }, { token });
     return undefined;
   }
@@ -72,6 +76,9 @@ When(/^a call over (GraphQL|MCP|REST|JSON-RPC|Connect) ends in (?!that error$)(.
       break;
     case 'role not allowed':
       await this.gqlAs(BOOK('any'), { token: await this.tokenFor({ tenants: { A: ['SCRIPT'] } }) });
+      break;
+    case 'missing scope':
+      await this.gqlAs(BOOK('any'), { token: await this.tokenFor({ tenants: { A: ['CHAT'] }, scopes: [`${this.plan.serviceName}:read`] }) });
       break;
     case 'no valid token':
       await this.gql({ query: BOOK('any') });

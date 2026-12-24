@@ -18,7 +18,6 @@ import { Code, ConnectError, createClient, type Transport } from '@connectrpc/co
 import { createConnectTransport, createGrpcTransport, createGrpcWebTransport, Http2SessionManager } from '@connectrpc/connect-node';
 import { fromBinary, fromJson, toJson, type DescMessage, type DescMethodUnary, type DescService } from '@bufbuild/protobuf';
 import {
-  buildSchema,
   getNamedType,
   isEnumType,
   isInputObjectType,
@@ -33,8 +32,8 @@ import {
   type GraphQLOutputType,
   type GraphQLSchema,
 } from 'graphql';
-import fs from 'node:fs';
-import { FRAMEWORK_SCHEMA, type ServicePlan } from './service.ts';
+import type { ServicePlan } from './service.ts';
+import { schemaFrom } from './service-definition.ts';
 import { graphql, type HttpResponse } from './http.ts';
 
 export const SURFACE_LABELS = ['GraphQL', 'MCP', 'REST', 'JSON-RPC', 'Connect'] as const;
@@ -143,10 +142,10 @@ const schemas = new WeakMap<ServicePlan, { text: string; schema: GraphQLSchema }
 
 /** The service's schema, as graphql-js reads it, for building documents and query strings. */
 export function schemaOf(plan: ServicePlan): GraphQLSchema {
-  const text = `${fs.readFileSync(FRAMEWORK_SCHEMA, 'utf8')}\n${plan.schemaText()}`;
+  const text = plan.schemaText();
   const cached = schemas.get(plan);
   if (cached?.text === text) return cached.schema;
-  const schema = buildSchema(text, { assumeValidSDL: true });
+  const schema = schemaFrom(text);
   schemas.set(plan, { text, schema });
   return schema;
 }

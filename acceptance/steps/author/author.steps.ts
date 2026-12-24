@@ -1,6 +1,7 @@
 import { Given, Then } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { declaredError, newId } from 'service-surfaces-host';
+import { newId } from 'service-surfaces-host';
+import { declaredError } from '../../support/handler-results.ts';
 import { request } from '../../support/http.ts';
 import { assertRan } from '../../support/outcomes.ts';
 import type { FrameworkWorld } from '../../support/world.ts';

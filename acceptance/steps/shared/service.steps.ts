@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import type { FrameworkWorld } from '../../support/world.ts';
 import { SURFACES } from '../../support/world.ts';
 import { assertNamed, refusalText } from '../../support/naming.ts';
+import { assertNotAllowed } from '../../support/outcomes.ts';
 import { assertAnswer, assertNotFoundOutcome, assertRanOutcome, assertRefusedAs, showOutcome } from '../../support/surface-outcomes.ts';
 import {
   assertInternal,
@@ -65,7 +66,7 @@ Then('the call is refused as bad input', function (this: FrameworkWorld) {
 
 Then('the call is refused as not allowed', function (this: FrameworkWorld) {
   if (this.outcome) return assertRefusedAs(this.outcome, 'not allowed');
-  assertTopLevel(this.lastResponse(), 'PERMISSION_DENIED');
+  assertNotAllowed(this.lastResponse());
 });
 
 Then('the call is refused as unauthenticated', function (this: FrameworkWorld) {

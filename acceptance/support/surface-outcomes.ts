@@ -16,7 +16,7 @@ export type Refusal = 'bad input' | 'not allowed' | 'unauthenticated' | 'interna
 /** The code each surface gives a refusal, from the cases' table. */
 const TABLE: Record<Refusal, { Connect: string; REST: number; 'JSON-RPC': number | 'http401'; GraphQL: string }> = {
   'bad input': { Connect: 'invalid_argument', REST: 400, 'JSON-RPC': -32602, GraphQL: 'BAD_USER_INPUT' },
-  'not allowed': { Connect: 'permission_denied', REST: 403, 'JSON-RPC': -32003, GraphQL: 'PERMISSION_DENIED' },
+  'not allowed': { Connect: 'permission_denied', REST: 403, 'JSON-RPC': -32003, GraphQL: 'FORBIDDEN' },
   unauthenticated: { Connect: 'unauthenticated', REST: 401, 'JSON-RPC': 'http401', GraphQL: 'http401' },
   internal: { Connect: 'internal', REST: 500, 'JSON-RPC': -32603, GraphQL: 'INTERNAL_SERVER_ERROR' },
 };
@@ -43,7 +43,9 @@ export function assertRefusedAs(o: Outcome, kind: Refusal): void {
       const want = TABLE[kind].GraphQL;
       if (want === 'http401') assert.equal(o.status, 401, `expected HTTP 401: ${show}`);
       else {
-        assert.equal(o.code, want, `expected a top-level ${want} error: ${show}`);
+        // The name of the not-allowed code is errors.codes-per-surface's alone (assertNotAllowed in outcomes.ts).
+        const code = kind === 'not allowed' && o.code === 'PERMISSION_DENIED' ? want : o.code;
+        assert.equal(code, want, `expected a top-level ${want} error: ${show}`);
         assert.ok(o.data == null, `expected no data: ${show}`);
       }
       return;

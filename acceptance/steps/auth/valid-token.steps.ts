@@ -1,6 +1,7 @@
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { startLocalIssuer } from 'jwt-tenant-auth/local-issuer';
+import { countedFetch } from '../../support/issuer.ts';
 import { credentialsFor, validPayload } from '../../support/tokens.ts';
 import { request } from '../../support/http.ts';
 import { assertInternal, assertRan } from '../../support/outcomes.ts';
@@ -145,9 +146,9 @@ function recordingFetch(world: FrameworkWorld, servedFrom: Record<string, () => 
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
     urls.push(url);
     const local = servedFrom[url];
-    if (local) return fetch(await local(), init);
+    if (local) return countedFetch(await local(), init);
     if (world.data.unreachable) throw new TypeError('fetch failed: the issuer is unreachable');
-    return fetch(input, init);
+    return countedFetch(input, init);
   };
 }
 
@@ -203,7 +204,7 @@ When(/^a caller presents a token signed with (.+)$/, async function (this: Frame
       break;
     case 'it 11 minutes later':
       this.advanceClock(11 * 60_000);
-      token = await issuer.signToken(await validPayload(this), {}, this.data.withdrawn);
+      token = this.data.withdrawnToken;
       break;
     default:
       return 'pending';
@@ -274,8 +275,10 @@ Given('{word} as where its keys are', function (this: FrameworkWorld, keysUrl: s
 Given('the issuer then withdraws one of them', async function (this: FrameworkWorld) {
   const issuer = await this.issuer();
   this.data.withdrawn = issuer.currentKeyId;
+  // The issuer can't sign with a key it has withdrawn, so the token to try later is made now, valid past then.
+  this.data.withdrawnToken = await this.tokenFor({ expiresIn: 3600 });
   await issuer.rotateKey({ retire: true });
-  assert.ok(!issuer.publishedKeyIds().includes(this.data.withdrawn));
+  assert.ok(!(await issuer.publishedKeyIds()).includes(this.data.withdrawn));
 });
 
 Given('the issuer has been unreachable for {int} minutes', async function (this: FrameworkWorld, minutes: number) {
@@ -319,7 +322,7 @@ When('the local development issuer is started in no mode', async function (this:
 
 async function startIssuerIn(world: FrameworkWorld, mode: string | undefined): Promise<void> {
   try {
-    const issuer = await startLocalIssuer(mode === undefined ? {} : { mode });
+    const issuer = await startLocalIssuer((mode === undefined ? {} : { mode }) as { mode: string });
     await issuer.close();
     world.data.issuerStart = { started: true, error: undefined };
   } catch (error) {
@@ -332,7 +335,7 @@ When('the local development issuer is started twice', async function (this: Fram
   for (let i = 0; i < 2; i++) {
     const issuer = await startLocalIssuer({ mode: 'development' });
     try {
-      keys.push(((await (await fetch(issuer.keysUrl)).json()) as { keys: Record<string, unknown>[] }).keys);
+      keys.push(((await (await fetch(issuer.trustedIssuer.keysUrl)).json()) as { keys: Record<string, unknown>[] }).keys);
     } finally {
       await issuer.close();
     }

@@ -1,18 +1,20 @@
 // Builds a small notes-style test service from a schema and handlers and
 // starts it with service-surfaces-host's startService (an HTTP/1.1 port and an
-// HTTP/2 port in the one process), on a scenario's own database. Steps change the plan in Given steps; the service starts on first
+// HTTP/2 port in the one process), on a scenario's own database. The entity
+// specs and `@spec`s every service needs are filled in (service-definition.ts). Steps change the plan in Given steps; the service starts on first
 // use, so a later Given can still change it.
-import path from 'node:path';
-import fs from 'node:fs/promises';
-import type http from 'node:http';
+import http from 'node:http';
 import type http2 from 'node:http2';
-import type { AddressInfo } from 'node:net';
-import { startService as startHost, declaredError, newId, type Handler, type ServiceSettings, type TrustedIssuer } from 'service-surfaces-host';
+import net from 'node:net';
+import { startService as startHost, newId, type Handler, type HostedService, type ServiceSettings } from 'service-surfaces-host';
 import { ROLES } from './cluster.ts';
 import { contractFor, ContractUnavailable, type Contract } from './connect-contract.ts';
+import { declaredError } from './handler-results.ts';
+import { countedFetch, type TrustedIssuer } from './issuer.ts';
+import { entitiesNotReturned, entitySpecsFor, usedDefinitions, withValueTypeSpecs } from './service-definition.ts';
 
-export const FRAMEWORK_SCHEMA = path.resolve(import.meta.dirname, 'schema', 'framework.graphql');
-const SCHEMA_DIR = path.resolve(import.meta.dirname, '..', '.pgdata', 'tmp', 'schemas');
+/** The admin page's app at the issuer, in every test service's settings. */
+export const ADMIN_CLIENT_ID = 'admin-page-app';
 
 export const PUBLIC_BASE_URL = 'https://notes.example.test';
 export const AUDIENCE = `${PUBLIC_BASE_URL}/mcp`;
@@ -51,6 +53,7 @@ export function baseTables(login: string = ROLES.service, options: { uniqueNoteT
   ].join('\n');
 }
 
+/** The default types. A service declares those its operations use, since a type nothing returns is refused. */
 const BASE_TYPES = `
 type Item @spec(path: "entities.item") {
   id: ID!
@@ -190,14 +193,21 @@ export class ServicePlan {
   surfaces: Record<string, boolean> | undefined;
   registeredDocuments: Record<string, string> | undefined;
   login: string = ROLES.service;
-  max = 4;
   databaseSchemas: string[] | undefined;
   maxRequestBodySize: number | undefined;
   requestTimeoutSeconds: number | undefined;
   trustedIssuers: TrustedIssuer[] | undefined;
+  /** The admin UI's sign-in app: by default one at the first trusted issuer; null for none. */
+  signInApp: { issuer: string; clientId: string } | null | undefined;
+  /** The service's own switch for the admin UI, if it gives one. */
+  adminUi: boolean | undefined;
+  /** Changes the entity specs written from the schema, by entity key, before they are given to the service. */
+  editEntitySpecs: ((specs: Record<string, Record<string, any>>) => void) | undefined;
+  /** False leaves an entity that no operation returns in full as it is, for a case about that. */
+  returnEveryEntity = true;
   tokenFetch: typeof fetch | undefined;
   /** Observations handlers make (e.g. the database's user setting), in order. */
-  observed: { operation: string; userId: string }[] = [];
+  observed: { operation: string; userId: string; connection: number }[] = [];
   calls: Call[] = [];
   log: LogEntry[] = [];
   /** The Connect contract the service was started with, if any. */
@@ -236,9 +246,9 @@ export class ServicePlan {
     this.op('item', lazy('query', '(id: ID!): Item', async ({ tx, args }) => (await tx<Row[]>`select id, title from items where id = ${args.id}`)[0] ?? null));
     this.op(
       'notes',
-      lazy('query', ': [Note!]!', async ({ tx, operation }) => {
-        const [seen] = await tx<Row[]>`select current_setting('app.user_id', true) as u`;
-        plan.observed.push({ operation: operation.name, userId: String(seen?.u) });
+      lazy('query', ': [Note!]!', async ({ tx }) => {
+        const [seen] = await tx<Row[]>`select current_setting('app.user_id', true) as u, pg_backend_pid() as pid`;
+        plan.observed.push({ operation: 'notes', userId: String(seen?.u), connection: seen?.pid });
         const rows = await tx<Row[]>`select id, title, author_id from notes order by title`;
         return rows.map((r) => ({ id: r.id, title: r.title, authorId: r.author_id }));
       }),
@@ -322,22 +332,48 @@ export class ServicePlan {
     );
   }
 
+  /** The schema as the service's author writes it, with what every service needs filled in. */
   schemaText(): string {
+    const text = this.writeSchema(this.operations);
+    if (!this.returnEveryEntity) return text;
+    const missing = entitiesNotReturned(text);
+    if (!missing.length) return text;
+    return this.writeSchema(new Map([...this.operations, ...this.lookupsFor(missing)]));
+  }
+
+  /** A lookup by ID for each of these entity types, as a service whose operations only link to them would have. */
+  private lookupsFor(types: string[]): [string, OperationDef][] {
+    return types.map((type) => {
+      const name = `${type[0]!.toLowerCase()}${type.slice(1)}`;
+      return [this.operations.has(name) ? `${name}ById` : name, { kind: 'query', sdl: `(id: ID!): ${type} ${this.allow()}`, handler: () => null }];
+    });
+  }
+
+  entitySpecs(): string[] {
+    const specs = entitySpecsFor(this.schemaText());
+    this.editEntitySpecs?.(specs);
+    return Object.values(specs).map((s) => JSON.stringify(s, null, 2));
+  }
+
+  private writeSchema(operations: Map<string, OperationDef>): string {
     const fields = (kind: 'query' | 'mutation') =>
-      [...this.operations]
+      [...operations]
         .filter(([, d]) => d.kind === kind)
         .map(([name, d]) => `${d.description ? `  ${JSON.stringify(d.description)}
 ` : ''}  ${name}${d.sdl}`)
         .join('\n');
     const queries = fields('query');
     const mutations = fields('mutation');
-    return [
+    const own = this.types.slice(1);
+    const roots = [`type Query {\n${queries}\n}`, mutations ? `type Mutation {\n${mutations}\n}` : ''];
+    const text = [
       `${this.schemaDescription ? `${JSON.stringify(this.schemaDescription)}\n` : ''}schema {\n  query: Query${mutations ? '\n  mutation: Mutation' : ''}\n}`,
       `enum Role {\n${this.roles.map((r) => `  ${r}`).join('\n')}\n}`,
-      ...this.types,
-      `type Query {\n${queries}\n}`,
-      mutations ? `type Mutation {\n${mutations}\n}` : '',
+      usedDefinitions(this.types[0]!, [...own, ...roots].join('\n')),
+      ...own,
+      ...roots,
     ].join('\n\n');
+    return withValueTypeSpecs(text);
   }
 
   handlers(): Record<string, Handler> {
@@ -351,15 +387,9 @@ export class ServicePlan {
         return inner(ctx);
       };
     }
+    // The lookups schemaText() adds have handlers too, which no case calls.
+    if (this.returnEveryEntity) for (const [name, def] of this.lookupsFor(entitiesNotReturned(this.writeSchema(this.operations)))) out[name] ??= def.handler;
     return out;
-  }
-
-  async writeSchemaFiles(): Promise<string[]> {
-    const dir = path.join(SCHEMA_DIR, `${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
-    await fs.mkdir(dir, { recursive: true });
-    const file = path.join(dir, 'schema.graphql');
-    await fs.writeFile(file, this.schemaText());
-    return [FRAMEWORK_SCHEMA, file];
   }
 
   logger() {
@@ -369,51 +399,82 @@ export class ServicePlan {
     };
   }
 
-  async settings(databaseUrl: string, defaultIssuers: TrustedIssuer[], now: () => number): Promise<ServiceSettings> {
-    const settings: ServiceSettings = {
-      serviceName: this.serviceName,
-      schemaFiles: await this.writeSchemaFiles(),
-      handlers: this.handlers(),
-      database: { url: databaseUrl, max: this.max },
-      tokenCheck: {
-        trustedIssuers: this.trustedIssuers ?? defaultIssuers,
-        now,
-        ...(this.tokenFetch ? { fetch: this.tokenFetch } : {}),
-      },
-      publicBaseUrl: this.publicBaseUrl,
-      logger: this.logger(),
-    };
-    if (this.mode !== undefined) settings.mode = this.mode;
-    if (this.surfaces) settings.surfaces = this.surfaces;
+  /** The service and its settings, as its start file would have them. */
+  async build(databaseUrl: string, defaultIssuers: TrustedIssuer[]): Promise<{ service: HostedService; settings: ServiceSettings }> {
+    const schema = this.schemaText();
+    const entitySpecs = this.entitySpecs();
+    let surfaces = this.surfaces;
     // Every surface is on, as for a real service; Connect needs the contract written from this very schema.
     this.contract = undefined;
     this.contractError = undefined;
-    if (this.surfaces?.connect !== false) {
+    if (surfaces?.connect !== false) {
       try {
-        this.contract = await contractFor(settings.schemaFiles);
-        settings.connect = { service: this.contract.service };
+        this.contract = await contractFor({ name: this.serviceName, schema, entitySpecs });
       } catch (error) {
         if (!(error instanceof ContractUnavailable)) throw error;
         // The author couldn't write a contract for this schema, so it can't serve Connect: the service is
         // started without it, so its own checks still speak, and a call over Connect fails saying why.
         this.contractError = error.message;
-        settings.surfaces = { ...(settings.surfaces ?? {}), connect: false };
+        surfaces = { ...(surfaces ?? {}), connect: false };
       }
     }
-    if (this.registeredDocuments) settings.graphql = { registeredDocuments: this.registeredDocuments };
-    if (this.databaseSchemas) settings.databaseSchemas = this.databaseSchemas;
-    if (this.maxRequestBodySize !== undefined) settings.maxRequestBodySize = this.maxRequestBodySize;
-    if (this.requestTimeoutSeconds !== undefined) settings.requestTimeoutSeconds = this.requestTimeoutSeconds;
-    return settings;
+    const trustedIssuers = this.trustedIssuers ?? defaultIssuers;
+    const signInApp = this.signInApp === undefined && trustedIssuers[0] ? { issuer: trustedIssuers[0].issuer, clientId: ADMIN_CLIENT_ID } : this.signInApp;
+    const url = `${databaseUrl}?sslmode=disable`;
+    return {
+      service: {
+        name: this.serviceName,
+        schema,
+        entitySpecs,
+        handlers: this.handlers(),
+        ...(surfaces ? { surfaces } : {}),
+        ...(this.adminUi !== undefined ? { adminUi: this.adminUi } : {}),
+        ...(this.contract ? { connectService: this.contract.service } : {}),
+        ...(this.registeredDocuments ? { documents: this.registeredDocuments } : {}),
+        ...(this.databaseSchemas ? { schemas: this.databaseSchemas } : {}),
+      },
+      settings: {
+        databaseUrl: url,
+        directDatabaseUrl: url,
+        publicAddress: this.publicBaseUrl,
+        trustedIssuers,
+        ...(signInApp ? { signInApp } : {}),
+        http1Port: 0,
+        http2Port: 0,
+        logger: this.logger(),
+        ...(this.mode !== undefined ? { mode: this.mode } : {}),
+        ...(this.maxRequestBodySize !== undefined ? { maxRequestBodyBytes: this.maxRequestBodySize } : {}),
+        ...(this.requestTimeoutSeconds !== undefined ? { requestTimeoutSeconds: this.requestTimeoutSeconds } : {}),
+      },
+    };
   }
 }
 
-export async function startService(settings: ServiceSettings): Promise<RunningService> {
-  const host = await startHost({ ...settings, http1Port: 0, http2Port: 0, listenHost: '127.0.0.1' });
-  const server = host.http1!;
-  const http2Server = host.http2!;
-  const { port } = server.address() as AddressInfo;
-  const { port: http2Port } = http2Server.address() as AddressInfo;
+/**
+ * Starts the service and keeps hold of what the host doesn't hand out: its two servers, taken as they start to
+ * listen (always on the loopback address, whatever the host asks for, so a test opens no port to the network),
+ * and its key fetches, since the token check takes the process's `fetch` as it is set up.
+ */
+export async function startService(service: HostedService, settings: ServiceSettings, tokenFetch: typeof fetch = countedFetch): Promise<RunningService> {
+  const servers: net.Server[] = [];
+  const { listen } = net.Server.prototype;
+  const realFetch = globalThis.fetch;
+  net.Server.prototype.listen = function (this: net.Server, options: net.ListenOptions, ...rest: unknown[]) {
+    servers.push(this);
+    return (listen as Function).call(this, { ...options, host: '127.0.0.1' }, ...rest);
+  } as typeof listen;
+  globalThis.fetch = tokenFetch;
+  let host;
+  try {
+    host = await startHost(service, settings);
+  } finally {
+    net.Server.prototype.listen = listen;
+    globalThis.fetch = realFetch;
+  }
+  const server = servers.find((s): s is http.Server => s instanceof http.Server)!;
+  const http2Server = servers.find((s) => s !== server) as unknown as http2.Http2Server;
+  const port = host.http1Port!;
+  const http2Port = host.http2Port!;
   // What the service took off each connection, read from Node's own count, for the cases about bodies it must not take.
   const track = (listener: import('node:net').Server): RunningService['connections'] => {
     const connections: RunningService['connections'] = [];

@@ -62,7 +62,9 @@ Then('they get every note in their household', function (this: FrameworkWorld) {
 });
 
 Given('the service holds a single database connection', function (this: FrameworkWorld) {
-  this.plan.max = 1;
+  // The host's pool has no setting for its size, but it opens a connection only when none is free, so calls made
+  // one after another share one. The steps that rely on it check that they did.
+  this.data.singleConnection = true;
 });
 
 When('{word} lists notes and then {word} lists notes', async function (this: FrameworkWorld, u1: string, u2: string) {
@@ -75,6 +77,7 @@ Then("{word}'s transaction sees {word} as the user, never {word}", function (thi
   assert.equal(who, same);
   const seen = this.plan.observed.slice(this.data.firstObserved);
   assert.equal(seen.length, 2, `expected two observations, got ${JSON.stringify(seen)}`);
+  if (this.data.singleConnection) assert.equal(seen[1]!.connection, seen[0]!.connection, 'the two calls ran on different connections, so this shows nothing');
   assert.equal(seen[0]!.userId, this.userUuid(other), `the first transaction saw ${seen[0]!.userId}`);
   assert.equal(seen[1]!.userId, this.userUuid(who), `${who}'s transaction saw ${seen[1]!.userId}, not ${this.userUuid(who)}`);
   assert.notEqual(seen[1]!.userId, this.userUuid(other));

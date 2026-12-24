@@ -23,6 +23,11 @@ const SHAPES: Record<string, { types: string; returns: string; field: string }> 
     returns: 'Labels',
     field: 'tags',
   },
+  'a notes field that takes a format argument': {
+    types: 'type Visit { name: String! notes(format: String): String }',
+    returns: 'Visit',
+    field: 'notes',
+  },
   'a payload field typed Query': {
     types: 'type Escape { name: String! root: Query! }',
     returns: 'Escape',
@@ -57,7 +62,13 @@ type Room @spec(path: "entities.room") {
   id: ID!
   name: String!
   occupant: Occupant
+}
+type RoomName @spec(path: "entities.room") {
+  id: ID!
+  name: String!
 }`);
+  // Every entity's label has to be on something an operation returns, so the room is returned without its occupant.
+  this.plan.op('roomName', { kind: 'query', sdl: '(id: ID!): RoomName @allow(roles: [CHAT, SCRIPT])', handler: () => null });
 });
 
 Given("a mutation whose payload's errors are NotFound or SlotTaken", function (this: FrameworkWorld) {

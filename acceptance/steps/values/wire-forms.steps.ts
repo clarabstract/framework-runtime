@@ -1,6 +1,7 @@
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { decodeId, newId } from 'service-surfaces-host';
+import { newId } from 'service-surfaces-host';
+import { decodeId } from '../../support/ids.ts';
 import { assertRan, assertTopLevel } from '../../support/outcomes.ts';
 import type { FrameworkWorld } from '../../support/world.ts';
 import type { Surface } from '../../support/surfaces.ts';

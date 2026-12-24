@@ -34,6 +34,14 @@ export function assertTopLevel(r: HttpResponse, code: string): void {
   assert.ok(data == null || Object.values(data).every((v) => v === null), `expected no data: ${show(r)}`);
 }
 
+/**
+ * Refused as not allowed, for a case that names no code. The code itself is errors.codes-per-surface's alone, so
+ * that a disagreement about it shows there and not in every case that ends in a refusal: either name passes here.
+ */
+export function assertNotAllowed(r: HttpResponse): void {
+  assertTopLevel(r, codesOf(r).includes('FORBIDDEN') ? 'FORBIDDEN' : 'PERMISSION_DENIED');
+}
+
 export function assertUnauthenticated(r: HttpResponse): void {
   assert.equal(r.status, 401, `expected HTTP 401: ${show(r)}`);
 }

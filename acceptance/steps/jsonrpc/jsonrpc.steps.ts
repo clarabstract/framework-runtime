@@ -2,7 +2,7 @@
 // specification has them, POSTed to /jsonrpc.
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { declaredError } from 'service-surfaces-host';
+import { declaredError } from '../../support/handler-results.ts';
 import { DEFAULT_MAX_BATCH_SIZE } from 'jsonrpc-surface';
 import type { FrameworkWorld } from '../../support/world.ts';
 import { request, type HttpResponse } from '../../support/http.ts';

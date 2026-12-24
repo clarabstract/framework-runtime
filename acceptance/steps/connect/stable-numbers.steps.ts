@@ -7,8 +7,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import type { FrameworkWorld } from '../../support/world.ts';
-import { GENERATOR } from '../../support/connect-contract.ts';
-import { FRAMEWORK_SCHEMA } from '../../support/service.ts';
+import { GENERATOR, writeSource } from '../../support/connect-contract.ts';
+import { entitySpecsFor } from '../../support/service-definition.ts';
 
 const run = promisify(execFile);
 const WORK_ROOT = path.resolve(import.meta.dirname, '..', '..', '.pgdata', 'tmp', 'stable-numbers');
@@ -50,12 +50,12 @@ type Query {
 /** Writes the schema and runs the generator in the scenario's folder, as `npx connect-surface-contract` would. */
 async function build(world: FrameworkWorld): Promise<Built> {
   const s = state(world);
-  await fs.writeFile(path.join(s.dir, 'schema.graphql'), schemaText(s));
+  const schema = schemaText(s);
+  const source = await writeSource(s.dir, { name: 'stable', schema, entitySpecs: Object.values(entitySpecsFor(schema)).map((e) => JSON.stringify(e)) });
   try {
     await run(process.execPath, [
       GENERATOR,
-      '--schema', FRAMEWORK_SCHEMA,
-      '--schema', path.join(s.dir, 'schema.graphql'),
+      ...source,
       '--package', 'stable.v1',
       '--service', 'StableService',
       '--out', path.join(s.dir, 'proto', 'stable.proto'),

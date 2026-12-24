@@ -1,7 +1,9 @@
 // responses.same-everywhere: one booking, read over REST, JSON-RPC, Connect and MCP.
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { declaredError, encodeId, newId } from 'service-surfaces-host';
+import { newId } from 'service-surfaces-host';
+import { declaredError } from '../../support/handler-results.ts';
+import { encodeId } from '../../support/ids.ts';
 import type { FrameworkWorld } from '../../support/world.ts';
 import type { Outcome, Surface } from '../../support/surfaces.ts';
 import { assertRanOutcome, showOutcome } from '../../support/surface-outcomes.ts';

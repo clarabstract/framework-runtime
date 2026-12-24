@@ -2,7 +2,8 @@
 // GraphQL call it through callOver (support/surfaces.ts).
 import { Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { declaredError, newId } from 'service-surfaces-host';
+import { newId } from 'service-surfaces-host';
+import { declaredError } from '../../support/handler-results.ts';
 import { graphql, type HttpResponse } from '../../support/http.ts';
 import { assertRan, assertTopLevel, errorsOf } from '../../support/outcomes.ts';
 import { baseTables } from '../../support/service.ts';

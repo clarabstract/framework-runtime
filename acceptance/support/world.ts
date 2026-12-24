@@ -1,9 +1,12 @@
 import { World, setWorldConstructor, setDefaultTimeout, type IWorldOptions } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { startLocalIssuer, type LocalIssuer, type LocalTokenRequest } from 'jwt-tenant-auth/local-issuer';
-import { decodeId, IDEMPOTENCY_KEY_TABLE_SQL, newWireId, runModeOf, type TrustedIssuer } from 'service-surfaces-host';
+import type { LocalTokenRequest } from 'jwt-tenant-auth/local-issuer';
+import { IDEMPOTENCY_KEY_TABLE_SQL } from 'service-surfaces-host';
+import { advanceClock, resetClock } from './clock.ts';
 import { createDatabase, ROLES, type TestDatabase } from './cluster.ts';
 import { baseTables, ServicePlan, startService, type RunningService } from './service.ts';
+import { decodeId, newWireId } from './ids.ts';
+import { countedFetch, startTestIssuer, type TestIssuer, type TrustedIssuer } from './issuer.ts';
 import { graphql, type GraphqlCall, type HttpResponse } from './http.ts';
 import { callOver, SURFACE_LABELS, type CallOptions, type Outcome, type Surface } from './surfaces.ts';
 import { showOutcome } from './surface-outcomes.ts';
@@ -24,7 +27,7 @@ export interface TokenOptions extends Partial<Omit<LocalTokenRequest, 'tenants' 
   defaultTenant?: string;
   /** User name (or wire ID). Default U. */
   user?: string;
-  issuer?: LocalIssuer;
+  issuer?: TestIssuer;
 }
 
 export class FrameworkWorld extends World {
@@ -34,9 +37,7 @@ export class FrameworkWorld extends World {
   /** What starting the service rejected with, for steps about startup. */
   startError: unknown;
   started = false;
-  issuers = new Map<string, LocalIssuer>();
-  /** Added to Date.now() for the token check's and the issuers' clocks. */
-  clockOffsetMs = 0;
+  issuers = new Map<string, TestIssuer>();
   households = new Map<string, string>();
   users = new Map<string, string>();
   response: HttpResponse | undefined;
@@ -62,16 +63,19 @@ export class FrameworkWorld extends World {
     super(options);
   }
 
-  now = (): number => Date.now() + this.clockOffsetMs;
+  /** The time the service and the issuers see. */
+  now = (): number => Date.now();
 
   advanceClock(ms: number): void {
-    this.clockOffsetMs += ms;
+    if (!this.data.clockMoved) this.cleanups.push(resetClock);
+    this.data.clockMoved = true;
+    advanceClock(ms);
   }
 
   household(letter: string): string {
     if (/^[0-9a-hjkmnp-tv-z]{26}$/.test(letter)) return letter;
     let id = this.households.get(letter);
-    if (!id) {
+    if (id === undefined) {
       id = newWireId();
       this.households.set(letter, id);
     }
@@ -89,7 +93,7 @@ export class FrameworkWorld extends World {
   user(name: string): string {
     if (/^[0-9a-hjkmnp-tv-z]{26}$/.test(name)) return name;
     let id = this.users.get(name);
-    if (!id) {
+    if (id === undefined) {
       id = newWireId();
       this.users.set(name, id);
     }
@@ -101,14 +105,16 @@ export class FrameworkWorld extends World {
       this.database = await createDatabase();
       const db = this.database;
       this.cleanups.push(() => db.drop());
+      // As the packages' contracts ask of a service's database: no login may make temporary tables.
+      await db.asSuperuser(`REVOKE TEMPORARY ON DATABASE ${db.name} FROM PUBLIC`);
     }
     return this.database;
   }
 
-  async issuer(name = 'local'): Promise<LocalIssuer> {
+  async issuer(name = 'local'): Promise<TestIssuer> {
     let issuer = this.issuers.get(name);
     if (!issuer) {
-      issuer = await startLocalIssuer({ mode: 'test', now: this.now });
+      issuer = await startTestIssuer();
       this.issuers.set(name, issuer);
       const i = issuer;
       this.cleanups.push(() => i.close());
@@ -122,7 +128,7 @@ export class FrameworkWorld extends World {
     if (!this.data.tablesMade) {
       this.data.tablesMade = true;
       // The service refuses to start without the key table, so every database gets it, as a service's migration would.
-      const keyTable = IDEMPOTENCY_KEY_TABLE_SQL.replaceAll(':service_login', this.plan.login);
+      const keyTable = `${IDEMPOTENCY_KEY_TABLE_SQL}\nGRANT SELECT, INSERT, UPDATE ON idempotency_key TO "${this.plan.login}";`;
       await db.migrate(`${this.plan.tables ?? baseTables(this.plan.login)}
 ${keyTable}`);
       for (const sql of this.plan.superuserSql) await db.asSuperuser(sql);
@@ -142,7 +148,7 @@ ${keyTable}`);
         // Only the transport is stood in for: the keys and signatures are the local issuer's own.
         const keysUrl = `${HTTPS_ISSUER}.well-known/jwks.json`;
         defaults = [{ issuer: HTTPS_ISSUER, keysUrl, claims: local.trustedIssuer.claims }];
-        const inner = this.plan.tokenFetch ?? fetch;
+        const inner = this.plan.tokenFetch ?? countedFetch;
         this.plan.tokenFetch = (input, init) => {
           const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
           return url === keysUrl ? inner(local.keysUrl, init) : inner(input, init);
@@ -152,10 +158,9 @@ ${keyTable}`);
       }
     }
     try {
-      const settings = await this.plan.settings(db.url(this.plan.login), defaults, this.now);
-      settings.database = { url: db.url(this.plan.login), max: this.plan.max };
+      const { service, settings } = await this.plan.build(db.url(this.plan.login), defaults);
       if (this.plan.contractError) this.log(`No Connect contract for this schema, so Connect is off: ${this.plan.contractError}`);
-      this.running = await startService(settings);
+      this.running = await startService(service, settings, this.plan.tokenFetch);
       const r = this.running;
       this.cleanups.push(() => r.close());
     } catch (error) {
@@ -175,7 +180,7 @@ ${keyTable}`);
 
   /** The `iss` tokens must carry when the local issuer stands behind an https name, else undefined. */
   tokenIssuerName(): string | undefined {
-    return !this.plan.trustedIssuers && runModeOf(this.plan.mode) === 'production' ? HTTPS_ISSUER : undefined;
+    return !this.plan.trustedIssuers && this.plan.mode !== 'development' && this.plan.mode !== 'test' ? HTTPS_ISSUER : undefined;
   }
 
   /** A token from a local issuer for this service's audience. */
@@ -183,6 +188,8 @@ ${keyTable}`);
     const issuer = options.issuer ?? (await this.issuer());
     const tenants: Record<string, string[]> = {};
     for (const [k, v] of Object.entries(options.tenants ?? { A: this.plan.roles })) tenants[this.household(k)] = v as string[];
+    const httpsName = this.tokenIssuerName();
+    const iss = httpsName && !options.issuer ? { iss: httpsName } : {};
     const request: LocalTokenRequest = {
       audience: options.audience ?? this.plan.audience,
       userId: this.user(options.user ?? 'U'),
@@ -190,10 +197,8 @@ ${keyTable}`);
       scopes: options.scopes ?? [`${this.plan.serviceName}:read`, `${this.plan.serviceName}:write`],
       ...(options.defaultTenant !== undefined ? { defaultTenant: this.household(options.defaultTenant) } : {}),
       ...(options.expiresIn !== undefined ? { expiresIn: options.expiresIn } : {}),
-      ...(options.claims ? { claims: options.claims } : {}),
+      claims: { ...iss, ...(options.claims ?? {}) },
     };
-    const httpsName = this.tokenIssuerName();
-    if (httpsName && !options.issuer && !(options.claims && 'iss' in options.claims)) request.claims = { iss: httpsName, ...(request.claims ?? {}) };
     return issuer.issueToken(request);
   }
 

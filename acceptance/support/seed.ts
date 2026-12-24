@@ -1,7 +1,8 @@
 // Rows put in place as the superuser (who skips row-level security), as a
 // migration or another service would, so a case's setup doesn't depend on
 // the service under test.
-import { encodeId, newId } from 'service-surfaces-host';
+import { newId } from 'service-surfaces-host';
+import { encodeId } from './ids.ts';
 import type { FrameworkWorld } from './world.ts';
 
 export interface Seeded {

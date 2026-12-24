@@ -1,16 +1,16 @@
 // The Connect descriptor a test service needs, made the way a service author
 // makes it: connect-surface's contract generator (`connect-surface-contract`)
-// writes the .proto from the schema files, then `buf generate` turns it into
+// writes the .proto from the schema and the entity specs, then `buf generate` turns it into
 // code, whose service descriptor the host is given.
 //
 // The suite builds a schema per scenario, so contracts are cached by the
-// SHA-256 of the schema files' text in `.contracts/<hash>/` (kept between
+// SHA-256 of the service's definition and the generator's own code in `.contracts/<hash>/` (kept between
 // runs; delete the folder to start again). A scenario whose schema is already
 // there pays nothing; a new one costs one generator run and one buf run.
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
@@ -50,22 +50,47 @@ const pending = new Map<string, Promise<Contract>>();
 /** ms spent generating contracts this run (cache misses only), and how many. */
 export const contractStats = { generated: 0, cached: 0, ms: 0 };
 
-export function contractFor(schemaFiles: readonly string[]): Promise<Contract> {
-  return (async () => {
-    const texts = await Promise.all(schemaFiles.map((f) => fs.readFile(f, 'utf8')));
-    const hash = createHash('sha256');
-    for (const t of texts) hash.update(t).update('\0');
-    const key = hash.digest('hex').slice(0, 24);
-    let p = pending.get(key);
-    if (!p) {
-      p = load(key, texts);
-      pending.set(key, p);
-    }
-    return p;
-  })();
+/** What the contract is written from, as the runner's ServiceDefinition has it. */
+export interface ContractSource {
+  name: string;
+  schema: string;
+  entitySpecs: readonly string[];
 }
 
-async function load(key: string, texts: string[]): Promise<Contract> {
+// A generator that changed writes other contracts, so its code is part of the key.
+const GENERATOR_CODE = path.dirname(GENERATOR);
+const generatorHash = createHash('sha256');
+for (const f of readdirSync(GENERATOR_CODE, { recursive: true, encoding: 'utf8' }).sort()) if (f.endsWith('.js')) generatorHash.update(readFileSync(path.join(GENERATOR_CODE, f)));
+const GENERATOR_HASH = generatorHash.digest('hex');
+
+export function contractFor(source: ContractSource): Promise<Contract> {
+  const key = createHash('sha256')
+    .update(JSON.stringify([GENERATOR_HASH, source.name, source.schema, source.entitySpecs]))
+    .digest('hex')
+    .slice(0, 24);
+  let p = pending.get(key);
+  if (!p) {
+    p = load(key, source);
+    pending.set(key, p);
+  }
+  return p;
+}
+
+/** Writes the schema and the entity specs in `dir`, and gives the generator's arguments that name them. */
+export async function writeSource(dir: string, source: ContractSource): Promise<string[]> {
+  await fs.mkdir(dir, { recursive: true });
+  const schema = path.join(dir, 'schema.graphql');
+  await fs.writeFile(schema, source.schema);
+  const args = ['--name', source.name, '--schema', schema];
+  for (const [i, spec] of source.entitySpecs.entries()) {
+    const f = path.join(dir, `entity-${i}.yaml`);
+    await fs.writeFile(f, spec);
+    args.push('--entity-spec', f);
+  }
+  return args;
+}
+
+async function load(key: string, source: ContractSource): Promise<Contract> {
   const dir = path.join(CONTRACT_DIR, key);
   const generated = path.join(dir, 'gen', 'notes_pb.js');
   if (existsSync(generated)) {
@@ -74,13 +99,7 @@ async function load(key: string, texts: string[]): Promise<Contract> {
     const start = performance.now();
     const work = `${dir}.${process.pid}.tmp`;
     await fs.rm(work, { recursive: true, force: true });
-    await fs.mkdir(path.join(work, 'schema'), { recursive: true });
-    const args: string[] = [GENERATOR];
-    for (const [i, t] of texts.entries()) {
-      const f = path.join(work, 'schema', `${i}.graphql`);
-      await fs.writeFile(f, t);
-      args.push('--schema', f);
-    }
+    const args = [GENERATOR, ...(await writeSource(path.join(work, 'source'), source))];
     args.push('--package', CONNECT_PACKAGE, '--service', CONNECT_SERVICE, '--out', path.join(work, 'proto', 'notes.proto'));
     try {
       await run(process.execPath, args, { cwd: work });

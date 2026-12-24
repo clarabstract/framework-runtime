@@ -40,6 +40,12 @@ function stale(): string[] {
 
 if (process.argv[2] !== 'check') {
   for (const p of packages) fs.rmSync(p.copy, { recursive: true, force: true });
+  // The lock file keeps each package's own version and dependencies as they were, and npm goes by it, not by the
+  // package's folder. So their entries go too, and npm writes them again; everything else stays locked.
+  const lockFile = path.join(root, 'package-lock.json');
+  const lock = JSON.parse(fs.readFileSync(lockFile, 'utf8')) as { packages: Record<string, unknown> };
+  for (const p of packages) for (const key of Object.keys(lock.packages)) if (key === `node_modules/${p.name}` || key.startsWith(`node_modules/${p.name}/`)) delete lock.packages[key];
+  fs.writeFileSync(lockFile, `${JSON.stringify(lock, null, 2)}\n`);
   execSync('npm install', { cwd: root, stdio: 'inherit' });
 }
 const out = stale();

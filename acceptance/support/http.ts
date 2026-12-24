@@ -19,7 +19,7 @@ export async function request(
   const response = await fetch(url, {
     method: init.method ?? 'GET',
     headers: init.headers ?? {},
-    ...(init.body !== undefined ? { body: init.body as BodyInit } : {}),
+    ...(init.body !== undefined ? { body: init.body as RequestInit['body'] } : {}),
     redirect: 'manual',
   });
   const text = await response.text();
@@ -45,7 +45,7 @@ export async function send(url: string, init: Parameters<typeof request>[1] & { 
     const response = await fetch(url, {
       method: rest.method ?? 'GET',
       headers: rest.headers ?? {},
-      ...(body !== undefined ? { body: body as BodyInit, ...(stream ? { duplex: 'half' } : {}) } : {}),
+      ...(body !== undefined ? { body: body as RequestInit['body'], ...(stream ? { duplex: 'half' } : {}) } : {}),
       redirect: 'manual',
     } as RequestInit);
     const text = await response.text();
