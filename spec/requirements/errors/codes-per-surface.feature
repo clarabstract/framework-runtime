@@ -50,12 +50,12 @@ Examples:
 | role not allowed | REST     | 403                                 |
 | role not allowed | JSON-RPC | error code -32003                   |
 | role not allowed | MCP      | a tool error with a message         |
-| role not allowed | GraphQL  | a top-level PERMISSION_DENIED error |
+| role not allowed | GraphQL  | a top-level FORBIDDEN error         |
 | missing scope    | Connect  | permission_denied                   |
 | missing scope    | REST     | 403                                 |
 | missing scope    | JSON-RPC | error code -32003                   |
 | missing scope    | MCP | 403 with an insufficient_scope challenge |
-| missing scope    | GraphQL  | a top-level PERMISSION_DENIED error |
+| missing scope    | GraphQL  | a top-level FORBIDDEN error         |
 | an unexpected failure | Connect  | internal                       |
 | an unexpected failure | REST     | 500                            |
 | an unexpected failure | JSON-RPC | error code -32603              |

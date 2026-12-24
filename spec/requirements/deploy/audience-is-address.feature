@@ -28,4 +28,4 @@ Example: changing the domain later
 Given a service already set up on its run.app address
 When the owner adds a custom domain and runs the setup
 Then it stops before changing anything
-And it says a new API and new apps would be needed
+And it says a new API would be needed

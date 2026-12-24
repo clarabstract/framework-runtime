@@ -149,9 +149,9 @@ Then the call <outcome>
 
 Examples:
 | time       | key                      | outcome                    |
-| 20 minutes | a key fetched earlier    | runs                       |
-| 20 minutes | a key published since    | fails as an internal error |
-| 61 minutes | a key fetched earlier    | fails as an internal error |
+| 9 minutes  | a key fetched earlier    | runs                       |
+| 9 minutes  | a key published since    | fails as an internal error |
+| 11 minutes | a key fetched earlier    | fails as an internal error |
 
 Scenario Outline: development allowances need a named mode
 Given a trusted list holding <issuer>

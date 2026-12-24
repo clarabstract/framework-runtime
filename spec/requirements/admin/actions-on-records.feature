@@ -1,11 +1,13 @@
 Feature: admin.actions-on-records
 
 Wherever the admin page lists records, each one offers the operations
-that act on it, with what identifies the record already filled in. An
-operation that moves a record out of a state it isn't in isn't
-offered on it. Where the schema and entity specs don't say which
-record an operation acts on, the operation still has its own form,
-and the person types the ID.
+that act on it, with the record's ID already filled in. An operation
+that moves a record out of a state it isn't in isn't offered on it.
+If an operation on a record is refused, the page reads that record's
+list again, so a change somebody else made shows, and only what fits
+the record now is offered. Where the schema and entity specs don't
+say which record an operation acts on, the operation still has its
+own form, and the person types the ID.
 
 Example: removing a listed record
 Given a list showing the notes Milk and Eggs
@@ -24,11 +26,6 @@ Examples:
 | held      | confirm and cancel |
 | confirmed | cancel only        |
 | cancelled | neither            |
-
-Example: found by something other than an ID
-Given rooms are removed by their code
-When the person chooses to remove the listed room 3.14
-Then room 3.14 is removed without its code being typed
 
 Example: a name that only looks right
 Given a listed booking holds the ID of its room

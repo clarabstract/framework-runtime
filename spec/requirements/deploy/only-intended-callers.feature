@@ -10,7 +10,12 @@ everywhere with one Google account, named in the service's settings
 and changed there. Nothing else gets in as the owner: not another
 Google account, and not a login of another kind that gives the same
 email address. The admin page, where the owner gets every role, lets
-in no other login.
+in no other login. After a run the owner can have the setup check
+this from outside, and it reports what each of these got: the owner,
+the script, a stranger who signs up, uses a social account, uses one
+that gives the owner's email address or registers a client, another
+app in the Auth0 tenant, another Google account, and a password
+account made with the owner's email address.
 
 Example: the owner
 When the owner signs in through the chat app

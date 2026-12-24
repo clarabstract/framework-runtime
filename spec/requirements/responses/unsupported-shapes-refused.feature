@@ -21,8 +21,16 @@ Examples:
 | a grid typed [[Int!]!]!                        |
 | tags typed [String]!                           |
 | a notes field that takes a format argument     |
-| a payload field typed Query                    |
-| a payload field typed Mutation                 |
+
+Scenario Outline: the schema's own root types
+Given a query whose response would hold <shape>
+When the service starts
+Then it refuses to start, naming the type and the field
+
+Examples:
+| shape                          |
+| a payload field typed Query    |
+| a payload field typed Mutation |
 
 Example: a refused shape behind a link is fine
 Given a Booking whose room links to a Room entity
