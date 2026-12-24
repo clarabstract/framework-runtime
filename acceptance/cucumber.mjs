@@ -36,7 +36,8 @@ const library = target && {
 
 export default library || {
   // Used only when no feature file is given on the command line.
-  paths: cliFeatures.length ? [] : [area ? `${requirementsDir}/${area}/**/*.feature` : `${requirementsDir}/**/*.feature`],
+  // A *.draft.feature file is a plan change waiting for approval, so it isn't run.
+  paths: cliFeatures.length ? [] : [`${requirementsDir}/${area ? `${area}/` : ''}**/!(*.draft).feature`],
   import: ['support/**/*.ts', ...stepGlobs],
   format: [
     'progress-bar',

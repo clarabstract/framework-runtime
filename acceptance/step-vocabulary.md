@@ -10,10 +10,10 @@ Counts are over executable steps: each Scenario Outline row counts as one scenar
 
 - Features: 46
 - Step lines written in the files (outlines unexpanded): 860
-- Executable steps (outlines expanded): 1881
-- Distinct patterns: 996
-- Shared candidates (pattern in 2+ areas): 26 patterns, covering 262 steps (13.9%)
-- Patterns used once: 776
+- Executable steps (outlines expanded): 1878
+- Distinct patterns: 994
+- Shared candidates (pattern in 2+ areas): 26 patterns, covering 262 steps (14.0%)
+- Patterns used once: 773
 
 Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / snake_case / dotted names and numbers become `{string}`, `{identifier}`, `{url}`, `{date}`, `{number}`. Free-prose Examples cells are not parameterised, so many patterns differ only by an example value.
 
@@ -23,7 +23,7 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | --- | ---: |
 | auth | 464 |
 | errors | 205 |
-| admin | 186 |
+| admin | 183 |
 | deploy | 143 |
 | tenancy | 128 |
 | mcp | 101 |
@@ -39,7 +39,7 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | jsonrpc | 27 |
 | transactions | 16 |
 
-## Given (251 patterns, 586 steps)
+## Given (250 patterns, 585 steps)
 
 | Count | Shared | Pattern | Areas |
 | ---: | :---: | --- | --- |
@@ -248,7 +248,6 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 1 |  | renaming a note is declared idempotent | admin (1) |
 | 1 |  | Room has a union-typed field | responses (1) |
 | 1 |  | rooms are labelled by a code the schema leaves out of a room | author (1) |
-| 1 |  | rooms are removed by their code | admin (1) |
 | 1 |  | row-level security enabled and forced | tenancy (1) |
 | 1 |  | someone copied what keeps the chat app signed in | deploy (1) |
 | 1 |  | someone else has cancelled it since | admin (1) |
@@ -295,7 +294,7 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 1 |  | users U1 and U2 in household A each wrote one note | tenancy (1) |
 | 1 |  | whose user claim is {identifier} | auth (1) |
 
-## When (420 patterns, 560 steps)
+## When (419 patterns, 559 steps)
 
 | Count | Shared | Pattern | Areas |
 | ---: | :---: | --- | --- |
@@ -688,7 +687,6 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 1 |  | the page stops waiting for it | admin (1) |
 | 1 |  | the person chooses to cancel it | admin (1) |
 | 1 |  | the person chooses to remove Eggs | admin (1) |
-| 1 |  | the person chooses to remove the listed room {number} | admin (1) |
 | 1 |  | the person chooses to remove the note Eggs | admin (1) |
 | 1 |  | the person confirms it | admin (1) |
 | 1 |  | the person fills in and submits a new note | admin (1) |
@@ -720,7 +718,7 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 1 |  | user U1, acting in household B, adds the note Milk with key k1 | idempotency (1) |
 | 1 |  | user U2 in household A adds the note Milk with key k1 | idempotency (1) |
 
-## Then (325 patterns, 735 steps)
+## Then (325 patterns, 734 steps)
 
 | Count | Shared | Pattern | Areas |
 | ---: | :---: | --- | --- |
@@ -737,7 +735,6 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 9 | yes | no note was added | errors (5), auth (2), graphql (1), transactions (1) |
 | 8 |  | the caller gets {number} or a closed connection | limits (8) |
 | 7 | yes | it gets H's item only | auth (6), mcp (1) |
-| 7 |  | it refuses to start, naming the query and the field | responses (7) |
 | 7 | yes | the call is refused | graphql (6), connect (1) |
 | 6 |  | both replies hold the same note | idempotency (6) |
 | 6 |  | it refuses to start, saying why | tenancy (6) |
@@ -750,6 +747,7 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 5 |  | every call the service gets with what they hold is refused | deploy (5) |
 | 5 |  | it holds the error's message and the existing item's fields | errors (5) |
 | 5 |  | it is refused as bad input | values (5) |
+| 5 |  | it refuses to start, naming the query and the field | responses (5) |
 | 5 |  | its ID reads {identifier} | values (5) |
 | 5 |  | K's item is not in the answer | auth (5) |
 | 5 |  | no object in the process has gained an admin property | rest (5) |
@@ -791,6 +789,7 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 2 |  | it marks the household as the default | memberships (2) |
 | 2 |  | it refuses to start, naming {identifier} and it | author (2) |
 | 2 |  | it refuses to start, naming notes and no tenant policy | tenancy (2) |
+| 2 |  | it refuses to start, naming the type and the field | responses (2) |
 | 2 |  | it refuses to start, naming the view | tenancy (2) |
 | 2 |  | it runs | rest (2) |
 | 2 | yes | no item is added | connect (1), jsonrpc (1) |
@@ -801,7 +800,7 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 2 |  | the caller gets a tool error saying it failed | errors (2) |
 | 2 |  | the caller gets a tool error saying it is not allowed | mcp (2) |
 | 2 |  | the caller gets a top-level error and no data | errors (2) |
-| 2 |  | the caller gets a top-level PERMISSION_DENIED error | errors (2) |
+| 2 |  | the caller gets a top-level FORBIDDEN error | errors (2) |
 | 2 |  | the caller gets a top-level unexpected error | errors (2) |
 | 2 |  | the caller gets internal | errors (2) |
 | 2 |  | the caller's roles are CHAT only | auth (2) |
@@ -899,7 +898,7 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 1 |  | it runs in the household as the owner's internal user ID | memberships (1) |
 | 1 |  | it runs with those values | admin (1) |
 | 1 |  | it runs, with its JSON body as input | rest (1) |
-| 1 |  | it says a new API and new apps would be needed | deploy (1) |
+| 1 |  | it says a new API would be needed | deploy (1) |
 | 1 |  | it spells out filter and range in place, with no $ref | mcp (1) |
 | 1 |  | it stops before changing anything | deploy (1) |
 | 1 |  | it stops before creating anything, saying why | deploy (1) |
@@ -936,7 +935,6 @@ Normalisation: quoted strings, backticked text, URLs, ISO dates, camelCase / sna
 | 1 |  | nothing is sent until they submit it | admin (1) |
 | 1 |  | nothing is written in either household | tenancy (1) |
 | 1 |  | one note is added | admin (1) |
-| 1 |  | room {number} is removed without its code being typed | admin (1) |
 | 1 |  | SlotTaken is in the payload's errors | errors (1) |
 | 1 |  | start and end sit inside slot, not beside it | admin (1) |
 | 1 |  | status gets a number none of them had | connect (1) |

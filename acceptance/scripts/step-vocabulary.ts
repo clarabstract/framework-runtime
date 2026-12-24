@@ -26,7 +26,7 @@ function featureFiles(dir: string): string[] {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) out.push(...featureFiles(p));
-    else if (e.name.endsWith('.feature')) out.push(p);
+    else if (e.name.endsWith('.feature') && !e.name.endsWith('.draft.feature')) out.push(p);
   }
   return out.sort();
 }

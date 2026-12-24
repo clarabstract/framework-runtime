@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { box, choose, confirm, confirmButton, listed, offersOn, openList, openOperation, press, submitButton, valueOf } from '../../support/admin/actions.ts';
 import { adminPage, callsTo, eventually, screen, settled } from '../../support/admin/admin-page.ts';
 import { notesService, noteTitles, seedAdminNote } from '../../support/admin/notes.ts';
-import { addBookings, addRooms, seedBooking, seedRoom } from '../../support/admin/rooms.ts';
+import { addBookings, seedBooking, seedRoom } from '../../support/admin/rooms.ts';
 import type { FrameworkWorld } from '../../support/world.ts';
 
 // Removing a listed record
@@ -53,29 +53,6 @@ Then(/^it offers (confirm and cancel|cancel only|neither)$/, async function (thi
   const booking = listed((await adminPage(this)).page, this.data.booking);
   await booking.waitFor();
   assert.deepEqual(await offersOn(this, booking, 'booking'), OFFERED[offered]);
-});
-
-// Found by something other than an ID
-Given('rooms are removed by their code', function (this: FrameworkWorld) {
-  this.plan.operations.clear();
-  addRooms(this);
-  this.plan.op('removeRoom', {
-    kind: 'mutation',
-    sdl: `(code: String! @spec(path: "entities.room.properties.code")): Boolean! @effect(kind: DESTRUCTIVE) ${this.plan.allow()} @spec(removes: ["entities.room"])`,
-    handler: async ({ tx, args }) => (await tx`delete from admin_rooms where code = ${args.code}`).count > 0,
-  });
-});
-
-When('the person chooses to remove the listed room 3.14', async function (this: FrameworkWorld) {
-  await seedRoom(this, '2.72', 'E');
-  await seedRoom(this, '3.14', 'Pi');
-  await choose(this, listed(await openList(this, 'listRooms'), '3.14 Pi'), 'room', 'removeRoom');
-});
-
-Then('room 3.14 is removed without its code being typed', async function (this: FrameworkWorld) {
-  const { page } = await adminPage(this);
-  await confirm(page);
-  await eventually(async () => assert.deepEqual((await this.rows('select code from admin_rooms')).map((r) => r.code), ['2.72']));
 });
 
 // A name that only looks right

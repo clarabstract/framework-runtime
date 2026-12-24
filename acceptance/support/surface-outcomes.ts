@@ -43,9 +43,7 @@ export function assertRefusedAs(o: Outcome, kind: Refusal): void {
       const want = TABLE[kind].GraphQL;
       if (want === 'http401') assert.equal(o.status, 401, `expected HTTP 401: ${show}`);
       else {
-        // The name of the not-allowed code is errors.codes-per-surface's alone (assertNotAllowed in outcomes.ts).
-        const code = kind === 'not allowed' && o.code === 'PERMISSION_DENIED' ? want : o.code;
-        assert.equal(code, want, `expected a top-level ${want} error: ${show}`);
+        assert.equal(o.code, want, `expected a top-level ${want} error: ${show}`);
         assert.ok(o.data == null, `expected no data: ${show}`);
       }
       return;

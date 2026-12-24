@@ -45,7 +45,7 @@ Given('a query whose response would hold {}', function (this: FrameworkWorld, sh
   if (!s) return 'pending';
   this.plan.types.push(s.types);
   this.plan.op('shapeQuery', { kind: 'query', sdl: `: ${s.returns} @allow(roles: [CHAT, SCRIPT])`, handler: () => null });
-  this.data.names = { 'the query': 'shapeQuery', 'the field': s.field };
+  this.data.names = { 'the query': 'shapeQuery', 'the type': s.returns, 'the field': s.field };
   return undefined;
 });
 

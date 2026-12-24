@@ -95,7 +95,6 @@ Then('it stops before changing anything', async function (this: FrameworkWorld) 
   assert.deepEqual(await d.everything(), before);
 });
 
-Then('it says a new API and new apps would be needed', function (this: FrameworkWorld) {
+Then('it says a new API would be needed', function (this: FrameworkWorld) {
   assert.match(this.data.run.err, /new API/i);
-  assert.match(this.data.run.err, /new apps/i);
 });

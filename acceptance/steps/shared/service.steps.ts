@@ -166,8 +166,8 @@ Then(/^the caller gets (.+)$/, function (this: FrameworkWorld, answer: string) {
       assert.ok(r.json?.data == null, `expected no data: ${this.describe(r)}`);
       assert.ok(codesOf(r).includes('BAD_USER_INPUT'), `expected the bad-input code: ${this.describe(r)}`);
       return;
-    case 'a top-level PERMISSION_DENIED error':
-      assertTopLevel(r, 'PERMISSION_DENIED');
+    case 'a top-level FORBIDDEN error':
+      assertTopLevel(r, 'FORBIDDEN');
       return;
     case 'a top-level unexpected error':
       assertInternal(r);
