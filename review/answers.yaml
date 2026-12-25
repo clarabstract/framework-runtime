@@ -14,8 +14,6 @@ answers:
     resolved: 2026-11-28T09:35:25.814Z
   - note: no-sql-generation
     verdict: accept
-  - note: audit-record-later
-    verdict: accept
   - note: no-wishlist-script
     verdict: accept
   - at: story.the-whole-shape.map-1
@@ -161,18 +159,6 @@ answers:
   - note: named-clients-not-any
     verdict: accept
     verdict-of: fzegGRFAAO8dUg0y
-  - note: history-own-library
+  - note: erase-before-signup
     verdict: accept
-    verdict-of: Rc4x5QlOdhHC7Fa1
-  - note: no-quiet-opt-out
-    verdict: accept
-    verdict-of: GT-jj95lRMsqKi1T
-  - note: only-new-values-checked
-    verdict: accept
-    verdict-of: poaw9iW7o9oW3Qoz
-  - note: history-size-warning
-    verdict: accept
-    verdict-of: lNvZKqoGTmH0fqaP
-  - note: history-starts-late
-    verdict: accept
-    verdict-of: -Jv9Sbq_j_4mCQHQ
+    verdict-of: 2ii9YHAmRi71Vc4F

@@ -1,15 +1,17 @@
 Feature: idempotency.retry-returns-first-result
 
-Every mutation the schema doesn't declare idempotent takes an
-optional idempotency key, on every surface. A repeat of a keyed call
-by the same user in the same tenant, with the same key and the same
-arguments, is checked like any other call and then runs nothing
-and returns the first call's result. The same key with other
-arguments, or on another operation, is refused as bad input. Only a
-call that committed is remembered, so one that ended in an error
-runs again. Two calls with the same key at once run the operation
-once, and both get its result. What is remembered is walled off by
-tenant like any other tenant data.
+Every mutation the schema doesn't declare idempotent takes an optional
+idempotency key, on every surface, and so does every mutation that has
+to say which version of a record it edits, declared idempotent or not.
+A repeat of a keyed call by the same user in the same tenant, with the
+same key and the same arguments, is checked like any other call and
+then runs nothing and returns the first call's result, so an edit sent
+again isn't refused as outdated because its own first try changed the
+record. The same key with other arguments, or on another operation, is
+refused as bad input. Only a call that committed is remembered, so one
+that ended in an error runs again. Two calls with the same key at once
+run the operation once, and both get its result. What is remembered is
+walled off by tenant like any other tenant data.
 
 Background:
 Given a mutation addNote that isn't declared idempotent
@@ -91,4 +93,41 @@ Examples:
 | a write             | runs                    |
 | destructive         | runs                    |
 | an idempotent write | is refused as bad input |
+| an idempotent edit  | runs                    |
 | a query             | is refused as bad input |
+
+Scenario Outline: an edit whose first answer was lost
+Given a note Milk at version 3
+And renaming a note is declared idempotent
+When a caller renames it to Eggs over <surface>
+And bases it on version 3, with key k1
+And sends the same call again with key k1
+Then both replies hold the note Eggs at version 4
+
+Examples:
+| surface  |
+| GraphQL  |
+| MCP      |
+| REST     |
+| JSON-RPC |
+| Connect  |
+
+Example: a repeated edit after somebody else's
+Given a note Milk at version 3
+And a caller renamed it to Eggs with key k1, based on version 3
+And somebody else then renamed it to Bread
+When the caller sends the same call again with key k1
+Then the reply holds the note Eggs at version 4
+And the note is still Bread
+
+Example: the same edit with no key
+Given a note Milk at version 3
+When a caller, basing both on version 3, renames it to Eggs twice
+And gives no key either time
+Then the second call is refused as outdated
+
+Example: the same key on another version
+Given a note Milk at version 3
+And a caller renamed it to Eggs with key k1, based on version 3
+When the caller renames it to Eggs with key k1, based on version 4
+Then the second call is refused as bad input

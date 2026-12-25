@@ -1,13 +1,14 @@
 summary: >
   A service author writes a GraphQL schema, entity specs, one handler per
-  operation and the SQL for its tables. Twelve libraries turn that into a running service: a host
+  operation and the SQL for its tables. Thirteen libraries turn that into a running service: a host
   that only routes, a command runner that puts every operation in one
   tenant-scoped Postgres transaction, a token check, and one package per
   surface, GraphQL's included. Every service also gets an admin page
   drawn from the same schema and specs. The first build is proven by running
   media-wishlist-service on it. After that, a membership service lets
   the owner invite people to the services they choose, with one sign-in
-  for all of them.
+  for all of them. Every service also refuses an edit based on an
+  outdated record, and keeps who changed what and what it was before.
 
 story:
   - title: The problem
@@ -36,8 +37,9 @@ story:
           - [{item: solution-spec.components.graphql-command-runner, span: 5},
              solution-spec.components.auth0]
           - [{item: solution-spec.components.pg-tenant-guard, span: 2},
-             {item: your handlers, span: 2}, ~, ~]
-          - [{item: solution-spec.components.postgres, span: 2}, ~, ~, ~, ~]
+             {item: your handlers, span: 2},
+             solution-spec.components.pg-record-history, ~]
+          - [{item: solution-spec.components.postgres, span: 5}, ~]
         subtitles:
           solution-spec.components.service-surfaces-host: the entry point; starts the service, routes requests
           solution-spec.components.graphql-surface: Yoga, registered documents
@@ -52,6 +54,7 @@ story:
           solution-spec.components.auth0: issues tokens
           solution-spec.components.graphql-command-runner: roles, scopes, IDs, errors, keys, one transaction per operation
           solution-spec.components.pg-tenant-guard: tenant transaction, startup wall check
+          solution-spec.components.pg-record-history: every version of a record
           your handlers: one per operation, hand-written SQL
           solution-spec.components.postgres: row-level security
         labels:
@@ -88,7 +91,7 @@ story:
               - solution-spec.components.rest-surface
               - solution-spec.components.jsonrpc-surface
         caption: >
-          The libraries every call goes through, the Auth0 membership
+          The libraries behind every call, the Auth0 membership
           stub and two external services. The admin UI has a section of
           its own. Every surface makes the same call into the runner and
           checks the token itself. The handlers are the only logic a
@@ -132,6 +135,9 @@ story:
              label: SQL with no tenant condition}
           - {from: solution-spec.components.graphql-command-runner,
              to: solution-spec.components.postgres,
+             label: record who ran what}
+          - {from: solution-spec.components.graphql-command-runner,
+             to: solution-spec.components.postgres,
              label: "commit with the result, or roll back on any error"}
         caption: >
           The handler is the only logic the service author writes, and it
@@ -167,6 +173,76 @@ story:
           - requirements.idempotency.retry-returns-first-result
           - requirements.author.schema-and-handlers
           - requirements.author.reserved-argument-names
+
+  - title: Outdated edits, and who changed what
+    key: changes
+    text: >
+      A record's version goes up with every change, and an edit says
+      which version it was based on. If that isn't the current one, the
+      edit is refused before the handler runs. Each mutation that goes
+      through leaves a record of who ran what, written by the runner.
+      What a record held is kept by triggers on its table, so a change
+      made by hand is there too, unless its entity spec leaves it out.
+    blocks:
+      - block: map
+        layers:
+          - [solution-spec.components.graphql-admin-ui, ~,
+             solution-spec.components.service-deployment-setup]
+          - [solution-spec.components.admin-ui-surface, ~, ~]
+          - [{item: solution-spec.components.graphql-command-runner, span: 3}]
+          - [~, solution-spec.components.pg-record-history,
+             solution-spec.components.spec-component]
+          - [{item: solution-spec.components.postgres, span: 3}]
+        subtitles:
+          solution-spec.components.graphql-admin-ui: shows what changed since
+          solution-spec.components.service-deployment-setup: makes the tables, add and read only
+          solution-spec.components.admin-ui-surface: says which argument is the version
+          solution-spec.components.graphql-command-runner: checks the version, records who
+          solution-spec.components.pg-record-history: counts versions, keeps each one
+          solution-spec.components.spec-component: what history leaves out
+        labels:
+          solution-spec.connections.runner-keeps-history: says which operation
+          solution-spec.connections.history-kept-in-postgres: triggers
+          solution-spec.connections.setup-makes-key-table: "tables, rights"
+        caption: >
+          The history knows nothing of services or operations. The runner
+          only tells it the ID of the operation making a change.
+      - block: flow
+        steps:
+          - {from: person, to: solution-spec.components.graphql-admin-ui,
+             label: opens Milk at version 7}
+          - {from: a chat, to: solution-spec.components.graphql-command-runner,
+             label: "renames it to Bread, based on version 7"}
+          - {from: solution-spec.components.pg-record-history,
+             to: solution-spec.components.postgres,
+             label: "version 8, and what changed"}
+          - {from: solution-spec.components.graphql-admin-ui,
+             to: solution-spec.components.graphql-command-runner,
+             label: "renames it to Eggs, based on version 7"}
+          - {from: solution-spec.components.graphql-command-runner,
+             to: solution-spec.components.graphql-admin-ui,
+             label: "refused as outdated, nothing changed"}
+          - {from: solution-spec.components.graphql-admin-ui, to: person,
+             label: "it is Bread now, and Eggs is still typed in"}
+        caption: Two edits based on the same version.
+      - block: components
+        items:
+          - solution-spec.components.pg-record-history
+      - block: requirements
+        items:
+          - requirements.changes.outdated-edit-refused
+          - requirements.changes.who-ran-what
+          - requirements.changes.history-kept
+          - requirements.author.history-left-out
+      - block: constraints
+        items:
+          - solution-spec.constraints.history-as-differences
+      - block: no-gos
+        items:
+          - solution-spec.no-gos.erasing-a-person
+          - solution-spec.no-gos.history-screen
+          - solution-spec.no-gos.refused-calls-recorded
+          - solution-spec.no-gos.history-cleared-out
 
   - title: Who is calling
     text: >
@@ -305,7 +381,7 @@ story:
       - block: flow
         steps:
           - {from: person, to: solution-spec.components.admin-ui-surface,
-             label: opens the page, with no token}
+             label: "opens the page, with no token"}
           - {from: person, to: solution-spec.components.auth0,
              label: signs in through the admin UI's own app}
           - {from: solution-spec.components.auth0-membership-stub,
@@ -313,7 +389,7 @@ story:
              label: adds every role the service declares}
           - {from: solution-spec.components.graphql-admin-ui,
              to: solution-spec.components.admin-ui-surface,
-             label: asks for the description, with the token}
+             label: "asks for the description, with the token"}
           - {from: solution-spec.components.admin-ui-surface,
              to: solution-spec.components.graphql-command-runner,
              label: "reads operations, entities and lifecycles"}
@@ -570,6 +646,24 @@ story:
               finished. A first version of the service and its Action
               exists, written before this plan, and is changed to match
               what you approve.
+          - title: Outdated edits, and who changed what
+            components:
+              - solution-spec.components.spec-component
+              - solution-spec.components.pg-record-history
+              - solution-spec.components.graphql-command-runner
+              - solution-spec.components.rest-surface
+              - solution-spec.components.jsonrpc-surface
+              - solution-spec.components.admin-ui-surface
+              - solution-spec.components.graphql-admin-ui
+              - solution-spec.components.service-deployment-setup
+              - solution-spec.components.membership-service
+            text: >
+              The entity spec format and the history library come first,
+              side by side, then the runner, whose contract you then
+              review once for all of it, then the surfaces, the admin
+              page and the setup. The membership service takes it up
+              first, then the wishlist, which needs nothing for it until
+              its entity specs move to the new format.
       - block: no-gos
 
   - title: What needs your decision
@@ -590,13 +684,32 @@ notes:
       A script that fetches wishlist items, which an earlier request
       mentioned. This plan builds only the runtime; media-wishlist-service
       is just the first thing run on it.
-  - key: audit-record-later
+  - key: nothing-cleared-out
     kind: left-out
-    on: solution-spec.no-gos.command-audit-record
+    on: solution-spec.no-gos.history-cleared-out
     text: >
-      You want it, but not in the first build. It was missing from the
-      plan altogether until you asked. Every write already goes through
-      the runner in one transaction, which is where it would be added.
+      Clearing out old records of who ran what, and old history. Both
+      only grow, and the free 1 GB per database doesn't renew: once
+      it's full, nothing more can be saved. In the membership service
+      that stops every sign-in that goes through it. In a prototype a
+      change to a small record took about 640 bytes with its history,
+      so about 1.5 million changes fill it. Each run of the setup says
+      how full the database is and warns well before that.
+  - key: erase-before-signup
+    kind: left-out
+    on: solution-spec.no-gos.erasing-a-person
+    text: >
+      Erasing a person. With history on by default, a removed record or an
+      old name stays in the database for good. That's fine while you
+      choose who gets in. The plan now says public signup can't open
+      until a person can be erased, history included.
+  - key: history-by-query
+    kind: left-out
+    on: solution-spec.no-gos.history-screen
+    text: >
+      A history screen on the admin page. A service that wants to show a
+      record's history adds an ordinary query, which the page then
+      offers like any other. Until one does, you read it with SQL.
   - key: named-clients-not-any
     kind: left-out
     on: solution-spec.no-gos.unnamed-clients
@@ -691,6 +804,7 @@ outside-names:
   gRPC-Web: standard
   Native gRPC: standard
   idempotencyKey: standard
+  expectedVersion: ours
   Int: standard
   JSON POST: standard
   JSON Schema: standard
@@ -730,6 +844,11 @@ outside-names:
   Tenant-Id: ours
   package.Service: ours
   Dec: not-a-system
+  Milk: not-a-system
+  Bread: not-a-system
+  Eggs: not-a-system
+  GB: not-a-system
+  MB: not-a-system
   Microsoft: not-a-system
   Cloud Run: solution-spec.components.google-cloud
   Cloud Run run.app: solution-spec.components.google-cloud

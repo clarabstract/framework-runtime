@@ -114,11 +114,27 @@ components:
       - the framework's declarations, as plain data for the adapters
       - one transaction per operation, and which ones are read-only
       - rolling back on any error, declared or not
-      - the idempotency key on each mutation not declared idempotent
+      - the idempotency key on each mutation not declared idempotent,
+        and on each edit
       - remembering each keyed result in its operation's transaction
-      - the key table's definition, walled off by tenant
       - checking a keyed repeat like any first call
       - the argument names the framework reserves
+      - which record an operation acts on, and by which argument
+      - which operations edit a record, and the argument that says
+        which version an edit was based on
+      - refusing an edit based on an older version
+      - refusing a service with an edit it can't protect, because the
+        record's version isn't in the schema or isn't counted, or
+        because it's unclear what the operation edits
+      - the record of who ran which operation on which records,
+        written in the operation's own transaction
+      - telling a record's history which operation made each change
+      - refusing a service with a table that keeps more history than
+        its entity spec asks for, or less
+      - giving out, in one place, the SQL for the runtime's own tables
+        and functions, the history's included, and the rights a login
+        needs on each
+      - walling off by tenant the tables it keeps itself
       - one operation per document, sent or registered
       - a handler's way to refuse its arguments as bad input
       - checking the caller's roles and scopes before a handler runs
@@ -167,6 +183,9 @@ components:
       - requirements.tenancy.caller-in-transaction
       - requirements.transactions.all-or-nothing
       - requirements.idempotency.retry-returns-first-result
+      - requirements.changes.outdated-edit-refused
+      - requirements.changes.who-ran-what
+      - requirements.changes.history-kept
       - requirements.transactions.reads-cannot-write
       - requirements.graphql.one-operation-per-document
       - requirements.graphql.links-are-ids
@@ -186,6 +205,38 @@ components:
     why-separate: >
       Every surface depends on it and none of their protocols does,
       so it changes at its own rate and is tested without HTTP
+  pg-record-history:
+    kind: library
+    action: build
+    purpose: >
+      Keeps what each version of a Postgres row held
+    owns:
+      - counting a row's versions, whoever changes the row
+      - what a table needs to count versions and to keep history, and
+        the check of what a table keeps
+      - the history's table and functions, with the tenant of the row
+        on each version, and the wall by that tenant
+      - the rights a login needs on them, which are never to change or
+        remove a version
+      - storing a version as what changed since the one before, with a
+        full copy now and then
+      - rebuilding any version, and refusing to give one it can't
+        rebuild exactly
+      - keeping only the columns named for it, each under the name its
+        table's owner gives it
+      - the name of the change that made a version, when it's told one
+    does-not:
+      - decide which tables or columns have history
+      - refuse an edit
+      - decide who may read the history
+      - know what an operation, an entity spec or a caller is
+    requirements:
+      - requirements.changes.outdated-edit-refused
+      - requirements.changes.history-kept
+    why-separate: >
+      Its interface names no framework or domain nouns, so any
+      Postgres project could use it, and its hard part, rebuilding an
+      old version exactly, is tested without the framework
   service-surfaces-host:
     kind: library
     action: build
@@ -412,7 +463,9 @@ components:
         don't allow
       - the caller's tenants in that description, each with its name
         if the token has one
-      - which argument of an operation says which record it acts on
+      - telling the page which argument of an operation says which
+        record it acts on, which one says the version an edit was
+        based on, and which mutations are declared idempotent
       - the ID each generated document is registered under, which no
         document of the service's own can have
       - which operations a record's lifecycle state allows
@@ -434,6 +487,7 @@ components:
       - requirements.admin.actions-on-records
       - requirements.admin.records-by-label
       - requirements.admin.forms-like-graphql
+      - requirements.admin.no-unmeant-change
       - requirements.admin.sign-in-not-borrowed
       - requirements.auth.valid-token
       - requirements.auth.refused-before-body
@@ -453,9 +507,14 @@ components:
       - filling in a record's label, a linked record's included
       - offering an operation on the record it acts on, filled in
       - asking before an operation that destroys
-      - sending one submission again only when its mutation is declared
-        idempotent, and any other once, with an idempotency key of its
-        own
+      - sending one submission again only when its mutation is
+        declared idempotent, and any other once, with one idempotency
+        key for all of a submission's tries where the mutation takes a
+        key
+      - filling in the version of the record the person saw, or
+        letting them type it where the page can't read the record
+      - after an edit is refused as outdated, reading the record
+        again, showing what changed, and basing the next try on that
       - showing why a call was refused, and keeping what was typed
       - signing the person in and out, and back in without asking when
         the issuer allows it, but never by itself after they signed
@@ -494,15 +553,31 @@ components:
       - the entity spec format, and the check of a file against it
       - how a label is written, which is text and references to the
         entity's own properties and nothing else
+      - how an entity spec leaves a property, or the whole entity, out
+        of the history that is otherwise kept
+      - what the field version on an entity's type means, a name no
+        property can have
+      - what declaring an edit idempotent promises, now that a repeat
+        without its key is refused as outdated
+      - warning whoever approves an entity spec when its history would
+        take up too much of the database, and what to do instead
     does-not:
       - read or run a service
     requirements:
       - requirements.author.entity-label
+      - requirements.author.history-left-out
     location: https://github.com/clarabstract/spec-component
     changes:
       - an entity spec has a required label
+      - an entity's history is kept unless its spec says otherwise,
+        and a spec can leave out single properties. A spec in the
+        older format keeps none until it moves to the new one
+      - an entity's type can have a version, which isn't a property
+      - the meaning of idempotent for an operation that edits
+      - a warning when an entity's history would take too much space
     affects:
       - media-wishlist-service
+      - membership-service
       - the test services of the runner, the host and the surfaces
       - spec-links and spec-reviewer, which read entity specs
     breaking: true
@@ -736,14 +811,20 @@ components:
         SQL files
       - running the service's own migrations, without running any of
         the service's code to do it
-      - making the runner's key table, and making every grant to the
-        service's login, so that no migration grants anything. The
-        grants are select, insert, update and delete on tenant tables
-        in the schemas the service names, and use of their sequences;
-        select only on those schemas' other tables and invoker-rights
-        views; on the key table what the runner states, never delete;
-        nothing on the migrations' own record; and PUBLIC's default
-        rights to call functions and use types in those schemas
+      - making the runtime's own tables and functions, and the schema
+        they go in, before the service's migrations, which use them
+      - making every grant to the service's login, so that no
+        migration grants anything. The grants are select, insert,
+        update and delete on tenant tables in the schemas the service
+        names, and use of their sequences; select only on those
+        schemas' other tables and invoker-rights views; on the
+        runtime's own tables what the runner states, never delete, and
+        on the record of who ran what and on the history never update
+        either; nothing on the migrations' own record; and PUBLIC's
+        default rights to call functions and use types in those
+        schemas and in the runtime's own
+      - saying at each run how full the service's database is, and
+        warning well before its free storage runs out
       - checking from outside who can get a token the service accepts
     does-not:
       - change the service's handlers, schema or migrations
@@ -764,6 +845,8 @@ components:
       - requirements.memberships.invited-people-only
       - requirements.memberships.one-sign-in
       - requirements.memberships.several-ways-to-sign-in
+      - requirements.changes.who-ran-what
+      - requirements.changes.history-kept
       - requirements.deploy.one-run-from-code
       - requirements.deploy.audience-is-address
       - requirements.deploy.only-intended-callers
@@ -816,6 +899,7 @@ components:
     relied-on-for:
       - row-level security, including restrictive and forced policies
       - transaction-local settings
+      - triggers, and functions that run inside it
       - read-only transactions
       - a session of its own per connection for migrations and the
         startup wall check
@@ -930,7 +1014,9 @@ connections:
   runner-reads-entity-specs:
     from: components.graphql-command-runner
     to: components.spec-component
-    uses: [the entity spec format, the label's form included]
+    uses:
+      - the entity spec format, with the label's form and what is left
+        out of an entity's history
     contract-owner: components.spec-component
   admin-ui-reads-service:
     from: components.admin-ui-surface
@@ -940,6 +1026,8 @@ connections:
       - get each operation's generated response document
       - get each entity's properties, lifecycles and label, and what
         in the schema refers to them
+      - get which argument of an operation names the record it acts
+        on, and which the version an edit was based on
     contract-owner: components.graphql-command-runner
   admin-ui-authenticates:
     from: components.admin-ui-surface
@@ -1095,6 +1183,33 @@ connections:
       - ask for a read-only one
       - check the tenant tables and the login at startup
     contract-owner: components.pg-tenant-guard
+  runner-keeps-history:
+    from: components.graphql-command-runner
+    to: components.pg-record-history
+    uses:
+      - the SQL for the history's table and functions, and the rights
+        on them
+      - check at startup that a table counts versions, and which
+        columns' history it keeps
+      - say which operation is making a change
+      - say which setting holds the tenant a transaction is for
+    contract-owner: components.pg-record-history
+  membership-service-keeps-history:
+    from: components.membership-service
+    to: components.pg-record-history
+    uses:
+      - make its tables count versions and keep their history, saying
+        which column holds which property
+    contract-owner: components.pg-record-history
+  history-kept-in-postgres:
+    from: components.pg-record-history
+    to: components.postgres
+    uses:
+      - triggers, and functions that run inside it
+      - transaction-local settings
+      - row-level security on the history's table
+      - the catalog, to check what a table keeps
+    contract-owner: components.postgres
   guard-uses-postgres:
     from: components.pg-tenant-guard
     to: components.postgres
@@ -1252,8 +1367,8 @@ connections:
     from: components.service-deployment-setup
     to: components.graphql-command-runner
     uses:
-      - the SQL that makes the key table
-      - the rights the service's login needs on it
+      - the SQL that makes the runtime's own tables and functions
+      - the rights the service's login needs on each of them
     contract-owner: components.graphql-command-runner
   setup-proves-tokens:
     from: components.service-deployment-setup
@@ -1285,7 +1400,8 @@ connections:
     to: components.postgres
     uses:
       - its own pool of connections
-      - the key table, inside each operation's transaction
+      - the key table and the record of who ran what, inside each
+        operation's transaction
     contract-owner: components.postgres
   host-opens-direct-connection:
     from: components.service-surfaces-host
@@ -1379,15 +1495,22 @@ constraints:
   error-table:
     statement: >
       One framework-wide table gives each outcome's code per surface:
-      NotFound, any other declared error, bad input, no valid token,
-      a tenant or role not allowed, a missing scope and an unexpected
-      failure. GraphQL has no code for NotFound or another declared
-      error, only its type name in the payload.
+      NotFound, any other declared error, bad input, an edit based on
+      an older version, no valid token, a tenant or role not allowed,
+      a missing scope and an unexpected failure. GraphQL has no code
+      for NotFound or another declared error, only its type name in
+      the payload.
   stateless:
     statement: >
       Each service is a stateless process in a small container image
       that starts fast, keeps nothing between requests and does no
       work after a response
+  history-as-differences:
+    statement: >
+      A record's history is stored as what changed from one version to
+      the next, long text included, and not as a full copy of each
+      version. Stored copies cost more than working out a difference
+      or an old version does.
   build-order:
     statement: >
       Built in this order: the host and the GraphQL surface, with the
@@ -1400,8 +1523,16 @@ constraints:
       with what the runner, the host, the stub and the setup gain for
       it; then the membership service and its Action side by side,
       with the names the token check and the admin UI gain; then what
-      the setup gains for them. The first service goes online on the
-      stub before any of the membership work is used.
+      the setup gains for them; then the history's part of the entity
+      spec format and the history library side by side; then, once,
+      what the runner gains for edits, who ran what and history; then
+      what the surfaces, the admin UI and the setup gain for them,
+      before any service is put online with the new runner; then the
+      membership service takes them up, before the wishlist does and
+      before anything more is added to it. The membership service may
+      go online before that, and its history then starts late. The
+      first service goes online on the stub before any of the
+      membership work is used.
   first-service:
     statement: >
       The first service to run on it is media-wishlist-service, from
@@ -1453,7 +1584,14 @@ no-gos:
       invited whom is recorded from the start.
   public-signup:
     statement: >
-      A service anyone can sign up to. Wanted after shared invites.
+      A service anyone can sign up to. Wanted after shared invites,
+      and not before a person can be erased.
+  erasing-a-person:
+    statement: >
+      Erasing a person on request: everything services hold about
+      them, what a record's history and the remembered results of
+      keyed calls hold included. Required before any service opens to
+      public signup. What stays of who invited them is decided then.
   other-providers:
     statement: >
       Signing in with GitHub, Microsoft or any provider besides Google
@@ -1516,8 +1654,8 @@ no-gos:
       Handling of personal, sensitive and secret properties. A
       service that marks a property sensitive or secret refuses to
       start. Personal ones get the tenant wall and nothing more: no
-      masking, finer access or deletion, and keyed results keep
-      copies of them.
+      masking, finer access or deletion, and keyed results and a
+      record's history keep copies of them.
   finer-access-rules:
     statement: >
       Access rules finer than the tenant, such as owner-only records
@@ -1534,10 +1672,25 @@ no-gos:
       that switches tenant and switches back. Handlers and the
       service's own database are trusted; the wall is there to stop
       their mistakes.
-  command-audit-record:
+  history-screen:
     statement: >
-      An audit record of every command, saying who ran what, in which
-      tenant and when. Wanted, and planned after the first build.
+      A screen that shows any record's history, a button that puts an
+      old version back, and people's names in place of their user IDs
+      there. A service that wants to show a record's history declares
+      a query for it, like any other.
+  refused-calls-recorded:
+    statement: >
+      Recording calls that were refused or failed, or which app a call
+      came from
+  history-cleared-out:
+    statement: >
+      Removing the record of who ran what, or a record's history,
+      after a time. All of it is kept, so both grow with every change,
+      a renewed sign-in in the membership service included. Once a
+      database's free storage is full, its service can't save, and
+      that doesn't renew. When that is the membership service, nobody
+      can sign in or renew a sign-in at any service that uses it,
+      until the owner frees space or pays for more.
   home-server-setup:
     statement: >
       Setting a service up on the home server; the setup covers the

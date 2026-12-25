@@ -1317,7 +1317,8 @@ solution-spec.constraints.history-as-differences:
     i just dont see why we should waste storage on full text copies if you can just do this quickly
   date: 2026-12-24
 solution-spec.components.pg-record-history:
-  # That it is a library of its own is the planner's: notes.history-own-library.
+  # That it is a library of its own was the planner's choice, which the reviewer
+  # accepted (2026-12-24).
   origin: specialist
   specialist: security
   decision: >-
@@ -1374,26 +1375,10 @@ solution-spec.no-gos.history-cleared-out:
   origin: told
   quote: Yeah worry about cleanup later
   date: 2026-12-24
-notes.history-own-library:
-  origin: own
-notes.no-quiet-opt-out:
-  origin: built-on
-  on: requirements.changes.outdated-edit-refused
-  added: a service with an edit it can't protect refuses to start
-notes.only-new-values-checked:
-  origin: own
-notes.history-size-warning:
-  origin: built-on
-  on: requirements.author.history-left-out
-  added: the warning starts at about 100 MB a year for one entity
 notes.nothing-cleared-out:
   origin: told
   quote: Yeah worry about cleanup later
   date: 2026-12-24
-notes.history-starts-late:
-  origin: built-on
-  on: solution-spec.constraints.build-order
-  added: that changes made before the membership service or the wishlist takes this up have no history
 notes.erase-before-signup:
   origin: own
 notes.history-by-query:

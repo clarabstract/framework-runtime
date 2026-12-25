@@ -1,23 +1,24 @@
 Feature: errors.codes-per-surface
 
-Each outcome of a call comes out with the code one table gives for
-its surface, and a declared error also carries its type name and
-its fields in the body on every surface. A caller branches on the
-type name, which is the same everywhere; the code is only coarse.
-Over GraphQL a declared error, NotFound included, has no code at
-all, only its type name in the payload's errors.
-An unexpected failure has a row in the table like any other
-outcome. A handler can refuse its arguments as bad input, which
-comes out with the bad-input code and keeps nothing it wrote. A
-request a surface can't take at all, by its method, its media type
-or what the caller will accept back, is bad input too, sent with
+Each outcome of a call comes out with the code one table gives for its
+surface, and a declared error also carries its type name and its
+fields in the body on every surface. A caller branches on the type
+name, which is the same everywhere; the code is only coarse. Over
+GraphQL a declared error, NotFound included, has no code at all, only
+its type name in the payload's errors. An unexpected failure has a row
+in the table like any other outcome, and so has an edit refused as
+outdated, which tells the caller to read the record again. That one
+has no type name, and no other outcome without one has its code; over
+MCP its message tells. A handler can refuse its arguments as bad
+input, which comes out with the bad-input code and keeps nothing it
+wrote. A request a surface can't take at all, by its method, its media
+type or what the caller will accept back, is bad input too, sent with
 the HTTP status that names the reason. Over MCP, bad input and not
-allowed are tool errors when they answer a tool call. When the
-caller, or the tenant they name, is refused on any other request,
-or before the body is read, the answer is HTTP 400 for bad input
-and 403 for not allowed instead, with no login challenge. A caller
-who has yet to name a tenant isn't refused there: only a tool call
-that names none is.
+allowed are tool errors when they answer a tool call. When the caller,
+or the tenant they name, is refused on any other request, or before
+the body is read, the answer is HTTP 400 for bad input and 403 for not
+allowed instead, with no login challenge. A caller who has yet to name
+a tenant isn't refused there: only a tool call that names none is.
 
 Scenario Outline: the table
 Given an operation that can return NotFound and SlotTaken
@@ -41,6 +42,11 @@ Examples:
 | bad input        | JSON-RPC | error code -32602                   |
 | bad input        | MCP      | a tool error with a message         |
 | bad input        | GraphQL  | a top-level error and no data       |
+| an outdated edit | Connect  | aborted                             |
+| an outdated edit | REST     | 409                                 |
+| an outdated edit | JSON-RPC | error code -32010                   |
+| an outdated edit | MCP      | a tool error with a message         |
+| an outdated edit | GraphQL  | a top-level CONFLICT error          |
 | no valid token   | Connect  | unauthenticated                     |
 | no valid token   | REST     | HTTP 401                            |
 | no valid token   | JSON-RPC | HTTP 401                            |
@@ -119,3 +125,23 @@ Examples:
 | a PUT with a JSON body                 | 405    |
 | a POST whose body is text/plain        | 415    |
 | a POST that accepts only text/html     | 406    |
+
+Example: over REST, an outdated edit isn't a declared error
+Given an operation that edits a booking and can return SlotTaken
+When one call over REST ends in SlotTaken
+And another is refused as outdated
+Then both get 409
+And only the first body names SlotTaken
+
+Scenario Outline: what an outdated edit says
+When an edit over <surface> is refused as outdated
+Then its message says that the record has changed since that version
+And to read it again before trying again
+
+Examples:
+| surface  |
+| GraphQL  |
+| MCP      |
+| REST     |
+| JSON-RPC |
+| Connect  |
