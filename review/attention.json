@@ -312,11 +312,11 @@
         "decided": {
           "value": "partly",
           "origin": "specialist",
-          "why": "Security decided the named-client lines; the page's name, logo and colours, and accounts the owner makes by hand, aren't in its decisions"
+          "why": "Security decided the named-client and sign-in lines; the page's name, logo and colours, and accounts the owner makes by hand, aren't in its decisions"
         },
         "uncertainty": {
           "value": "low",
-          "why": "The new lines match security's decision; the older uncovered lines follow the membership requirements"
+          "why": "The new lines match security's wording; the older uncovered lines follow the membership requirements"
         },
         "impact": {
           "value": "medium",
@@ -338,15 +338,15 @@
           "value": "yes",
           "origin": "specialist",
           "date": "2026-12-24",
-          "why": "Security decided both new lines: taking a named client by address, and asking the person to agree before its first token"
+          "why": "Security worded the last line: each person agrees before a named client first gets a token for them"
         },
         "uncertainty": {
           "value": "medium",
-          "why": "Both rest on vendor claims not tried on a tenant"
+          "why": "Rests on vendor claims not tried on a tenant"
         },
         "impact": {
           "value": "medium",
-          "why": "If Auth0 doesn't do either on the free plan, the pasted client ID still works"
+          "why": "If Auth0 doesn't do it on the free plan, the pasted client ID still works"
         },
         "leverage": {
           "value": "low",
@@ -4855,39 +4855,40 @@
     "requirements.deploy.connects-by-address": {
       "factors": {
         "decided": {
-          "value": "partly",
+          "value": "yes",
           "origin": "specialist",
           "date": "2026-12-24",
-          "why": "Security decided it for services with the stub; whether a membership service may take named clients is still with security"
+          "why": "Security's second decision covers who may name clients, who can connect them, asking again after a change and the membership service taking none"
         },
         "uncertainty": {
-          "value": "high",
-          "why": "Excluding membership services holds only until a further security review, which hasn't answered"
+          "value": "medium",
+          "why": "The statement matches the decision; that it works on a free tenant is untried"
         },
         "impact": {
           "value": "high",
-          "why": "It sets which clients and people can connect by address; letting in the wrong one gives them the owner's or a person's rights"
+          "why": "It sets which clients and people can connect by address; letting in the wrong one gives them a person's rights"
         },
         "leverage": {
           "value": "low",
-          "why": "The open half is who may connect, which security decides alone"
+          "why": "Who may connect is security's, which decided it"
         }
       },
-      "specialist": "security",
-      "level": "review",
-      "route": "specialist:security",
-      "step": 2
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
     },
     "solution-spec.connections.runner-keeps-keys-in-postgres": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; it writes down what the approved runner already does"
+          "value": "yes",
+          "origin": "specialist",
+          "date": "2026-12-24",
+          "why": "Security agreed: it only states what the approved runner already does"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Matches the runner's pool and key table as the plan already describes them"
+          "why": "Matches what the plan already describes"
         },
         "impact": {
           "value": "low",
@@ -4901,18 +4902,19 @@
       "specialist": null,
       "level": "skip",
       "route": "reviewer",
-      "step": 4
+      "step": 1
     },
     "solution-spec.connections.host-opens-direct-connection": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; it writes down what the approved host already does"
+          "value": "yes",
+          "origin": "specialist",
+          "date": "2026-12-24",
+          "why": "Security agreed: it only states what the approved host already does"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Matches the startup wall check the plan already has on a direct connection"
+          "why": "Matches what the plan already describes"
         },
         "impact": {
           "value": "low",
@@ -4926,7 +4928,7 @@
       "specialist": null,
       "level": "skip",
       "route": "reviewer",
-      "step": 4
+      "step": 1
     },
     "solution-spec.no-gos.unnamed-clients": {
       "factors": {
@@ -4934,7 +4936,7 @@
           "value": "yes",
           "origin": "specialist",
           "date": "2026-12-24",
-          "why": "Security upheld it and gave the reason the statement states"
+          "why": "Security widened the second sentence to anyone the owner let in and upheld the rest"
         },
         "uncertainty": {
           "value": "low",
@@ -4942,7 +4944,7 @@
         },
         "impact": {
           "value": "high",
-          "why": "Letting strangers' clients in would be a way to get the owner's rights"
+          "why": "Letting strangers' clients in would be a way to get a person's rights"
         },
         "leverage": {
           "value": "low",
@@ -5015,46 +5017,21 @@
         },
         "uncertainty": {
           "value": "medium",
-          "why": "Three points rest on a forum reply or silent vendor docs until the first deploy"
+          "why": "Untried points include whether the invite-code screen shows through a named client, which decides if that person gets in"
         },
         "impact": {
-          "value": "low",
-          "why": "If naming fails the owner keeps today's pasted client ID"
+          "value": "medium",
+          "why": "A failure could leave an invited person out through that client until another way in is used"
         },
         "leverage": {
           "value": "medium",
-          "why": "It asks the owner for a one-time look at two pages per client, a small chore security requires"
+          "why": "A first deploy settles these; the owner also has a small check on two pages for each client"
         }
       },
       "specialist": null,
       "level": "maybe",
       "route": "reviewer",
       "step": 3
-    },
-    "notes.named-clients-stub-only": {
-      "factors": {
-        "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; it reports a limit and a question still with security"
-        },
-        "uncertainty": {
-          "value": "high",
-          "why": "Whether a membership service may take named clients isn't decided, and the page changes if security says yes"
-        },
-        "impact": {
-          "value": "medium",
-          "why": "It sets whether invited people can connect by address; widening it later is a plan change"
-        },
-        "leverage": {
-          "value": "low",
-          "why": "Who may connect is security's to decide"
-        }
-      },
-      "specialist": "security",
-      "level": "review",
-      "route": "specialist:security",
-      "step": 2
     },
     "notes.ten-apps-limit-services": {
       "factors": {
@@ -5074,6 +5051,32 @@
         "leverage": {
           "value": "high",
           "why": "How many services fit, and whether to pay or split later, is product design and architecture"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 3
+    },
+    "notes.named-clients-for-invited-people": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "built-on",
+          "on": "requirements.deploy.connects-by-address",
+          "why": "Security decided who connects; added is that the owner takes back others' agreement in Auth0 and chat can't manage invites"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "No requirement or component in the plan covers taking agreement back; it is left as a hand step in Auth0"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Invited people trust a client the owner picked and can't withdraw alone; a way to do it could be added later"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "What invited people can do, and what the owner must do for them, is functionality and usability"
         }
       },
       "specialist": null,

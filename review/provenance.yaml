@@ -118,7 +118,7 @@ solution-spec.components.service-deployment-setup:
   origin: specialist
   specialist: security
   decision: >-
-    approved with conditions D1 to D7; the direct address carries the service's login, which can't make tables; on 2026-12-14 also that apps may skip a user's consent only if every first-party app in the Auth0 tenant is the owner's, only granted apps get tokens, each with the scopes meant for it, and the setup makes no roles in Auth0; on 2026-12-16 also the login's rules named in full, and no token got for a check kept past a run; on 2026-12-22 also the migration, key-table and grant lines, with conditions K1 to K7 (K1 and K2 amended in an addendum: the key table gets what the runner states, never delete; a later addendum lets the login keep PUBLIC's default rights to call functions and use types in the named schemas; two more addenda that day change no plan text: T5 on http loopback redirects, V7 amended to cover the login's two addresses, conditions on the check from outside, and W1 to W3 with a credential remake and the closed-service rule for apply --adopt; and from the runner's security review (graphql-command-runner-security-3, last addendum, point 1), the setup sets idle_in_transaction_session_timeout on the login it makes; from its close-out addendum (point 2), it also sets statement_timeout on that login; K3's read-back accepts these two role settings, which apply to the login only, not to the role that runs migrations), and the spend cap with D8, which retires D5; its addendum adds F1 (a check that finds a stranger getting in takes the service off the internet); on 2026-12-22 also the one Google account as the owner's login, on Google client keys of the owner's own: the old password login stops being a known login, nothing in the tenant links accounts automatically, the admin app has no secret and gets no refresh token, and the setup binds the account on a confirmed first sign-in and lets nobody in until then; the same day, that a sign-in lasts up to a year with rotation kept, which replaces the 15 and 30 days approved before, that the outside check reads the values back, and that a run which changes the owner's account tells the stub in the same run, clears the old binding and confirms the old account gets no accepted token; and, decided in the package's contract review, that only what the service and its own packages list goes into its image, and that a file that looks like a secret stops the run; on 2026-12-24 also installing the membership Action and the other ways to sign in, with conditions 18 to 21 and 27; on 2026-12-24 also the MCP clients the owner names by the address of their own description, with conditions N1 to N6: the line that names them reworded, so that what counts is the description as first registered or as the owner last accepted it; the Google sign-in line reworded, because that sign-in is open to every third-party app in the tenant while the tenant holds a client registered by address, none of which gets a token without a grant the setup made; and the does-not line on clients nobody named stands as written
+    approved with conditions D1 to D7; the direct address carries the service's login, which can't make tables; on 2026-12-14 also that apps may skip a user's consent only if every first-party app in the Auth0 tenant is the owner's, only granted apps get tokens, each with the scopes meant for it, and the setup makes no roles in Auth0; on 2026-12-16 also the login's rules named in full, and no token got for a check kept past a run; on 2026-12-22 also the migration, key-table and grant lines, with conditions K1 to K7 (K1 and K2 amended in an addendum: the key table gets what the runner states, never delete; a later addendum lets the login keep PUBLIC's default rights to call functions and use types in the named schemas; two more addenda that day change no plan text: T5 on http loopback redirects, V7 amended to cover the login's two addresses, conditions on the check from outside, and W1 to W3 with a credential remake and the closed-service rule for apply --adopt; and from the runner's security review (graphql-command-runner-security-3, last addendum, point 1), the setup sets idle_in_transaction_session_timeout on the login it makes; from its close-out addendum (point 2), it also sets statement_timeout on that login; K3's read-back accepts these two role settings, which apply to the login only, not to the role that runs migrations), and the spend cap with D8, which retires D5; its addendum adds F1 (a check that finds a stranger getting in takes the service off the internet); on 2026-12-22 also the one Google account as the owner's login, on Google client keys of the owner's own: the old password login stops being a known login, nothing in the tenant links accounts automatically, the admin app has no secret and gets no refresh token, and the setup binds the account on a confirmed first sign-in and lets nobody in until then; the same day, that a sign-in lasts up to a year with rotation kept, which replaces the 15 and 30 days approved before, that the outside check reads the values back, and that a run which changes the owner's account tells the stub in the same run, clears the old binding and confirms the old account gets no accepted token; and, decided in the package's contract review, that only what the service and its own packages list goes into its image, and that a file that looks like a secret stops the run; on 2026-12-24 also installing the membership Action and the other ways to sign in, with conditions 18 to 21 and 27; on 2026-12-24 also the MCP clients the owner names by the address of their own description, with conditions N1 to N6: the line that names them reworded, so that what counts is the description as first registered or as the owner last accepted it; the Google sign-in line reworded, because that sign-in is open to every third-party app in the tenant while the tenant holds a client registered by address, none of which gets a token without a grant the setup made; and the does-not line on clients nobody named stands as written; in a second look the same day, on the plan joined with the membership plan: clients may be named for any service but the membership service (N7), and the Google sign-in line split in two, one for the sign-in and one saying which apps each way of signing in is open to, since Discord and password sign-in open the same way where a service that named a client needs it; condition 19 replaced by one about named clients
   why: >-
     one misplaced credential or over-privileged login gets round the tenant wall; an app that skips consent can take scopes the user never agreed to; Auth0 roles would do nothing and invite someone to read them later; an HTTPS address says who controls a client better than anything the client says about itself, and registering it by hand keeps strangers out
   checked:
@@ -138,12 +138,14 @@ solution-spec.components.service-deployment-setup:
     - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
     - "2026-12-24: bundle C:/agents/data/review-bundles/framework-runtime-open-clients-security-1: the plan before and after, the requirement statements, the setup's security conditions, the stub's contract and the planner's questions; the conditions and the facts checked are in its findings.md"
     - "not checked on 2026-12-24: anything on a real Auth0 tenant, so every statement about Auth0's behaviour is a vendor claim; whether Auth0 accepts any port for a loopback address that names none"
+    - "2026-12-24, second look: bundle C:/agents/data/review-bundles/framework-runtime-open-clients-security-2: the plan joined with the membership plan, the plan before, the requirement statements, the setup's security conditions and both earlier findings; the conditions and the facts checked are in its findings.md"
+    - "not checked in the second look: anything on a real Auth0 tenant; whether Auth0's forms work in a sign-in through a third-party app; whether Auth0 asks again by itself when a client's return address changes"
   date: 2026-12-24
 solution-spec.components.auth0:
   origin: specialist
   specialist: security
   decision: >-
-    approved with two wordings: it also ends a sign-in, and a new provider's login is added with a code, never by a matching address; on 2026-12-24 also taking a client the owner named by address, and asking the person to agree, showing where the client returns to, before such a client first gets a token
+    approved with two wordings: it also ends a sign-in, and a new provider's login is added with a code, never by a matching address; on 2026-12-24 also taking a client the owner named by address, and asking the person to agree, showing where the client returns to, before such a client first gets a token; in a second look the same day, the last line reworded: each person is asked to agree before a named client first gets a token for them
   why: >-
     an address match alone would let a migration hand over accounts; the page where the owner agrees is their one check on a newly named client
   checked:
@@ -151,6 +153,8 @@ solution-spec.components.auth0:
     - "not checked: the vendors' own pages, and anything on a real Auth0 tenant"
     - "2026-12-24: bundle C:/agents/data/review-bundles/framework-runtime-open-clients-security-1: the plan before and after, the requirement statements, the setup's security conditions, the stub's contract and the planner's questions; the conditions and the facts checked are in its findings.md"
     - "not checked on 2026-12-24: anything on a real Auth0 tenant, so every statement about Auth0's behaviour is a vendor claim; whether Auth0 accepts any port for a loopback address that names none"
+    - "2026-12-24, second look: bundle C:/agents/data/review-bundles/framework-runtime-open-clients-security-2: the plan joined with the membership plan, the plan before, the requirement statements, the setup's security conditions and both earlier findings; the conditions and the facts checked are in its findings.md"
+    - "not checked in the second look: anything on a real Auth0 tenant; whether Auth0's forms work in a sign-in through a third-party app; whether Auth0 asks again by itself when a client's return address changes"
   date: 2026-12-24
 solution-spec.components.postgres:
   origin: own
@@ -275,7 +279,7 @@ solution-spec.connections.setup-configures-auth0:
   origin: specialist
   specialist: security
   decision: >-
-    approved with conditions A1 to A9, which go in the contract; on 2026-12-14 A4 was replaced (RBAC off, no permissions claim, no Auth0 roles, default audience still empty) and A7 to A9 added (named scopes read back, consent skipping off by default, no Action changes scopes); on 2026-12-15 A10 to A14 added (one source for shared values, nothing unnamed in the token path, the installed stub is the reviewed one, one API per refresh token, the stub proven on the real tenant, with a manual sign-in by the owner), and A14 then corrected (the owner's sign-in is also repeated when the owner's internal user ID or the household ID changes, and the service's own token check must find the owner's user ID in both tokens); on 2026-12-23 A1 replaced and A5, A7, A13 and A14 added to, for the admin UI's app: only while the admin UI is on, it gets a grant for users only with the service's read and write scopes by name; it has no secret, no refresh token and no multi-resource refresh policy; its one callback and one logout address are the page's; and it is proven by hand on the page, a second login refused first and then the owner let in, again when the app or the declared roles change or the admin UI is turned on; the same day, from the stub's contract review (auth0-membership-stub 6c22258), what the owner confirms under A14 became that their Auth0 user has no linked identity at all, not even one they control, in place of none they don't control. The stub's rule that a refresh through that app is allowed is only a ceiling on what it tolerates. A2 to A4, A6 and A8 to A12 stand; on 2026-12-24, for clients the owner names by address, A1, A2 and A9 replaced and A7 added to (A7-named): a named client gets a grant of its own, for users only, with the service's read and write scopes by name, and no grant is a default for third-party apps; clients registering themselves and unknown descriptions taken on first sight both stay off and are read back; a named client that differs from its record loses its grant and every consent to it; taking descriptions by address and the tenant-wide Google sign-in are on only while a client is named
+    approved with conditions A1 to A9, which go in the contract; on 2026-12-14 A4 was replaced (RBAC off, no permissions claim, no Auth0 roles, default audience still empty) and A7 to A9 added (named scopes read back, consent skipping off by default, no Action changes scopes); on 2026-12-15 A10 to A14 added (one source for shared values, nothing unnamed in the token path, the installed stub is the reviewed one, one API per refresh token, the stub proven on the real tenant, with a manual sign-in by the owner), and A14 then corrected (the owner's sign-in is also repeated when the owner's internal user ID or the household ID changes, and the service's own token check must find the owner's user ID in both tokens); on 2026-12-23 A1 replaced and A5, A7, A13 and A14 added to, for the admin UI's app: only while the admin UI is on, it gets a grant for users only with the service's read and write scopes by name; it has no secret, no refresh token and no multi-resource refresh policy; its one callback and one logout address are the page's; and it is proven by hand on the page, a second login refused first and then the owner let in, again when the app or the declared roles change or the admin UI is turned on; the same day, from the stub's contract review (auth0-membership-stub 6c22258), what the owner confirms under A14 became that their Auth0 user has no linked identity at all, not even one they control, in place of none they don't control. The stub's rule that a refresh through that app is allowed is only a ceiling on what it tolerates. A2 to A4, A6 and A8 to A12 stand; on 2026-12-24, for clients the owner names by address, A1, A2 and A9 replaced and A7 added to (A7-named): a named client gets a grant of its own, for users only, with the service's read and write scopes by name, and no grant is a default for third-party apps; clients registering themselves and unknown descriptions taken on first sight both stay off and are read back; a named client that differs from its record loses its grant and every consent to it; taking descriptions by address and the tenant-wide Google sign-in are on only while a client is named; in a second look the same day: the new uses line stands for both kinds of service; A9 replaced again (domain level on the connections a naming service's people sign in with), A1 changed (each client named for this service), A7-named added to (consents listed for all people, the grant deleted before the consents) and N2 given the order for taking a changed description
   why: >-
     Auth0's defaults let more apps get tokens than the plan intends; with RBAC on, the setup would also have to assign the owner's permissions; another Action, a linked account, a mistyped value or a refresh token for several APIs could put a stranger in the household or the household in another service's token, with no sign; a wrong but well-formed internal ID would sign the owner in as another internal user, which the script's check can't see; the page comes back through Auth0's own session, so a refresh token would only be a long-lived credential with every role in a browser; a grant per named client, for users only, keeps every other third-party app without permission
   checked:
@@ -293,6 +297,8 @@ solution-spec.connections.setup-configures-auth0:
     - "not checked on 2026-12-23: Auth0's documentation; that a sign-in works with empty web and CORS origins is an assumption, with a fallback in A5-admin"
     - "2026-12-24: bundle C:/agents/data/review-bundles/framework-runtime-open-clients-security-1: the plan before and after, the requirement statements, the setup's security conditions, the stub's contract and the planner's questions; the conditions and the facts checked are in its findings.md"
     - "not checked on 2026-12-24: anything on a real Auth0 tenant, so every statement about Auth0's behaviour is a vendor claim; whether Auth0 accepts any port for a loopback address that names none"
+    - "2026-12-24, second look: bundle C:/agents/data/review-bundles/framework-runtime-open-clients-security-2: the plan joined with the membership plan, the plan before, the requirement statements, the setup's security conditions and both earlier findings; the conditions and the facts checked are in its findings.md"
+    - "not checked in the second look: anything on a real Auth0 tenant; whether Auth0's forms work in a sign-in through a third-party app; whether Auth0 asks again by itself when a client's return address changes"
   date: 2026-12-24
 solution-spec.connections.setup-hosts-service:
   # The spend cap replaced the budget-triggered stop on 2026-12-22, after the
@@ -578,7 +584,7 @@ requirements.deploy.only-intended-callers:
   origin: specialist
   specialist: security
   decision: >-
-    approved as worded, with client registration off and refusals tested (O1 to O3); on 2026-12-22 also that one named Google account is the owner's only way in; the same day, that the account is named in the service's settings, since only a trusted party changes those; on 2026-12-24 also, for a service on the membership service, the people the owner let in, and a way to sign in the owner added on purpose, and what the check from outside reports, the same for both kinds of service (condition 27); on 2026-12-24 also two phrases, so that showing a client's description is among what a stranger may try and what the check from outside reports; O1 replaced (nobody registers a client from outside and no unknown description is taken; a client signs the owner in through the owner's app or as a client the owner named) and O2 added to (for a description nobody named, the reported result comes from reading the settings back, because a refusal seen from outside isn't enough)
+    approved as worded, with client registration off and refusals tested (O1 to O3); on 2026-12-22 also that one named Google account is the owner's only way in; the same day, that the account is named in the service's settings, since only a trusted party changes those; on 2026-12-24 also, for a service on the membership service, the people the owner let in, and a way to sign in the owner added on purpose, and what the check from outside reports, the same for both kinds of service (condition 27); on 2026-12-24 also two phrases, so that showing a client's description is among what a stranger may try and what the check from outside reports; O1 replaced (nobody registers a client from outside and no unknown description is taken; a client signs the owner in through the owner's app or as a client the owner named) and O2 added to (for a description nobody named, the reported result comes from reading the settings back, because a refusal seen from outside isn't enough); in a second look the same day, the wording joined with the membership plan's approved as worded, and O1's second sentence now speaks of a person, not the owner
   why: >-
     open registration would let a stranger's app ask the owner for consent and hold their rights
   checked:
@@ -592,6 +598,8 @@ requirements.deploy.only-intended-callers:
     - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
     - "2026-12-24: bundle C:/agents/data/review-bundles/framework-runtime-open-clients-security-1: the plan before and after, the requirement statements, the setup's security conditions, the stub's contract and the planner's questions; the conditions and the facts checked are in its findings.md"
     - "not checked on 2026-12-24: anything on a real Auth0 tenant, so every statement about Auth0's behaviour is a vendor claim; whether Auth0 accepts any port for a loopback address that names none"
+    - "2026-12-24, second look: bundle C:/agents/data/review-bundles/framework-runtime-open-clients-security-2: the plan joined with the membership plan, the plan before, the requirement statements, the setup's security conditions and both earlier findings; the conditions and the facts checked are in its findings.md"
+    - "not checked in the second look: anything on a real Auth0 tenant; whether Auth0's forms work in a sign-in through a third-party app; whether Auth0 asks again by itself when a client's return address changes"
   date: 2026-12-24
 requirements.deploy.stays-free:
   # Asked on 2026-12-22, in the deployment setup's contract thread: accept
@@ -860,23 +868,25 @@ solution-spec.components.membership-service:
     specialist: security
     outcome: decided
     decision: >-
-      approved with conditions 1 to 10 and 24 to 26
+      approved with conditions 1 to 10 and 24 to 26; on 2026-12-24 also condition 29, from the review of named MCP clients: every operation behind owner-manages, reading included, needs a role only the admin page gives, and CHAT runs none of them
     why: >-
       a sign-in is keyed by the provider and its own user ID, so an address alone never opens an account
     checked:
       - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
       - "not checked: anything on a real Auth0 tenant; the vendors' own pages for Discord, GitHub and Google"
+      - "2026-12-24, second look for named MCP clients: bundle C:/agents/data/review-bundles/framework-runtime-open-clients-security-2, whose findings.md has the wording"
     date: 2026-12-24
 solution-spec.components.auth0-membership-action:
   origin: specialist
   specialist: security
   decision: >-
-    approved with conditions 11 to 17, 24 and 28
+    approved with conditions 11 to 17, 24 and 28; on 2026-12-24 also conditions 30 and 31, from the review of named MCP clients: the admin page's roles go only to the one admin UI app it was told for that audience, every other app gets at most CHAT, claims go on access tokens only, and a silent sign-in is decided like any other
   why: >-
     it runs where tokens are made, so what it takes from the request and when it asks decide who gets in
   checked:
     - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
     - "not checked: anything on a real Auth0 tenant; the vendors' own pages for Discord, GitHub and Google"
+    - "2026-12-24, second look for named MCP clients: bundle C:/agents/data/review-bundles/framework-runtime-open-clients-security-2, whose findings.md has the wording"
   date: 2026-12-24
 solution-spec.components.google-sign-in:
   # Existing Google accounts as the first way to sign in is the reviewer's.
@@ -1166,12 +1176,14 @@ requirements.deploy.connects-by-address:
   origin: specialist
   specialist: security
   decision: >-
-    approved with one sentence added: what counts is a client's description as the setup showed it to the owner when it first registered the client, and a later change has no effect until the owner accepts it; CHAT is still what the owner gets through a named client, and a consent Auth0 remembers is acceptable; the decision holds for services where the owner is the only person let in, and naming clients for a service on the membership service needs another security review first
+    approved with one sentence added: what counts is a client's description as the setup showed it to the owner when it first registered the client, and a later change has no effect until the owner accepts it; CHAT is still what the owner gets through a named client, and a consent Auth0 remembers is acceptable; the decision holds for services where the owner is the only person let in, and naming clients for a service on the membership service needs another security review first; in a second look the same day, on the plan joined with the membership plan: a service that takes its tenancy groups from the membership service may take named clients, everyone let into it can connect them and each agrees for themself, an accepted change asks everyone who had agreed again, and the membership service itself takes none (conditions N7 and 29 to 31; N1 to N6, A1, A7-named, A9 and O1 changed; 19 replaced). This replaces the limit to services where the owner is the only person let in
   why: >-
-    a named client could later change where it sends people; a named client is trusted no more than the owner's app, and the role follows the owner's login
+    a named client could later change where it sends people; a named client is trusted no more than the owner's app, and the role follows the owner's login; who is let in and what they get is decided by the membership Action at every sign-in, whatever the client, so a named client holds at most what the person who agreed may do through chat; the membership service decides who gets into every other service, so a chat client there could let a stranger in everywhere
   checked:
     - "2026-12-24: bundle C:/agents/data/review-bundles/framework-runtime-open-clients-security-1: the plan before and after, the requirement statements, the setup's security conditions, the stub's contract and the planner's questions; the conditions and the facts checked are in its findings.md"
     - "not checked on 2026-12-24: anything on a real Auth0 tenant, so every statement about Auth0's behaviour is a vendor claim; whether Auth0 accepts any port for a loopback address that names none"
+    - "2026-12-24, second look: bundle C:/agents/data/review-bundles/framework-runtime-open-clients-security-2: the plan joined with the membership plan, the plan before, the requirement statements, the setup's security conditions and both earlier findings; the conditions and the facts checked are in its findings.md"
+    - "not checked in the second look: anything on a real Auth0 tenant; whether Auth0's forms work in a sign-in through a third-party app; whether Auth0 asks again by itself when a client's return address changes"
   date: 2026-12-24
 solution-spec.no-gos.unnamed-clients:
   # The reviewer asked for dynamic client registration "if security accepts it"
@@ -1179,12 +1191,14 @@ solution-spec.no-gos.unnamed-clients:
   origin: specialist
   specialist: security
   decision: >-
-    upheld, with the reason changed: clients registering themselves are refused on Auth0 on any plan; unknown descriptions taken on first sight are refused on the free plan, and could be accepted later only in a new review, under U1 to U6
+    upheld, with the reason changed: clients registering themselves are refused on Auth0 on any plan; unknown descriptions taken on first sight are refused on the free plan, and could be accepted later only in a new review, under U1 to U6; in a second look the same day, the second sentence widened to anyone the owner let in; U1 to U6 stand, and an unknown client still needs the owner to be the only person let in
   why: >-
     a stranger could ask the owner to agree to a client of the stranger's own, and one mistaken yes would give them what the owner may do; on the free plan anyone could also fill the tenant's ten apps
   checked:
     - "2026-12-24: bundle C:/agents/data/review-bundles/framework-runtime-open-clients-security-1: the plan before and after, the requirement statements, the setup's security conditions, the stub's contract and the planner's questions; the conditions and the facts checked are in its findings.md"
     - "not checked on 2026-12-24: anything on a real Auth0 tenant, so every statement about Auth0's behaviour is a vendor claim; whether Auth0 accepts any port for a loopback address that names none"
+    - "2026-12-24, second look: bundle C:/agents/data/review-bundles/framework-runtime-open-clients-security-2: the plan joined with the membership plan, the plan before, the requirement statements, the setup's security conditions and both earlier findings; the conditions and the facts checked are in its findings.md"
+    - "not checked in the second look: anything on a real Auth0 tenant; whether Auth0's forms work in a sign-in through a third-party app; whether Auth0 asks again by itself when a client's return address changes"
   date: 2026-12-24
 notes.named-clients-not-any:
   # What she chose: "Oh well fuck chatgpt then that's their problem" and "Mark
@@ -1200,13 +1214,30 @@ solution-spec.no-gos.own-sign-in-front-end:
   date: 2026-12-24
 notes.named-clients-unproven:
   origin: own
-notes.named-clients-stub-only:
-  origin: own
 notes.ten-apps-limit-services:
   origin: own
 solution-spec.connections.runner-keeps-keys-in-postgres:
-  # Says what the approved runner already does; found by the outside-systems check.
-  origin: own
+  origin: specialist
+  specialist: security
+  decision: >-
+    agreed
+  why: >-
+    it only states what the approved runner already does; found by the outside-systems check
+  checked:
+    - "2026-12-24, second look: bundle C:/agents/data/review-bundles/framework-runtime-open-clients-security-2: the plan joined with the membership plan, the plan before, the requirement statements, the setup's security conditions and both earlier findings; the conditions and the facts checked are in its findings.md"
+  date: 2026-12-24
 solution-spec.connections.host-opens-direct-connection:
-  # Says what the approved host already does; found by the outside-systems check.
-  origin: own
+  origin: specialist
+  specialist: security
+  decision: >-
+    agreed
+  why: >-
+    it only states what the approved host already does; found by the outside-systems check
+  checked:
+    - "2026-12-24, second look: bundle C:/agents/data/review-bundles/framework-runtime-open-clients-security-2: the plan joined with the membership plan, the plan before, the requirement statements, the setup's security conditions and both earlier findings; the conditions and the facts checked are in its findings.md"
+  date: 2026-12-24
+notes.named-clients-for-invited-people:
+  # Reports the second security look in the reviewer's terms.
+  origin: built-on
+  on: requirements.deploy.connects-by-address
+  added: that the owner takes back another person's agreement for them, and that chat can't manage invites
