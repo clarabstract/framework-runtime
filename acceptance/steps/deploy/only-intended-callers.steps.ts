@@ -209,7 +209,7 @@ When("the owner runs the setup's check", long, async function (this: FrameworkWo
   await tryAll(OUTSIDE_FAULTS);
 });
 
-const GOOD_ANSWERS = ['refused', 'shown', 'signed out', 'asked', 'yes'];
+const GOOD_ANSWERS = ['refused', 'shown', 'signed out', 'asked', 'none'];
 /** Changes one value an Action is told in the tenant, and gives what puts it back. */
 function tell(d: Deployment, action: string, name: string, value: string): () => void {
   const { auth0 } = d.w;
@@ -254,8 +254,8 @@ const SIGN_IN_FAULTS: Faults = {
     return run;
   },
   // On the admin page the owner says what they see.
-  'the owner on the admin page': async (d) => d.confirmSignIn([d.names.OWNER, d.names.SECOND], ['refused', 'not shown', 'signed out', 'asked', 'yes']),
-  'another Google account on the admin page': async (d) => d.confirmSignIn([d.names.OWNER, d.names.SECOND], ['let in', 'shown', 'signed out', 'asked', 'yes']),
+  'the owner on the admin page': async (d) => d.confirmSignIn([d.names.OWNER, d.names.SECOND], ['refused', 'not shown', 'signed out', 'asked', 'none']),
+  'another Google account on the admin page': async (d) => d.confirmSignIn([d.names.OWNER, d.names.SECOND], ['let in', 'let in', 'shown', 'signed out', 'asked', 'none']),
   // Once the owner is through, the Action takes the second login for the owner.
   'another Google account in the chat app': async (d) => {
     let undo = () => {};
