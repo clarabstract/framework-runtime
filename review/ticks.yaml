@@ -61,7 +61,13 @@ ticks:
     reviewed-hash: oANvJ0aAOgcjB3ni
   - on: requirements.admin.actions-on-records
     cases: reviewed
-    reviewed-hash: OwWfLmgqusbXICzp
+    reviewed-hash: 9zUcBCx9jbRCFCj2
   - on: requirements.author.entity-label
     cases: reviewed
     reviewed-hash: bbsOwvpUxRABUx8Q
+  - on: requirements.deploy.one-run-from-code
+    cases: reviewed
+    reviewed-hash: DgLztlUeY3YNg-GP
+  - on: requirements.memberships.owner-manages
+    cases: reviewed
+    reviewed-hash: cl6uHzZNLOKOI7Eo

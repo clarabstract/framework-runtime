@@ -11,7 +11,9 @@ problem: >
   to write a GraphQL schema, entity specs and operation handlers and
   get a running service. Success means media-wishlist-service runs on
   it with no code written per surface, and is put online, sign-in
-  included, by one run of a setup any later service can use too.
+  included, by one run of a setup any later service can use too. The
+  owner then lets the people they choose into the services they
+  choose, and each of those people has one sign-in for all of them.
 budget: About a week of review, spread over the build
 stakes: >
   A fault in the tenant wall or the token check exposes one
@@ -67,7 +69,8 @@ components:
       - the Tenant-Id header as how a request names its tenant
       - the tenant a request may run in
       - the default tenant the token marks
-      - the list of tenants a valid token gives, beside the caller
+      - the list of tenants a valid token gives, beside the caller,
+        each with its name if the token has one
       - refusing a token with no user, no tenant or a stray default
       - checking for the user before the tenant
       - giving the caller in any tenant its token lists, when a call
@@ -91,6 +94,7 @@ components:
       - report failures in any surface's format
       - forward a caller's token anywhere
     requirements:
+      - requirements.memberships.named-groups
       - requirements.auth.valid-token
       - requirements.auth.caller-from-token
       - requirements.auth.refused-before-body
@@ -406,6 +410,8 @@ components:
         included, given only to a caller with a valid token
       - leaving out of it each operation the caller's roles and scopes
         don't allow
+      - the caller's tenants in that description, each with its name
+        if the token has one
       - which argument of an operation says which record it acts on
       - the ID each generated document is registered under, which no
         document of the service's own can have
@@ -423,6 +429,7 @@ components:
       - draw anything
       - add an operation, or a field to one, for the page's sake
     requirements:
+      - requirements.memberships.named-groups
       - requirements.admin.generated-from-contract
       - requirements.admin.actions-on-records
       - requirements.admin.records-by-label
@@ -456,6 +463,8 @@ components:
       - keeping the token in the page's memory and nowhere else
       - showing stored values as plain text
       - picking the tenant when the token lists several
+      - showing which tenant the person is working in, by name, or by
+        ID where there is no name
       - taking a token by hand in place of sign-in, in development and
         test mode only
     does-not:
@@ -464,6 +473,7 @@ components:
       - take code or layout written for one service
       - fill in a query, search or edit the service doesn't declare
     requirements:
+      - requirements.memberships.named-groups
       - requirements.admin.generated-from-contract
       - requirements.admin.actions-on-records
       - requirements.admin.records-by-label
@@ -541,7 +551,8 @@ components:
     action: build
     purpose: >
       Puts one fixed household membership into the tokens of the
-      service it is installed for, until the membership store exists
+      service it is installed for, when that service doesn't take its
+      tenancy groups from the membership service
     owns:
       - the fixed user ID for each known login
       - the fixed household
@@ -560,7 +571,95 @@ components:
       - requirements.memberships.fixed-household
     why-separate: >
       A different trust boundary: it runs inside the token issuer, not
-      in the service, and the membership store replaces it whole
+      in the service. It stays for the membership service itself,
+      whose own sign-in can't depend on asking itself
+  membership-service:
+    kind: service
+    action: build
+    purpose: >
+      Keeps which people the owner let into which services
+    owns:
+      - each tenancy group's name
+      - each person's account, which is the internal user ID, the same
+        in every service, and a profile with the name they go by
+      - that a verified email address belongs to one account only
+      - which addresses were verified by a message of ours, and for
+        which way of signing in, so that nobody is asked twice
+      - the ways of signing in that belong to each account, one or
+        more, from whichever provider
+      - who is in which tenancy group
+      - each person's default tenancy group
+      - the services it answers for, each made known by the membership
+        Action, with its name and audience
+      - who may use which service, and as its admin or a member
+      - who invited each person, and by which code or address
+      - codes that add a way to sign in to one account
+      - people the owner added by Google address who haven't signed in
+        yet
+      - invite codes, the services each opens and until when
+      - turning a first sign-in, or a code, into a person with a
+        tenancy group and services
+      - answering, for one sign-in to one service, who it is and which
+        tenancy groups it is in
+    does-not:
+      - check who someone is
+      - issue tokens or write claims
+      - know any other service's roles
+      - send or check the message that verifies an address
+      - let anyone but its owner and the membership Action call it
+    requirements:
+      - requirements.memberships.invited-by
+      - requirements.memberships.invited-people-only
+      - requirements.memberships.several-ways-to-sign-in
+      - requirements.memberships.one-sign-in
+      - requirements.memberships.current-groups-in-token
+      - requirements.memberships.named-groups
+      - requirements.memberships.owner-manages
+    why-separate: >
+      A different data owner: people and tenancy groups are shared by
+      every service, and no service may read another's tables
+  auth0-membership-action:
+    kind: script
+    action: build
+    purpose: >
+      Puts a person's tenancy groups, as the membership service gives
+      them, into the tokens of every service that uses it
+    owns:
+      - asking the membership service at each sign-in and renewal
+      - asking someone without access to the service for an invite
+        code, and passing it on
+      - telling someone that their provider doesn't vouch for their
+        address, letting them choose how to verify it, and passing on
+        that a message of ours verified it
+      - telling someone that an account already has their address, and
+        which provider that account signs in with
+      - making a service known to the membership service, by the name
+        and audience the setup gave it
+      - refusing a sign-in that still has no access, and what the
+        person is then told
+      - refusing a sign-in when the membership service can't answer
+      - which of a service's roles an admin and a member get, through
+        the admin UI's app and through any other
+      - the fixed tenancy group and the role SCRIPT for each service's
+        script credential, without asking the membership service
+      - keeping one service's settings from giving anything for
+        another
+      - keeping its own credential for the membership service out of
+        tokens, messages and logs
+    does-not:
+      - store memberships
+      - choose the claims' names or shapes
+      - add scopes to a token or remove them
+      - touch another service's tokens, or the membership service's
+        own
+    requirements:
+      - requirements.memberships.invited-people-only
+      - requirements.memberships.several-ways-to-sign-in
+      - requirements.memberships.one-sign-in
+      - requirements.memberships.current-groups-in-token
+      - requirements.memberships.named-groups
+    why-separate: >
+      A different trust boundary: it runs inside the token issuer
   service-deployment-setup:
     kind: script
     action: build
@@ -580,11 +679,23 @@ components:
       - how long a sign-in lasts, up to a year, and that using a copy
         of it ends it
       - the Auth0 tenant's Google sign-in, on Google client keys the
-        owner hands it, open only to the apps the owner signs in
-        through
+        owner hands it, open only to the apps the owner, or a person
+        they let in, signs in through
       - tokens for the service only to apps the setup has granted it,
         each with only the scopes meant for that app
-      - installing the membership stub's Actions for the service
+      - installing the membership stub's Actions for the service, or
+        adding the service to the membership Action, installed once
+        for all services, when its settings name a membership service
+      - installing the screens the membership Action shows during a
+        sign-in
+      - the sign-in page's name, logo and colours, as the owner sets
+        them
+      - which ways of signing in that page offers for a service that
+        uses the membership Action, being Google, Discord, and
+        an email address with a password, each only once the owner has
+        handed over what it needs
+      - the Auth0 tenant's Discord sign-in, on client keys
+        the owner hands it, and its use of the owner's mail service
       - the Auth0 tenant settings MCP sign-in needs
       - letting an app skip the user's consent only if every
         first-party app in the Auth0 tenant is the owner's
@@ -631,12 +742,17 @@ components:
         for its checks, or write any credential into its state
       - issue tokens
       - store memberships
-      - give a service roles the membership stub doesn't give
+      - give a service roles that neither the membership stub nor the
+        membership Action gives
       - create the Auth0 tenant, the Google Cloud project, the Google
-        client, the Neon account or the credentials it runs with
+        and Discord clients, the mail service's account, the
+        Neon account or the credentials it runs with
       - run the service's own build step, or make an image of a
         package compiled for one system
     requirements:
+      - requirements.memberships.invited-people-only
+      - requirements.memberships.one-sign-in
+      - requirements.memberships.several-ways-to-sign-in
       - requirements.deploy.one-run-from-code
       - requirements.deploy.audience-is-address
       - requirements.deploy.only-intended-callers
@@ -657,13 +773,22 @@ components:
       - published signing keys
       - client-credential tokens for scripts
       - signing a person in from a page in their browser
-      - running the stub's code when it issues a token
+      - signing people in through Google or Discord, or with
+        an email address and a password it keeps
+      - saying whether an address is verified, and sending a message
+        that verifies one
+      - ending a person's sign-in when they sign out or their password
+        is reset
+      - running the stub's code, or the membership Action's, when it
+        issues or renews a token
       - a management API that sets up APIs, apps, grants and Actions
     replace-with: >
       Any OpenID Connect provider that can add custom claims, such as
       a self-run Better Auth service, changing only the claims
-      mapping, the trusted issuer list, the stub and the setup's
-      sign-in part
+      mapping, the trusted issuer list, the stub, the membership
+      Action and the setup's sign-in part. The membership service
+      keeps its people, who would each add the new provider's login
+      with a code the owner makes, never by a matching address alone.
   postgres:
     kind: service
     action: external
@@ -700,6 +825,41 @@ components:
       Any host that runs a container at scale to zero behind a fixed
       HTTPS address, such as Fly.io or the home server behind
       Sablier, changing only the setup's hosting part
+  google-sign-in:
+    kind: service
+    action: external
+    purpose: Signs in anyone who has a Google account
+    location: https://developers.google.com/identity
+    relied-on-for:
+      - saying which Google account someone holds
+      - saying whether its email address is verified
+    replace-with: >
+      Any other way of signing in the sign-in page offers. The owner's
+      own login would have to move first, because it is a Google
+      account.
+  discord-sign-in:
+    kind: service
+    action: external
+    purpose: Signs in anyone who has a Discord account
+    location: https://discord.com/developers/docs/topics/oauth2
+    relied-on-for:
+      - saying which Discord account someone holds
+      - saying whether its email address is verified
+    replace-with: >
+      Any other way of signing in; each person who only uses Discord
+      needs a code that adds another way first
+  mail-service:
+    kind: service
+    action: external
+    purpose: Delivers the messages that verify an address
+    location: >
+      Not chosen yet; any mail service Auth0 can send through
+    relied-on-for:
+      - delivering a message to someone's address within minutes
+      - delivering password resets
+    replace-with: >
+      Any other mail service Auth0 can send through, changing only
+      the setup's settings
 
 connections:
   host-runs-operations:
@@ -769,7 +929,7 @@ connections:
     to: components.jwt-tenant-auth
     uses:
       - authenticate a request's headers
-      - get the tenants the token lists
+      - get the tenants the token lists, with their names
     contract-owner: components.jwt-tenant-auth
   admin-ui-refuses:
     from: components.admin-ui-surface
@@ -960,6 +1120,93 @@ connections:
       - the admin UI's app and the declared roles it is told
       - the stub's installation rules
     contract-owner: components.auth0-membership-stub
+  setup-installs-membership-action:
+    from: components.service-deployment-setup
+    to: components.auth0-membership-action
+    uses:
+      - the Action's code and the screens it shows
+      - the secrets it reads
+      - its installation rules
+    contract-owner: components.auth0-membership-action
+  action-asks-memberships:
+    from: components.auth0-membership-action
+    to: components.membership-service
+    uses:
+      - who a sign-in is and whether it is an admin of one service,
+        and which tenancy groups it is in there, with names
+      - use an invite code, or a code for an existing account, for a
+        sign-in
+      - say that a message of ours verified a sign-in's address
+      - whether an account already has an address, and which provider
+        it signs in with
+      - make a service known by its name and audience
+    contract-owner: components.membership-service
+  action-adds-claims:
+    from: components.auth0-membership-action
+    to: components.auth0
+    uses:
+      - add claims to a token being issued
+      - refuse a sign-in with a message
+      - show a form during a sign-in and read what was typed
+      - learn whether the provider vouches for an address
+      - have a message sent to an address and check the answer to it
+      - get and cache a client-credential token
+    contract-owner: components.auth0
+  action-follows-claims-mapping:
+    from: components.auth0-membership-action
+    to: components.jwt-tenant-auth
+    uses:
+      - the names and shapes of the claims the Auth0 mapping reads,
+        tenancy group names included
+    contract-owner: components.jwt-tenant-auth
+  membership-service-runs-on-host:
+    from: components.membership-service
+    to: components.service-surfaces-host
+    uses: [run a service from its schema, entity specs and handlers]
+    contract-owner: components.service-surfaces-host
+  membership-service-on-cloud-run:
+    from: components.membership-service
+    to: components.google-cloud
+    uses: [run the service while it has requests]
+    contract-owner: components.google-cloud
+  membership-service-keeps-people:
+    from: components.membership-service
+    to: components.postgres
+    uses: [keep people, tenancy groups, invites and services]
+    contract-owner: components.postgres
+  membership-service-trusts-auth0:
+    from: components.membership-service
+    to: components.auth0
+    uses:
+      - sign the owner in to its admin page
+      - tokens for the membership Action's calls
+    contract-owner: components.auth0
+  page-served-from-cloud-run:
+    from: components.graphql-admin-ui
+    to: components.google-cloud
+    uses: [serve the page's files from the service's container]
+    contract-owner: components.google-cloud
+  auth0-signs-in-with-google:
+    from: components.auth0
+    to: components.google-sign-in
+    uses:
+      - sign a person in
+      - get the provider's own ID for their account
+      - get their address and whether the provider vouches for it
+    contract-owner: components.google-sign-in
+  auth0-signs-in-with-discord:
+    from: components.auth0
+    to: components.discord-sign-in
+    uses:
+      - sign a person in
+      - get the provider's own ID for their account
+      - get their address and whether the provider vouches for it
+    contract-owner: components.discord-sign-in
+  auth0-sends-mail:
+    from: components.auth0
+    to: components.mail-service
+    uses: [send a message to one address]
+    contract-owner: components.mail-service
   setup-configures-auth0:
     from: components.service-deployment-setup
     to: components.auth0
@@ -1074,7 +1321,15 @@ constraints:
     statement: >
       The token carries the internal user ID, a map from each of the
       user's tenants to their roles in it, and which of those tenants
-      is the default. A transaction sees one tenant.
+      is the default. It may also carry each tenant's name, for
+      display and nothing else. A transaction sees one tenant.
+  directory-tenant:
+    statement: >
+      The membership service keeps every row in one reserved tenant,
+      which is its stub's fixed household. Only the owner's login and
+      the membership Action's credential ever get a token for it, so
+      its tenant wall separates nobody. Before anyone else may call
+      it, tenancy groups become its tenants.
   tenant-wall:
     statement: >
       The tenant wall is Postgres row-level security: tenant_id on
@@ -1113,12 +1368,15 @@ constraints:
       every surface mounted in the host; then the deployment setup;
       then the label in the entity spec format; then the admin UI,
       with what the runner, the host, the stub and the setup gain for
-      it
+      it; then the membership service and its Action side by side,
+      with the names the token check and the admin UI gain; then what
+      the setup gains for them. The first service goes online on the
+      stub before any of the membership work is used.
   first-service:
     statement: >
       The first service to run on it is media-wishlist-service, from
       its spec with a label added to each entity, against a stub
-      membership store
+      membership service
   hosting:
     statement: >
       A hosted service runs on Google Cloud Run, scaled to zero, with
@@ -1146,9 +1404,58 @@ no-gos:
     statement: Emitting or consuming domain events
   compose-layer:
     statement: Composite operations that call several operations
-  membership-store:
+  directory-sync:
     statement: >
-      The real membership store, including SCIM provisioning
+      SCIM provisioning, or any other sync of memberships from a
+      company's directory
+  shared-invites:
+    statement: >
+      Invite codes that several people can use, and invites that every
+      existing user gets to hand to friends: granted by the owner from
+      time to time, or a default number for each new user. Wanted
+      next, so that the owner can control how fast a service grows. It
+      needs the directory tenant redone first, because people become
+      callers of the membership service.
+  removing-an-invite-tree:
+    statement: >
+      Removing a person and everyone they let in, in one go. Wanted
+      with shared invites; until then only the owner invites, and who
+      invited whom is recorded from the start.
+  public-signup:
+    statement: >
+      A service anyone can sign up to. Wanted after shared invites.
+  other-providers:
+    statement: >
+      Signing in with GitHub, Microsoft or any provider besides Google
+      and Discord. GitHub is wanted next, once a free Auth0 account
+      takes a third social sign-in or the owner pays for one. Nothing
+      kept about a person depends on which provider it is.
+  merging-accounts:
+    statement: >
+      Merging two accounts that both exist already into one
+  several-tenancy-groups:
+    statement: >
+      Choosing between tenancy groups when inviting, giving a new
+      person a tenancy group of their own, or picking a default one.
+      Everyone is in one tenancy group for now. Later each service
+      decides whether its people share their data or each get a
+      private space; the answer to a sign-in is already per service,
+      so that adds a setting on a service and changes none of them.
+  own-account-page:
+    statement: >
+      A page where a person sees their own account, changes their
+      profile and adds a way to sign in by themselves, by signing in
+      both ways. Being told that an account already has their address
+      would then lead there. Wanted next, with shared invites; until
+      then only a code the owner makes adds a way to sign in. It needs
+      the directory tenant redone first, because people become callers
+      of the membership service. A code a person makes for themselves
+      names the provider and address it is for, and works for no
+      other.
+  signup-pages:
+    statement: >
+      Pages of our own for signing in or signing up; both happen on
+      the token issuer's pages
   immediate-revocation:
     statement: >
       Cutting off a user's tokens before they expire; a change to a

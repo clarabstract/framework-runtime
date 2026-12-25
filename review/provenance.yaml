@@ -79,6 +79,7 @@ solution-spec.components.node-http-refusal:
 solution-spec.components.graphql-input-json-schema:
   origin: own
 solution-spec.components.auth0-membership-stub:
+  # Accepted by the reviewer, 2026-12-24: that the stub stays for signing in to the membership service.
   # Every declared role through the admin app is the reviewer's choice: "Admin
   # is specifically for god mode and manual fiddling so yes to 1" (2026-12-22).
   origin: specialist
@@ -532,14 +533,15 @@ requirements.deploy.no-credential-kept:
     - "not checked: package code"
   date: 2026-12-10
 requirements.deploy.one-run-from-code:
+  # Accepted by the reviewer, 2026-12-24: the wording for a new role.
   # 2026-12-24: that a role added to the schema no longer stops the run is the
   # reviewer's ("go with your picks", on the holdout tests); its wording, and the
   # clause for services on the membership service, are the planner's.
   # Asked: can OpenTofu, the public package, one-run setup and staying free be
   # recorded as already yours? The question did not repeat the plan's wording.
   origin: told
-  quote: yes to those 4
-  date: 2026-12-09
+  quote: I approved everything in framework runtime
+  date: 2026-12-24
 requirements.deploy.stays-signed-in:
   # Asked for as "i dont want to have to re-authenticate every 30 days for every
   # service btw - eg media wishlist should just stay logged in for a long time"
@@ -716,7 +718,9 @@ requirements.admin.generated-from-contract:
   quote: i'm ok with just "doing everything any user can do in a service"
   date: 2026-12-22
 requirements.admin.actions-on-records:
-  origin: own
+  origin: told
+  quote: I approved everything in framework runtime
+  date: 2026-12-24
 requirements.admin.no-unmeant-change:
   origin: own
 requirements.admin.sign-in-not-borrowed:
@@ -841,16 +845,20 @@ solution-spec.constraints.admin-ui-in-react:
 # conversation; where only a paraphrase of theirs is on file, a comment says so
 # and the entry stays own or built-on.
 solution-spec.components.membership-service:
-  origin: specialist
-  specialist: security
-  decision: >-
-    approved with conditions 1 to 10 and 24 to 26
-  why: >-
-    a sign-in is keyed by the provider and its own user ID, so an address alone never opens an account
-  checked:
-    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
-    - "not checked: anything on a real Auth0 tenant; the vendors' own pages for Discord, GitHub and Google"
+  origin: told
+  quote: I approved everything in framework runtime
   date: 2026-12-24
+  specialist-review:
+    specialist: security
+    outcome: decided
+    decision: >-
+      approved with conditions 1 to 10 and 24 to 26
+    why: >-
+      a sign-in is keyed by the provider and its own user ID, so an address alone never opens an account
+    checked:
+      - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
+      - "not checked: anything on a real Auth0 tenant; the vendors' own pages for Discord, GitHub and Google"
+    date: 2026-12-24
 solution-spec.components.auth0-membership-action:
   origin: specialist
   specialist: security
@@ -936,7 +944,9 @@ solution-spec.connections.action-follows-claims-mapping:
 solution-spec.connections.membership-service-runs-on-host:
   origin: own
 solution-spec.connections.membership-service-on-cloud-run:
-  origin: own
+  origin: told
+  quote: I approved everything in framework runtime
+  date: 2026-12-24
 solution-spec.connections.membership-service-keeps-people:
   origin: own
 solution-spec.connections.membership-service-trusts-auth0:
@@ -977,6 +987,7 @@ solution-spec.connections.auth0-signs-in-with-discord:
 solution-spec.connections.auth0-sends-mail:
   origin: own
 solution-spec.constraints.directory-tenant:
+  # Accepted by the reviewer, 2026-12-24: one tenant for now ("ok all 3 points sound good").
   origin: specialist
   specialist: security
   decision: >-
@@ -1015,6 +1026,7 @@ solution-spec.no-gos.own-account-page:
 solution-spec.no-gos.signup-pages:
   origin: own
 requirements.memberships.invited-people-only:
+  # Accepted by the reviewer, 2026-12-24: 30 days for an invite, one day for an account code.
   # People added by hand or given a personal code, for specific services, is the
   # reviewer's first case (2026-12-24, on file as a paraphrase). The lifetimes,
   # that an added address is a Google one, and what a refused person is told
@@ -1030,6 +1042,7 @@ requirements.memberships.invited-people-only:
     - "not checked: anything on a real Auth0 tenant; the vendors' own pages for Discord, GitHub and Google"
   date: 2026-12-24
 requirements.memberships.invited-by:
+  # Accepted by the reviewer, 2026-12-24: that a removed person's address and inviter are kept.
   # That every user records who invited them, from the first case on, so bad
   # actors can be removed at the root, is the reviewer's (2026-12-24, on file as
   # a paraphrase). That it outlasts removal is the planner's.
@@ -1103,46 +1116,27 @@ requirements.memberships.named-groups:
     - "not checked: anything on a real Auth0 tenant; the vendors' own pages for Discord, GitHub and Google"
   date: 2026-12-24
 requirements.memberships.owner-manages:
-  origin: specialist
-  specialist: security
-  decision: >-
-    approved, with codes of at least 60 random bits and conditions 9 and 26
-  why: >-
-    nobody but the owner gets a role that runs these
-  checked:
-    - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
-    - "not checked: anything on a real Auth0 tenant; the vendors' own pages for Discord, GitHub and Google"
-  date: 2026-12-24
-notes.stub-stays:
-  origin: own
-notes.groups-as-tenants-later:
-  # Said of the summary in chat, before opening the review page: one tenant for now, with a data migration when shared invites start.
+  # Accepted by the reviewer, 2026-12-24: that a new service is listed after the first sign-in attempt ("ok all 3 points sound good").
   origin: told
-  quote: ok all 3 points sound good
+  quote: I approved everything in framework runtime
   date: 2026-12-24
-notes.new-service-appears:
-  # Said of the summary in chat, before opening the review page: a new service is listed after the first sign-in attempt, which gives nobody access, and the owner lets people in from there.
-  origin: told
-  quote: ok all 3 points sound good
-  date: 2026-12-24
-notes.code-shown-once:
-  origin: own
+  specialist-review:
+    specialist: security
+    outcome: decided
+    decision: >-
+      approved, with codes of at least 60 random bits and conditions 9 and 26
+    why: >-
+      nobody but the owner gets a role that runs these
+    checked:
+      - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
+      - "not checked: anything on a real Auth0 tenant; the vendors' own pages for Discord, GitHub and Google"
+    date: 2026-12-24
 notes.sign-in-ways-to-try:
-  origin: own
-notes.new-role-goes-live:
-  origin: own
-notes.nobody-in-while-down:
   origin: own
 notes.link-offer-later:
   # Said of the summary in chat, before opening the review page: the offer to link waits for shared invites; a code from the owner until then.
   origin: told
   quote: ok all 3 points sound good
   date: 2026-12-24
-notes.admin-or-member:
-  origin: own
-notes.code-lifetimes:
-  origin: own
-notes.removed-stays-known:
-  origin: own
 notes.mail-service-open:
   origin: own

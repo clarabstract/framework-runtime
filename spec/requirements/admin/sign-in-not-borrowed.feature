@@ -5,8 +5,10 @@ has. Nobody else can act through that sign-in or get hold of it: not
 another website they visit, not a page that frames this one, not the
 author of a text stored in a record, and not whoever uses the browser
 after they sign out, unless that browser is still signed in to the
-owner's Google account. The service's own code, the page's own files
-and the token issuer are trusted.
+provider account that person signed in with. Signing out of the page
+also ends that person's sign-in at the token issuer, so a password
+account doesn't get back in without its password. The service's own
+code, the page's own files and the token issuer are trusted.
 
 Scenario Outline: stored text is only text
 Given a record whose title is <title>
@@ -50,3 +52,15 @@ Examples:
 | test        | uses it                |
 | production  | has no way to take one |
 | no mode     | has no way to take one |
+
+Example: signed out of a password account
+Given the person signed in with an email address and a password
+And has signed out of the page
+When someone else starts a sign-in in the same browser
+Then they don't get in without typing the password
+
+Example: still signed in at another provider
+Given the person signed in with Discord and signed out of the page
+And the browser is no longer signed in to Discord
+When someone else starts a sign-in with Discord in it
+Then Discord asks them to sign in, and no operation runs until then

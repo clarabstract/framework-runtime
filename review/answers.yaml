@@ -124,3 +124,37 @@ answers:
       as an ID and a String that are both text. The parentheses and
       braces are gone."
     resolved: 2026-12-23T10:44:42.045Z
+  - note: stub-stays
+    verdict: accept
+    verdict-of: Bs-e_JWtVgz4bchl
+  - note: removed-stays-known
+    verdict: accept
+    verdict-of: MOw6goR28asKsFVe
+  - note: mail-service-open
+    verdict: accept
+    comment: Anything free form out existing  Google  platform we can use ?
+    outcome: "No plan change. Google Cloud sends no mail itself; its docs
+      point to Workspace, SendGrid, Mailgun or Mailjet. A free Gmail
+      account can do it: Auth0 can send through any SMTP server, and
+      Gmail allows 500 messages a day, far more than this needs. My
+      pick is a new Gmail account just for this, because the app
+      password Auth0 would hold opens the whole mailbox. Untried so
+      far; it gets tested before email and password sign-in is
+      switched on."
+    resolved: 2026-12-25T00:50:37.024Z
+    verdict-of: 0vg82dVGR7iL9STZ
+  - note: sign-in-ways-to-try
+    verdict: accept
+    verdict-of: NTJcsRs-_pNDwhdi
+  - note: code-lifetimes
+    verdict: accept
+    verdict-of: R2LGLW_tdavFb4HH
+  - note: new-role-goes-live
+    verdict: accept
+    comment: But using the same account for chat and login is still ok right ?
+    outcome: "Yes. You use the same Google account for chat and for the
+      admin page. What differs is what each sign-in may do: through
+      chat it gives CHAT only, and on the admin page it gives every
+      role, new ones included."
+    resolved: 2026-12-25T00:50:38.396Z
+    verdict-of: Sgmrfs8Sat7x719R

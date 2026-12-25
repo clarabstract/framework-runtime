@@ -2400,11 +2400,11 @@
     "requirements.deploy.one-run-from-code": {
       "factors": {
         "decided": {
-          "value": "partly",
+          "value": "yes",
+          "quote": "I approved everything in framework runtime",
           "origin": "told",
-          "quote": "yes to those 4",
-          "date": "2026-12-09",
-          "why": "Yes covers one-run setup, and a comment gives the reviewer's go-ahead on a new role; that wording and the membership clause are added"
+          "date": "2026-12-24",
+          "why": "The reviewer decided it"
         },
         "uncertainty": {
           "value": "medium",
@@ -2420,9 +2420,9 @@
         }
       },
       "specialist": null,
-      "level": "review",
+      "level": "skip",
       "route": "reviewer",
-      "step": 3
+      "step": 1
     },
     "requirements.deploy.only-intended-callers": {
       "factors": {
@@ -3599,9 +3599,11 @@
     "requirements.admin.actions-on-records": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; today's commit says the reviewer accepted the change, but no words of theirs are on file for it"
+          "value": "yes",
+          "quote": "I approved everything in framework runtime",
+          "origin": "told",
+          "date": "2026-12-24",
+          "why": "The reviewer decided it"
         },
         "uncertainty": {
           "value": "medium",
@@ -3617,9 +3619,9 @@
         }
       },
       "specialist": null,
-      "level": "review",
+      "level": "skip",
       "route": "reviewer",
-      "step": 3
+      "step": 1
     },
     "requirements.admin.no-unmeant-change": {
       "factors": {
@@ -3908,9 +3910,11 @@
     "solution-spec.components.membership-service": {
       "factors": {
         "decided": {
-          "value": "partly",
-          "origin": "specialist",
-          "why": "Security approved it with conditions; what it keeps about a person, and that services appear through the Action, are design choices no decision on file covers"
+          "value": "yes",
+          "quote": "I approved everything in framework runtime",
+          "origin": "told",
+          "date": "2026-12-24",
+          "why": "The reviewer decided it"
         },
         "uncertainty": {
           "value": "medium",
@@ -3926,9 +3930,9 @@
         }
       },
       "specialist": null,
-      "level": "review",
+      "level": "skip",
       "route": "reviewer",
-      "step": 3
+      "step": 1
     },
     "solution-spec.components.auth0-membership-action": {
       "factors": {
@@ -4160,9 +4164,11 @@
     "solution-spec.connections.membership-service-on-cloud-run": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "yes",
+          "quote": "I approved everything in framework runtime",
+          "origin": "told",
+          "date": "2026-12-24",
+          "why": "The reviewer decided it"
         },
         "uncertainty": {
           "value": "medium",
@@ -4178,9 +4184,9 @@
         }
       },
       "specialist": null,
-      "level": "review",
+      "level": "skip",
       "route": "reviewer",
-      "step": 3
+      "step": 1
     },
     "solution-spec.connections.membership-service-keeps-people": {
       "factors": {
@@ -4588,135 +4594,6 @@
       "route": "reviewer",
       "step": 4
     },
-    "notes.stub-stays": {
-      "factors": {
-        "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; it reports what security decided on the stub on 2026-12-24"
-        },
-        "uncertainty": {
-          "value": "low",
-          "why": "Matches the stub's entry and its decision"
-        },
-        "impact": {
-          "value": "low",
-          "why": "Keeps a script that is already built"
-        },
-        "leverage": {
-          "value": "low",
-          "why": "Security decided it alone on the stub"
-        }
-      },
-      "specialist": null,
-      "level": "skip",
-      "route": "reviewer",
-      "step": 4
-    },
-    "notes.groups-as-tenants-later": {
-      "factors": {
-        "decided": {
-          "value": "yes",
-          "quote": "ok all 3 points sound good",
-          "origin": "told",
-          "date": "2026-12-24",
-          "why": "The reviewer decided it"
-        },
-        "uncertainty": {
-          "value": "medium",
-          "why": "The note says the other way is better if shared invites follow soon, and the plan calls them wanted next"
-        },
-        "impact": {
-          "value": "high",
-          "why": "The directory's tenant model is a data shape; changing it later is a migration of everyone's records"
-        },
-        "leverage": {
-          "value": "high",
-          "why": "Architecture, and when to pay for it, are the reviewer's"
-        }
-      },
-      "specialist": null,
-      "level": "skip",
-      "route": "reviewer",
-      "step": 1
-    },
-    "notes.new-service-appears": {
-      "factors": {
-        "decided": {
-          "value": "yes",
-          "quote": "ok all 3 points sound good",
-          "origin": "told",
-          "date": "2026-12-24",
-          "why": "The reviewer decided it"
-        },
-        "uncertainty": {
-          "value": "medium",
-          "why": "After a setup run nobody is in, the owner included, while the one-run statement promises an answer to whoever was let in by then"
-        },
-        "impact": {
-          "value": "medium",
-          "why": "A failed sign-in and a visit to another page for every new service; fixable later"
-        },
-        "leverage": {
-          "value": "high",
-          "why": "Usability of the owner's own deploy flow"
-        }
-      },
-      "specialist": null,
-      "level": "skip",
-      "route": "reviewer",
-      "step": 1
-    },
-    "notes.code-shown-once": {
-      "factors": {
-        "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
-        },
-        "uncertainty": {
-          "value": "low",
-          "why": "The usual handling of a secret that isn't stored readable, and security approved the rule"
-        },
-        "impact": {
-          "value": "low",
-          "why": "Losing a code costs a withdrawal and a new one"
-        },
-        "leverage": {
-          "value": "medium",
-          "why": "A small usability point"
-        }
-      },
-      "specialist": null,
-      "level": "skip",
-      "route": "reviewer",
-      "step": 4
-    },
-    "notes.nobody-in-while-down": {
-      "factors": {
-        "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; the choice it describes was decided by security on current-groups-in-token"
-        },
-        "uncertainty": {
-          "value": "low",
-          "why": "Security chose refusal over stale access on the requirement"
-        },
-        "impact": {
-          "value": "high",
-          "why": "An outage of one service stops sign-in and renewal at every service that uses it"
-        },
-        "leverage": {
-          "value": "low",
-          "why": "Security decides alone and chose refusal; the reviewer can audit it there"
-        }
-      },
-      "specialist": null,
-      "level": "skip",
-      "route": "reviewer",
-      "step": 4
-    },
     "notes.link-offer-later": {
       "factors": {
         "decided": {
@@ -4743,106 +4620,6 @@
       "level": "skip",
       "route": "reviewer",
       "step": 1
-    },
-    "notes.admin-or-member": {
-      "factors": {
-        "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; a comment says admin per service is the reviewer's, with no quote on file"
-        },
-        "uncertainty": {
-          "value": "low",
-          "why": "Matches the roles the token requirement gives, which security approved"
-        },
-        "impact": {
-          "value": "medium",
-          "why": "Two levels fix what someone who isn't an admin can ever be given"
-        },
-        "leverage": {
-          "value": "low",
-          "why": "Who may do what is security's alone, by the reviewer's profile"
-        }
-      },
-      "specialist": null,
-      "level": "skip",
-      "route": "reviewer",
-      "step": 4
-    },
-    "notes.code-lifetimes": {
-      "factors": {
-        "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
-        },
-        "uncertainty": {
-          "value": "medium",
-          "why": "Both lengths are the planner's own, with no source; security approved the statements that hold them"
-        },
-        "impact": {
-          "value": "low",
-          "why": "A number in a setting, easy to change"
-        },
-        "leverage": {
-          "value": "medium",
-          "why": "How long a friend has to use a code is usability; expiry itself is security's"
-        }
-      },
-      "specialist": null,
-      "level": "maybe",
-      "route": "reviewer",
-      "step": 3
-    },
-    "notes.removed-stays-known": {
-      "factors": {
-        "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; a comment says outlasting removal is the planner's"
-        },
-        "uncertainty": {
-          "value": "medium",
-          "why": "That a person can't be erased is a side effect nobody chose, and no other way is offered"
-        },
-        "impact": {
-          "value": "medium",
-          "why": "Removed people's addresses are kept for good; erasing could be added later"
-        },
-        "leverage": {
-          "value": "high",
-          "why": "What is kept about people is a product and privacy choice, not an access one"
-        }
-      },
-      "specialist": null,
-      "level": "review",
-      "route": "reviewer",
-      "step": 3
-    },
-    "notes.new-role-goes-live": {
-      "factors": {
-        "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; the requirement's comment gives the decision to the reviewer and the wording to the planner"
-        },
-        "uncertainty": {
-          "value": "low",
-          "why": "The wording follows the stub's rule: every role on the admin page, CHAT in chat"
-        },
-        "impact": {
-          "value": "medium",
-          "why": "A new role is live for the owner as soon as a run ends"
-        },
-        "leverage": {
-          "value": "high",
-          "why": "How the owner deploys is functionality and usability"
-        }
-      },
-      "specialist": null,
-      "level": "maybe",
-      "route": "reviewer",
-      "step": 4
     },
     "notes.mail-service-open": {
       "factors": {
@@ -5024,9 +4801,11 @@
     "requirements.memberships.owner-manages": {
       "factors": {
         "decided": {
-          "value": "partly",
-          "origin": "specialist",
-          "why": "Security approved who may do this and how codes are kept; what the owner can do on the page, and taking over IDs from the stub, are the planner's"
+          "value": "yes",
+          "quote": "I approved everything in framework runtime",
+          "origin": "told",
+          "date": "2026-12-24",
+          "why": "The reviewer decided it"
         },
         "uncertainty": {
           "value": "medium",
@@ -5042,9 +4821,9 @@
         }
       },
       "specialist": null,
-      "level": "review",
+      "level": "skip",
       "route": "reviewer",
-      "step": 3
+      "step": 1
     },
     "requirements.memberships.several-ways-to-sign-in": {
       "factors": {

@@ -5,7 +5,9 @@ summary: >
   tenant-scoped Postgres transaction, a token check, and one package per
   surface, GraphQL's included. Every service also gets an admin page
   drawn from the same schema and specs. The first build is proven by running
-  media-wishlist-service on it.
+  media-wishlist-service on it. After that, a membership service lets
+  the owner invite people to the services they choose, with one sign-in
+  for all of them.
 
 story:
   - title: The problem
@@ -169,8 +171,9 @@ story:
   - title: Who is calling
     text: >
       Services only verify tokens. The token carries the user, the roles
-      per tenant and which tenant is the default. Until the membership
-      store exists, a stub inside Auth0 supplies one fixed household.
+      per tenant and which tenant is the default. A stub inside Auth0
+      supplies one fixed household. A service that people are invited to
+      uses the membership service instead, which has a section of its own.
     blocks:
       - block: map
         layers:
@@ -337,6 +340,95 @@ story:
           - requirements.memberships.fixed-household
           - requirements.deploy.only-intended-callers
 
+  - title: Letting people in
+    key: membership
+    text: >
+      The owner invites people, by Google address or with a code, to the
+      services they choose. A small service of its own keeps who that is,
+      and code inside Auth0 asks it at every sign-in and renewal. The
+      wishlist goes online first, on the stub, and changes nothing until
+      it is moved over. "Tenancy group" is the name for what the stub
+      calls a household.
+    blocks:
+      - block: map
+        layers:
+          - [{item: owner, span: 2}, {item: person, span: 2}]
+          - [~, ~, {item: solution-spec.components.auth0-membership-action, span: 2}]
+          - [{item: solution-spec.components.membership-service, span: 2},
+             {item: solution-spec.components.auth0, span: 2}]
+          - [solution-spec.components.google-sign-in, {item: solution-spec.components.discord-sign-in, span: 2},
+             solution-spec.components.mail-service]
+        subtitles:
+          solution-spec.components.membership-service: people, invites, services
+          solution-spec.components.auth0-membership-action: runs at each sign-in
+          solution-spec.components.auth0: sign-in page, tokens
+          solution-spec.components.google-sign-in: offered first
+          solution-spec.components.mail-service: not chosen yet
+        labels:
+          solution-spec.connections.action-asks-memberships: who is this
+          solution-spec.connections.action-adds-claims: adds groups and roles
+          solution-spec.connections.membership-service-trusts-auth0: tokens
+        arrows:
+          - {from: owner, to: solution-spec.components.membership-service,
+             label: "invites, on its admin page"}
+          - {from: person, to: solution-spec.components.auth0-membership-action,
+             label: "signs in, types a code once"}
+        caption: >
+          Only the owner and the Action ever call the membership service.
+      - block: flow
+        steps:
+          - {from: owner, to: solution-spec.components.membership-service,
+             label: makes an invite code for two services}
+          - {from: person, to: solution-spec.components.auth0,
+             label: signs in to a service with Discord}
+          - {from: solution-spec.components.auth0-membership-action,
+             to: solution-spec.components.membership-service,
+             label: who is this sign-in}
+          - {from: solution-spec.components.auth0-membership-action, to: person,
+             label: "nobody yet, so asks for a code"}
+          - {from: solution-spec.components.auth0-membership-action,
+             to: solution-spec.components.membership-service,
+             label: "uses the code, which makes the person"}
+          - {from: solution-spec.components.auth0-membership-action,
+             to: solution-spec.components.auth0,
+             label: "adds the user ID, tenancy group and roles"}
+        caption: >
+          A first sign-in with a code. Later ones stop after the first
+          question, and so does the first for someone added by address.
+          If Discord doesn't vouch for the address, verifying it comes
+          before the code.
+      - block: map
+        kind: states
+        layers:
+          - [~, waiting, ~]
+          - [used, withdrawn, lapsed]
+        arrows:
+          - {from: waiting, to: used, label: first sign-in that types it}
+          - {from: waiting, to: withdrawn, label: the owner}
+          - {from: waiting, to: lapsed, label: after 30 days}
+        caption: >
+          An invite code, or an address the owner added. All three ends are
+          final. The person it let in stays in whatever happens to it.
+      - block: components
+        items:
+          - solution-spec.components.membership-service
+          - solution-spec.components.auth0-membership-action
+          - solution-spec.components.google-sign-in
+          - solution-spec.components.discord-sign-in
+          - solution-spec.components.mail-service
+      - block: requirements
+        items:
+          - requirements.memberships.invited-people-only
+          - requirements.memberships.one-sign-in
+          - requirements.memberships.several-ways-to-sign-in
+          - requirements.memberships.current-groups-in-token
+          - requirements.memberships.owner-manages
+          - requirements.memberships.invited-by
+          - requirements.memberships.named-groups
+      - block: constraints
+        items:
+          - solution-spec.constraints.directory-tenant
+
   - title: Putting a service online
     key: deployment-setup
     text: >
@@ -347,11 +439,12 @@ story:
     blocks:
       - block: map
         layers:
-          - [{item: solution-spec.components.service-deployment-setup, span: 4}]
+          - [{item: solution-spec.components.service-deployment-setup, span: 5}]
           - [solution-spec.components.service-surfaces-host,
              solution-spec.components.auth0-membership-stub,
              solution-spec.components.google-cloud,
-             solution-spec.components.pg-tenant-guard]
+             solution-spec.components.pg-tenant-guard,
+             solution-spec.components.auth0-membership-action]
           - [solution-spec.components.jwt-tenant-auth,
              solution-spec.components.auth0,
              solution-spec.components.admin-ui-surface,
@@ -360,6 +453,7 @@ story:
           solution-spec.components.service-deployment-setup: OpenTofu, one run per service
           solution-spec.components.service-surfaces-host: describes name, scopes, roles, settings
           solution-spec.components.auth0-membership-stub: its Actions, installed per service
+          solution-spec.components.auth0-membership-action: installed once, for all services
           solution-spec.components.google-cloud: Cloud Run, images, secrets, spend cap
           solution-spec.components.postgres: Neon project, logins
           solution-spec.components.auth0: API, apps, grants
@@ -369,6 +463,7 @@ story:
         labels:
           solution-spec.connections.setup-describes-service: describe
           solution-spec.connections.setup-installs-stub: installs
+          solution-spec.connections.setup-installs-membership-action: installs
           solution-spec.connections.setup-hosts-service: "image, run, cap"
           solution-spec.connections.setup-creates-database: roles, login
           solution-spec.connections.setup-proves-tokens: checks real tokens
@@ -457,6 +552,19 @@ story:
               the host, the stub and the setup. The page gets a UI spec
               for you to approve first: its screens, what you can do on
               each and what happens on failure, not its looks.
+          - title: Letting people in
+            components:
+              - solution-spec.components.membership-service
+              - solution-spec.components.auth0-membership-action
+              - solution-spec.components.jwt-tenant-auth
+              - solution-spec.components.admin-ui-surface
+              - solution-spec.components.graphql-admin-ui
+              - solution-spec.components.service-deployment-setup
+            text: >
+              Comes after the wishlist is online and the admin UI is
+              finished. A first version of the service and its Action
+              exists, written before this plan, and is changed to match
+              what you approve.
       - block: no-gos
 
   - title: What needs your decision
@@ -485,6 +593,31 @@ notes:
       plan altogether until you asked. Every write already goes through
       the runner in one transaction, which is where it would be added.
 
+  - key: link-offer-later
+    kind: left-out
+    on: requirements.memberships.several-ways-to-sign-in
+    text: >
+      The offer to link when a new sign-in's address matches an account.
+      You asked for it, finished by signing in to that account. For now
+      the person is only told which provider the account uses, and needs a
+      code from you to add the new way. Signing in both ways needs a page
+      of their own, which comes with shared invites.
+  - key: mail-service-open
+    kind: provisional
+    on: solution-spec.components.mail-service
+    text: >
+      Which service sends the mail isn't chosen. Until it is, there are no
+      password accounts, and someone whose Discord address isn't
+      verified can only verify it there. Google sign-in needs none of it.
+  - key: sign-in-ways-to-try
+    kind: provisional
+    on: solution-spec.components.discord-sign-in
+    text: >
+      Two things to try on the real Auth0 account first: that a Discord
+      address nobody confirmed comes out as unverified, and that a
+      sign-in waits long enough when the membership service has to start
+      from zero.
+
 attention:
   - on: solution-spec.components.pg-tenant-guard.does-not
     item: "authenticate anyone"
@@ -510,3 +643,71 @@ attention:
   - on: solution-spec.components.connect-surface.owns
     item: "Connect's body limit"
     level: low
+
+relies-on:
+  membership-service:
+    hosting: solution-spec.components.google-cloud
+    data: solution-spec.components.postgres
+    sign-in: solution-spec.components.auth0
+  graphql-admin-ui:
+    hosting: solution-spec.components.google-cloud
+    data: none
+    sign-in: solution-spec.components.auth0
+
+outside-names:
+  Streamable: standard
+  Authorization: standard
+  Boolean: standard
+  Connect: standard
+  Crockford: standard
+  Float: standard
+  gRPC: standard
+  gRPC-Web: standard
+  Native gRPC: standard
+  idempotencyKey: standard
+  Int: standard
+  JSON POST: standard
+  JSON Schema: standard
+  JSON-RPC: standard
+  MCP: standard
+  OpenAPI: standard
+  Over Connect: standard
+  Over GraphQL: standard
+  Over MCP: standard
+  POST: standard
+  PUBLIC: standard
+  RFC: standard
+  String: standard
+  UUIDv7: standard
+  YYYY-MM-DD: standard
+  MIT: standard
+  TypeScript: standard
+  Apollo Client: library
+  Docker: library
+  GraphQL Yoga: library
+  Yoga: library
+  MCP SDK: library
+  MCP TypeScript SDK: library
+  Node: library
+  OpenTofu: library
+  Terraform: library
+  ORM: library
+  React: library
+  React Router: library
+  Redux: library
+  useState: library
+  WunderGraph: library
+  Action: ours
+  CHAT: ours
+  SCRIPT: ours
+  NotFound: ours
+  Tenant-Id: ours
+  package.Service: ours
+  Dec: not-a-system
+  Microsoft: not-a-system
+  Cloud Run: solution-spec.components.google-cloud
+  Cloud Run run.app: solution-spec.components.google-cloud
+  Google Cloud Run: solution-spec.components.google-cloud
+  run.app: solution-spec.components.google-cloud
+  Neon: solution-spec.components.postgres
+  Actions: solution-spec.components.auth0
