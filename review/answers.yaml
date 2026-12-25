@@ -161,3 +161,18 @@ answers:
   - note: named-clients-not-any
     verdict: accept
     verdict-of: fzegGRFAAO8dUg0y
+  - note: history-own-library
+    verdict: accept
+    verdict-of: Rc4x5QlOdhHC7Fa1
+  - note: no-quiet-opt-out
+    verdict: accept
+    verdict-of: GT-jj95lRMsqKi1T
+  - note: only-new-values-checked
+    verdict: accept
+    verdict-of: poaw9iW7o9oW3Qoz
+  - note: history-size-warning
+    verdict: accept
+    verdict-of: lNvZKqoGTmH0fqaP
+  - note: history-starts-late
+    verdict: accept
+    verdict-of: -Jv9Sbq_j_4mCQHQ

@@ -71,3 +71,9 @@ ticks:
   - on: requirements.memberships.owner-manages
     cases: reviewed
     reviewed-hash: cl6uHzZNLOKOI7Eo
+  - on: requirements.author.history-left-out
+    cases: reviewed
+    reviewed-hash: NvsgQ2itOJmMlw9L
+  - on: requirements.changes.outdated-edit-refused
+    cases: reviewed
+    reviewed-hash: EqbRo7s9jnVRSoUW
