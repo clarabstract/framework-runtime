@@ -5279,9 +5279,11 @@
     "solution-spec.no-gos.history-cleared-out": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; security approved it and added what a full membership database does, but nothing of the reviewer's is on file"
+          "value": "yes",
+          "quote": "Yeah worry about cleanup later",
+          "origin": "told",
+          "date": "2026-12-24",
+          "why": "The reviewer decided it"
         },
         "uncertainty": {
           "value": "low",
@@ -5299,7 +5301,7 @@
       "specialist": null,
       "level": "skip",
       "route": "reviewer",
-      "step": 4
+      "step": 1
     },
     "notes.history-own-library": {
       "factors": {
@@ -5406,9 +5408,11 @@
     "notes.nothing-cleared-out": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "yes",
+          "quote": "Yeah worry about cleanup later",
+          "origin": "told",
+          "date": "2026-12-24",
+          "why": "The reviewer decided it"
         },
         "uncertainty": {
           "value": "low",
@@ -5424,9 +5428,9 @@
         }
       },
       "specialist": null,
-      "level": "review",
+      "level": "skip",
       "route": "reviewer",
-      "step": 4
+      "step": 1
     },
     "notes.history-starts-late": {
       "factors": {

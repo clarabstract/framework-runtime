@@ -1371,7 +1371,9 @@ solution-spec.no-gos.refused-calls-recorded:
   date: 2026-12-24
 solution-spec.no-gos.history-cleared-out:
   # Security approved it and added the last sentence (2026-12-24).
-  origin: own
+  origin: told
+  quote: Yeah worry about cleanup later
+  date: 2026-12-24
 notes.history-own-library:
   origin: own
 notes.no-quiet-opt-out:
@@ -1385,7 +1387,9 @@ notes.history-size-warning:
   on: requirements.author.history-left-out
   added: the warning starts at about 100 MB a year for one entity
 notes.nothing-cleared-out:
-  origin: own
+  origin: told
+  quote: Yeah worry about cleanup later
+  date: 2026-12-24
 notes.history-starts-late:
   origin: built-on
   on: solution-spec.constraints.build-order
