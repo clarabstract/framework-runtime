@@ -58,27 +58,28 @@
     "solution-spec.components.graphql-command-runner": {
       "factors": {
         "decided": {
-          "value": "partly",
+          "value": "yes",
           "origin": "specialist",
-          "why": "Security decided the wall check and page cap; labels, their startup refusals and the entity-spec data go beyond both"
+          "date": "2026-12-24",
+          "why": "Edits, who ran what and history approved with audit H1 to H3, H9 and H10, on top of the earlier decision"
         },
         "uncertainty": {
           "value": "medium",
-          "why": "No source for how schema parts are tied to entity-spec properties and lifecycles, or how a label is checked against them"
+          "why": "No source for how it tells from a schema which record an operation edits and which arguments are its properties"
         },
         "impact": {
           "value": "high",
-          "why": "Holds the startup checks and the execution path every surface uses"
+          "why": "Holds the refusals and the tables every service depends on"
         },
         "leverage": {
           "value": "medium",
-          "why": "Security settles the wall check; the label behaviour is asked in its requirement"
+          "why": "An architecture specialty, but the behaviour is asked in its requirements and the wall and rights are security's"
         }
       },
       "specialist": null,
-      "level": "maybe",
+      "level": "skip",
       "route": "reviewer",
-      "step": 3
+      "step": 1
     },
     "solution-spec.components.service-surfaces-host": {
       "factors": {
@@ -310,27 +311,28 @@
     "solution-spec.components.service-deployment-setup": {
       "factors": {
         "decided": {
-          "value": "partly",
+          "value": "yes",
           "origin": "specialist",
-          "why": "Security decided the named-client and sign-in lines; the page's name, logo and colours, and accounts the owner makes by hand, aren't in its decisions"
+          "date": "2026-12-24",
+          "why": "The runtime's own tables and functions approved with audit H12 to H15 (H15 is the report on space), on top of the earlier decisions"
         },
         "uncertainty": {
           "value": "low",
-          "why": "The new lines match security's wording; the older uncovered lines follow the membership requirements"
+          "why": "Same pattern as the key table, with the rights stated by the runner"
         },
         "impact": {
-          "value": "medium",
-          "why": "One-time accounts, keys and page branding for the owner to set up; all easy to change later"
+          "value": "high",
+          "why": "One right too many lets a service rewrite its own history or record of who did what"
         },
         "leverage": {
-          "value": "high",
-          "why": "What the owner prepares and does before and between runs is usability; security covers the rest alone"
+          "value": "low",
+          "why": "Grants and who may change what; security's alone"
         }
       },
       "specialist": null,
-      "level": "maybe",
+      "level": "skip",
       "route": "reviewer",
-      "step": 4
+      "step": 1
     },
     "solution-spec.components.auth0": {
       "factors": {
@@ -361,27 +363,28 @@
     "solution-spec.components.postgres": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "yes",
+          "origin": "specialist",
+          "date": "2026-12-24",
+          "why": "approved, with no new conditions"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Pooler reliance is spelled out per connection type"
+          "why": "Triggers and functions are ordinary features, listed with the rest it is relied on for"
         },
         "impact": {
           "value": "high",
-          "why": "A pooler that breaks transaction-local settings breaks the wall"
+          "why": "The wall and the history both rest on these features working as relied on"
         },
         "leverage": {
           "value": "low",
           "why": "What matters is the isolation it's relied on for; security's alone"
         }
       },
-      "specialist": "security",
+      "specialist": null,
       "level": "skip",
-      "route": "specialist:security",
-      "step": 4
+      "route": "reviewer",
+      "step": 1
     },
     "solution-spec.components.google-cloud": {
       "factors": {
@@ -1539,15 +1542,15 @@
     "solution-spec.constraints.error-table": {
       "factors": {
         "decided": {
-          "value": "yes",
+          "value": "partly",
           "origin": "told",
           "quote": "i approved everything in on the review server",
           "date": "2026-12-15",
-          "why": "Approved on the review page as shown, new rows and GraphQL line included"
+          "why": "Approved before the change; the row for an outdated edit is added"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Matches the codes requirement"
+          "why": "Only names the row; the open point is rated at the codes requirement"
         },
         "impact": {
           "value": "medium",
@@ -1561,7 +1564,7 @@
       "specialist": null,
       "level": "skip",
       "route": "reviewer",
-      "step": 1
+      "step": 4
     },
     "solution-spec.constraints.stateless": {
       "factors": {
@@ -1593,15 +1596,15 @@
         "decided": {
           "value": "no",
           "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "why": "Record says own; a note says the reviewer put the membership service's first phase first, not on file as a quote"
         },
         "uncertainty": {
           "value": "low",
-          "why": "The new steps follow what depends on what, and the first service still goes online before them"
+          "why": "The new steps follow what depends on what"
         },
         "impact": {
           "value": "medium",
-          "why": "Sets when the owner can invite anyone: after the admin UI; easy to reorder before the phase starts"
+          "why": "Changes made before the membership service takes this up have no history, for good"
         },
         "leverage": {
           "value": "high",
@@ -1950,15 +1953,16 @@
         "decided": {
           "value": "yes",
           "origin": "specialist",
-          "why": "The new wording is security's: refuse sensitive and secret, tenant wall only for personal; the rest spells that out"
+          "date": "2026-12-24",
+          "why": "Approved, history's copies of personal properties included"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Clear refusal, and the runner's jobs now match it"
+          "why": "Follows from history being on by default"
         },
         "impact": {
           "value": "medium",
-          "why": "Later services with sensitive data can't run until this is lifted"
+          "why": "Old personal values stay after they are changed or removed"
         },
         "leverage": {
           "value": "low",
@@ -2071,32 +2075,6 @@
       "level": "skip",
       "route": "specialist:security",
       "step": 1
-    },
-    "solution-spec.no-gos.command-audit-record": {
-      "factors": {
-        "decided": {
-          "value": "partly",
-          "origin": "built-on",
-          "on": "notes.audit-record-later",
-          "why": "Built on the accepted note; adds only what the record would hold"
-        },
-        "uncertainty": {
-          "value": "low",
-          "why": "Follows the accepted note"
-        },
-        "impact": {
-          "value": "low",
-          "why": "Already agreed to come later"
-        },
-        "leverage": {
-          "value": "high",
-          "why": "Product scope"
-        }
-      },
-      "specialist": null,
-      "level": "skip",
-      "route": "reviewer",
-      "step": 4
     },
     "solution-spec.no-gos.home-server-setup": {
       "factors": {
@@ -2257,11 +2235,11 @@
         },
         "uncertainty": {
           "value": "low",
-          "why": "Simple rule with a clear failure"
+          "why": "One more name under the same rule, following from the version argument"
         },
         "impact": {
           "value": "low",
-          "why": "Authors rename an argument"
+          "why": "An author renames an argument, and the refusal names it"
         },
         "leverage": {
           "value": "high",
@@ -2481,29 +2459,29 @@
     "requirements.errors.codes-per-surface": {
       "factors": {
         "decided": {
-          "value": "yes",
+          "value": "partly",
           "origin": "told",
           "quote": "i approved everything in on the review server",
           "date": "2026-12-15",
-          "why": "Approved on the review page as shown, GraphQL and MCP lines included"
+          "why": "Approved before the change; the outdated edit's row, its advice to read again and its having no type name are added"
         },
         "uncertainty": {
-          "value": "low",
-          "why": "Consistent with the auth requirements and the token-check contract"
+          "value": "medium",
+          "why": "With no type name only the code tells this refusal apart, but the code is called coarse and isn't said to be this outcome's alone"
         },
         "impact": {
           "value": "medium",
-          "why": "Callers depend on the codes"
+          "why": "Every caller that edits has to recognise this refusal to recover"
         },
         "leverage": {
-          "value": "high",
-          "why": "How failures look to callers is functionality"
+          "value": "medium",
+          "why": "Telling callers what to do is functionality, but the open part is a code the runner's contract settles"
         }
       },
       "specialist": null,
-      "level": "skip",
+      "level": "maybe",
       "route": "reviewer",
-      "step": 1
+      "step": 3
     },
     "requirements.errors.no-internals": {
       "factors": {
@@ -2610,17 +2588,18 @@
     "requirements.idempotency.retry-returns-first-result": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "partly",
+          "origin": "built-on",
+          "on": "requirements.changes.outdated-edit-refused",
+          "why": "Keys on edits declared idempotent follow from the required version; the rest of the statement was the agent's own before"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Each retry case has a stated outcome"
+          "why": "The new line closes the gap a required version opens for a retried edit"
         },
         "impact": {
           "value": "medium",
-          "why": "Duplicate writes if wrong, and it's on most mutations"
+          "why": "A retried edit is refused, or writes are doubled, if this is wrong"
         },
         "leverage": {
           "value": "high",
@@ -3142,32 +3121,6 @@
       "route": "reviewer",
       "step": 1
     },
-    "notes.audit-record-later": {
-      "factors": {
-        "decided": {
-          "value": "yes",
-          "origin": "told",
-          "quote": "accept",
-          "why": "Her verdict on this note as worded; the item goes no further"
-        },
-        "uncertainty": {
-          "value": "low",
-          "why": "She asked for it and accepted the timing"
-        },
-        "impact": {
-          "value": "medium",
-          "why": "No record of who ran what until it is built, but writes already pass one place"
-        },
-        "leverage": {
-          "value": "medium",
-          "why": "Product scope call, already settled by her"
-        }
-      },
-      "specialist": null,
-      "level": "skip",
-      "route": "reviewer",
-      "step": 1
-    },
     "solution-spec.connections.stub-follows-claims-mapping": {
       "factors": {
         "decided": {
@@ -3300,19 +3253,20 @@
         "decided": {
           "value": "yes",
           "origin": "specialist",
-          "why": "Security approved it with K1 and K2, and the reviewer accepted that the setup makes the key table"
+          "date": "2026-12-24",
+          "why": "Every runtime table and function, with K1 and K2 extended by audit H12 and H13"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Decided; reading the SQL as a file settles which copy"
+          "why": "Same source and same way of stating rights as for the key table"
         },
         "impact": {
-          "value": "medium",
-          "why": "A wrong table or right stops the service at start"
+          "value": "high",
+          "why": "The SQL runs as the table owner, and now it brings functions too"
         },
         "leverage": {
           "value": "low",
-          "why": "Security decided it alone; nothing left for the reviewer"
+          "why": "Trusted SQL and grants; security's alone"
         }
       },
       "specialist": null,
@@ -3325,40 +3279,40 @@
         "decided": {
           "value": "partly",
           "origin": "specialist",
-          "why": "Security upheld what is served with and without a token, and now the tenants' names; labels, the by-ID query, document text and field order go further"
+          "why": "Security decided what is served to whom; handing the page the version argument and which mutations are idempotent is new"
         },
         "uncertainty": {
-          "value": "medium",
-          "why": "Nothing says how the query that finds a record by ID is recognised from a schema"
+          "value": "low",
+          "why": "Passes on what the runner already works out, in a description security already limited to the caller"
         },
         "impact": {
           "value": "medium",
-          "why": "A new library's contract for the description; only the page depends on it so far"
+          "why": "The page's handling of edits and resending relies on it"
         },
         "leverage": {
           "value": "medium",
-          "why": "Access is security's; labels and form layout are asked in their requirements"
+          "why": "An architecture point; what the person gets is asked in the admin requirement"
         }
       },
       "specialist": null,
-      "level": "maybe",
+      "level": "skip",
       "route": "reviewer",
-      "step": 3
+      "step": 4
     },
     "solution-spec.components.graphql-admin-ui": {
       "factors": {
         "decided": {
           "value": "partly",
           "origin": "specialist",
-          "why": "Security upheld token, sign-in and showing the tenant by name; form structure and resending follow the reviewer's words; screens and label filling go further"
+          "why": "Security upheld sign-in and tokens; filling in the version, recovering from an outdated edit and one key for all tries are new"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Restates the admin and named-groups requirements and, on resending, the page's approved contract; the open choices are rated there"
+          "why": "Follows the outdated-edit and retry requirements; the open point is rated at the admin requirement"
         },
         "impact": {
           "value": "medium",
-          "why": "What the owner uses by hand; its screens get a UI spec to approve before it's built"
+          "why": "What the owner sees when an edit is refused; its screens get a UI spec to approve first"
         },
         "leverage": {
           "value": "high",
@@ -3404,11 +3358,11 @@
         },
         "uncertainty": {
           "value": "low",
-          "why": "Restates what the runner's entry says it gives; the open point is rated there"
+          "why": "Restates what the runner's and the surface's entries say about the two arguments"
         },
         "impact": {
           "value": "medium",
-          "why": "Widens the runner's contract with entity-spec data a second package builds on"
+          "why": "Widens the runner's contract with data a second package builds on"
         },
         "leverage": {
           "value": "medium",
@@ -3633,11 +3587,11 @@
         },
         "uncertainty": {
           "value": "low",
-          "why": "Each promise rests on something the schema or runner already declares"
+          "why": "The promise to show what changed now holds only where the person may read the record, close to what the page's entry says"
         },
         "impact": {
           "value": "medium",
-          "why": "A wrong click with every role changes real data, at a wishlist's stakes for now"
+          "why": "A lost or blind overwrite of real data by hand, on one page that is easy to change"
         },
         "leverage": {
           "value": "high",
@@ -3840,7 +3794,7 @@
         },
         "uncertainty": {
           "value": "low",
-          "why": "Carries the label requirement into the format; the written form is left to its contract stage"
+          "why": "Carries the history and version requirements into the format; the older-spec rule and the size limit are rated there"
         },
         "impact": {
           "value": "high",
@@ -3848,7 +3802,7 @@
         },
         "leverage": {
           "value": "medium",
-          "why": "General architecture, but the label choice is asked in its requirement and note"
+          "why": "General architecture, but its choices are asked in the history requirement and note"
         }
       },
       "specialist": null,
@@ -3865,7 +3819,7 @@
         },
         "uncertainty": {
           "value": "low",
-          "why": "The runner already reads entity specs; this records the dependency on their format"
+          "why": "Records that the format the runner reads now says what history leaves out"
         },
         "impact": {
           "value": "low",
@@ -4445,17 +4399,18 @@
     "solution-spec.no-gos.public-signup": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; a comment says the order of the three cases is the reviewer's, on file as a paraphrase"
+          "value": "partly",
+          "origin": "built-on",
+          "on": "solution-spec.no-gos.erasing-a-person",
+          "why": "Adds that signup waits for erasing a person, which is itself the agent's own"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Last of the three cases in the order the comment gives"
+          "why": "The gate is stated plainly and matches the erasing entry"
         },
         "impact": {
           "value": "low",
-          "why": "Left for a later phase by design"
+          "why": "Holds back a later phase only, and can be lifted"
         },
         "leverage": {
           "value": "high",
@@ -4884,19 +4839,19 @@
           "value": "yes",
           "origin": "specialist",
           "date": "2026-12-24",
-          "why": "Security agreed: it only states what the approved runner already does"
+          "why": "agreed; on 2026-12-24 also the record of who ran what, in each operation's transaction"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Matches what the plan already describes"
+          "why": "Same transaction as the change, as the requirement says"
         },
         "impact": {
-          "value": "low",
-          "why": "Records an existing dependency; nothing new is built"
+          "value": "medium",
+          "why": "A row in the wrong tenant would show one household what another did"
         },
         "leverage": {
           "value": "low",
-          "why": "Internal wiring with nothing to choose"
+          "why": "Isolation; security's alone"
         }
       },
       "specialist": null,
@@ -5007,6 +4962,547 @@
       "level": "maybe",
       "route": "reviewer",
       "step": 3
+    },
+    "requirements.changes.outdated-edit-refused": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "told",
+          "quote": "I would make it required if so - why wouldn't we ?",
+          "date": "2026-12-24",
+          "why": "Quote settles that the version is required; what counts as an edit, the refusal to start and what is exempt are added"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "Says the schema ties arguments to properties but not how, and not what an edit of a record that doesn't exist gets"
+        },
+        "impact": {
+          "value": "high",
+          "why": "A required argument on every edit, on every surface, that each author, chat and script builds on"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Which operations are protected and what callers must send is functionality"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 3
+    },
+    "requirements.changes.who-ran-what": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "date": "2026-12-24",
+          "why": "Approved with audit H3 and H4: only IDs the schema ties to an entity, and nothing a person without access does adds rows without bound"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "What is kept, what is left out and why are all stated"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "What isn't recorded can't be filled in later, though more can be recorded from then on"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "What an owner can find out about who did what is functionality; the wall and the rights are security's"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "requirements.changes.history-kept": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "told",
+          "quote": "I kind of want full history on by default for all data and have a planner or spec thread warn when the data costs for doing this might be excessive for a particular entity and recommend switching it off on a per entity basis then",
+          "date": "2026-12-24",
+          "why": "Full history by default is the reviewer's and security agrees with the item; the refusal to start, exact read-back and how old records begin are the planner's"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "The added rules are stated outright and agree with the library's and the runner's entries"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Copies of everything are kept for good, but the added rules can be loosened later"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "What is kept and when a service won't start is functionality; security has settled the wall and the rights"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 4
+    },
+    "requirements.author.history-left-out": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "told",
+          "quote": "I kind of want full history on by default for all data and have a planner or spec thread warn when the data costs for doing this might be excessive for a particular entity and recommend switching it off on a per entity basis then",
+          "date": "2026-12-24",
+          "why": "On by default, the warning and leaving things out are the reviewer's; the reason, older specs keeping none and no opt-out for who ran what are added"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "Older specs keep no history and nobody is told, which runs against on by default for all data; no other way is mentioned"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "History not kept can't be filled in later, though so far few specs are in the older format"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "What is kept by default is the reviewer's own decision, and this is an exception to it"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 3
+    },
+    "solution-spec.components.pg-record-history": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "date": "2026-12-24",
+          "why": "approved with audit H5 to H8 and H11: functions with the caller's rights only, each entry's tenant taken from the row itself, a chain that refuses a missing link, and no silent loss"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "Nothing says how differences in long text are worked out inside the database, or how often a full copy is kept"
+        },
+        "impact": {
+          "value": "high",
+          "why": "The stored form of history is hard to change once services hold data in it"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "The split is asked in its note; the wall and the rights are security's; what's left is architecture"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "solution-spec.connections.runner-keeps-history": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "date": "2026-12-24",
+          "why": "approved with audit H6 and H9"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Each use matches a job in the runner's or the library's entry"
+        },
+        "impact": {
+          "value": "high",
+          "why": "Which setting holds the tenant decides whose history a version lands in"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "The tenant setting and the rights are what matter; security's alone"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "solution-spec.connections.membership-service-keeps-history": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows from history on by default and the library's own columns-to-properties rule"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "A wrong mapping stops the service at start instead of keeping the wrong thing"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "An architecture point; what is kept is asked in the history requirements"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.connections.history-kept-in-postgres": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "date": "2026-12-24",
+          "why": "approved"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Lists the database features the library's jobs need"
+        },
+        "impact": {
+          "value": "high",
+          "why": "The history's tenant wall rests on them"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Isolation; security's alone"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "solution-spec.constraints.history-as-differences": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "told",
+          "quote": "i just dont see why we should waste storage on full text copies if you can just do this quickly",
+          "date": "2026-12-24",
+          "why": "The reviewer wants differences if they are quick; that they are, and that rebuilding an old version is cheap too, is the planner's"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "A prototype measurement on record backs the storage saved and the time added to a save; rebuilding isn't in it"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "The stored form is hard to change later, but full copies would still be correct"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "Architecture, but the choice is already the reviewer's and the measurement meets its condition"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.no-gos.erasing-a-person": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Says when it becomes required and what is left to decide then"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Until then everything about a person stays, in tables a service can't delete from"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "A product choice, asked in its note"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.no-gos.history-screen": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Plain scope cut, with the way to get it now"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Can be added later from the same data"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Product scope and usability"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.no-gos.refused-calls-recorded": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "date": "2026-12-24",
+          "why": "approved"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Plain scope cut, matching the record's own requirement"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Refused attempts are the sign of someone probing, and can't be recorded afterwards"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Evidence of attempts to get in is security's alone"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "solution-spec.no-gos.history-cleared-out": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; security approved it and added what a full membership database does, but nothing of the reviewer's is on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "States its consequence plainly, now for every service that uses the membership service"
+        },
+        "impact": {
+          "value": "high",
+          "why": "A full membership database stops sign-ins everywhere until the owner frees space or pays"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "A product choice, asked in its note"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "notes.history-own-library": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Reasons and the other way are both given, and the interface names nothing of the framework"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "One more package and contract; cheap to merge before it's built, less so after"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "How packages are split is architecture, a specialty"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 4
+    },
+    "notes.no-quiet-opt-out": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "built-on",
+          "on": "requirements.changes.outdated-edit-refused",
+          "why": "Required is the reviewer's; that a service with an unprotected edit doesn't start is added"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows closely from required, and the other way is spelled out"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Forces a schema change before any service with an edit takes the new runner; easy to loosen"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "When a service refuses to start is functionality"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 4
+    },
+    "notes.only-new-values-checked": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Gives a reason, the other way and what that would break"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Someone can remove a record without seeing what was just changed in it; history keeps it"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Which actions are stopped is functionality"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 4
+    },
+    "notes.history-size-warning": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "built-on",
+          "on": "requirements.author.history-left-out",
+          "why": "The warning is the reviewer's; the 100 MB a year where it starts is added"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "The figure is the planner's guess, and nothing backs it or the 1 GB it's a tenth of"
+        },
+        "impact": {
+          "value": "low",
+          "why": "A number in a warning, easy to change"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "When to be warned is the reviewer's to say, but the number is settled in a later contract"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 3
+    },
+    "notes.nothing-cleared-out": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "The size of a change now comes from a prototype with its history; stored results of keyed calls still aren't counted"
+        },
+        "impact": {
+          "value": "high",
+          "why": "A full database would stop sign-ins to every service that uses the membership service"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Accepting that risk, or how long to keep things, is a product choice"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 4
+    },
+    "notes.history-starts-late": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "built-on",
+          "on": "solution-spec.constraints.build-order",
+          "why": "Adds the consequences of the build order: early access changes, and the wishlist until its spec moves, have no history"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Consequences and the other way are stated, and the wishlist line matches the rule for older specs"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "The gaps can't be filled in later, but who invited whom is kept"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Order of delivery is the reviewer's"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 4
+    },
+    "notes.erase-before-signup": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "The limit and when it lifts are both stated"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Old names and removed records stay for good, for people the owner invited too"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "What is kept about people is product design"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 4
+    },
+    "notes.history-by-query": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's are on file"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Plain scope cut, with two ways to read history meanwhile"
+        },
+        "impact": {
+          "value": "low",
+          "why": "A screen can be added later from the same data"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Product scope and usability"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
     }
   }
 }

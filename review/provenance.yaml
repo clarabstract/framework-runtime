@@ -27,14 +27,16 @@ solution-spec.components.graphql-command-runner:
   origin: specialist
   specialist: security
   decision: >-
-    approved if the wall check can't pass for a database or login the handlers don't use, a named connection that is blank, undefined, failing or timed out stops startup with no fallback, and nothing can run an operation before the check passes (R1 to R4, S1); on 2026-12-15 G1 added: the handler also caps a page size a caller asks for
+    approved if the wall check can't pass for a database or login the handlers don't use, a named connection that is blank, undefined, failing or timed out stops startup with no fallback, and nothing can run an operation before the check passes (R1 to R4, S1); on 2026-12-15 G1 added: the handler also caps a page size a caller asks for; on 2026-12-24 also edits, who ran what and history, with audit H1 to H3, H9 and H10: a caller who can't see a record is never told it is outdated
   why: >-
     a pooler can send the check and the handlers to different places, and a wrong pass serves every tenant's rows with no sign; one signed-in caller could ask for every row at once and exhaust the service's memory
   checked:
     - "plan commit f24f4ea: the plan spec, requirement statements and ratings; conditions in C:/agents/data/review-bundles/framework-runtime-security-2/findings.md"
     - "not checked: package code; that a Postgres advisory lock tells two Neon branches apart needs a test"
     - "2026-12-15: bundle C:/agents/data/review-bundles/framework-runtime-security-6, point G1 only"
-  date: 2026-12-15
+    - "2026-12-24, audit and history: bundle C:/agents/data/review-bundles/framework-runtime-audit-security-1: the plan before and after, the requirement statements and the earlier decisions; conditions H1 to H18 (cited as audit H1 and so on) in its findings.md, a second opinion in second-opinion.md"
+    - "not checked for audit and history: package code and contracts; nothing was run on a database or a real account"
+  date: 2026-12-24
 solution-spec.components.service-surfaces-host:
   origin: specialist
   specialist: security
@@ -118,7 +120,7 @@ solution-spec.components.service-deployment-setup:
   origin: specialist
   specialist: security
   decision: >-
-    approved with conditions D1 to D7; the direct address carries the service's login, which can't make tables; on 2026-12-14 also that apps may skip a user's consent only if every first-party app in the Auth0 tenant is the owner's, only granted apps get tokens, each with the scopes meant for it, and the setup makes no roles in Auth0; on 2026-12-16 also the login's rules named in full, and no token got for a check kept past a run; on 2026-12-22 also the migration, key-table and grant lines, with conditions K1 to K7 (K1 and K2 amended in an addendum: the key table gets what the runner states, never delete; a later addendum lets the login keep PUBLIC's default rights to call functions and use types in the named schemas; two more addenda that day change no plan text: T5 on http loopback redirects, V7 amended to cover the login's two addresses, conditions on the check from outside, and W1 to W3 with a credential remake and the closed-service rule for apply --adopt; and from the runner's security review (graphql-command-runner-security-3, last addendum, point 1), the setup sets idle_in_transaction_session_timeout on the login it makes; from its close-out addendum (point 2), it also sets statement_timeout on that login; K3's read-back accepts these two role settings, which apply to the login only, not to the role that runs migrations), and the spend cap with D8, which retires D5; its addendum adds F1 (a check that finds a stranger getting in takes the service off the internet); on 2026-12-22 also the one Google account as the owner's login, on Google client keys of the owner's own: the old password login stops being a known login, nothing in the tenant links accounts automatically, the admin app has no secret and gets no refresh token, and the setup binds the account on a confirmed first sign-in and lets nobody in until then; the same day, that a sign-in lasts up to a year with rotation kept, which replaces the 15 and 30 days approved before, that the outside check reads the values back, and that a run which changes the owner's account tells the stub in the same run, clears the old binding and confirms the old account gets no accepted token; and, decided in the package's contract review, that only what the service and its own packages list goes into its image, and that a file that looks like a secret stops the run; on 2026-12-24 also installing the membership Action and the other ways to sign in, with conditions 18 to 21 and 27; on 2026-12-24 also the MCP clients the owner names by the address of their own description, with conditions N1 to N6: the line that names them reworded, so that what counts is the description as first registered or as the owner last accepted it; the Google sign-in line reworded, because that sign-in is open to every third-party app in the tenant while the tenant holds a client registered by address, none of which gets a token without a grant the setup made; and the does-not line on clients nobody named stands as written; in a second look the same day, on the plan joined with the membership plan: clients may be named for any service but the membership service (N7), and the Google sign-in line split in two, one for the sign-in and one saying which apps each way of signing in is open to, since Discord and password sign-in open the same way where a service that named a client needs it; condition 19 replaced by one about named clients
+    approved with conditions D1 to D7; the direct address carries the service's login, which can't make tables; on 2026-12-14 also that apps may skip a user's consent only if every first-party app in the Auth0 tenant is the owner's, only granted apps get tokens, each with the scopes meant for it, and the setup makes no roles in Auth0; on 2026-12-16 also the login's rules named in full, and no token got for a check kept past a run; on 2026-12-22 also the migration, key-table and grant lines, with conditions K1 to K7 (K1 and K2 amended in an addendum: the key table gets what the runner states, never delete; a later addendum lets the login keep PUBLIC's default rights to call functions and use types in the named schemas; two more addenda that day change no plan text: T5 on http loopback redirects, V7 amended to cover the login's two addresses, conditions on the check from outside, and W1 to W3 with a credential remake and the closed-service rule for apply --adopt; and from the runner's security review (graphql-command-runner-security-3, last addendum, point 1), the setup sets idle_in_transaction_session_timeout on the login it makes; from its close-out addendum (point 2), it also sets statement_timeout on that login; K3's read-back accepts these two role settings, which apply to the login only, not to the role that runs migrations), and the spend cap with D8, which retires D5; its addendum adds F1 (a check that finds a stranger getting in takes the service off the internet); on 2026-12-22 also the one Google account as the owner's login, on Google client keys of the owner's own: the old password login stops being a known login, nothing in the tenant links accounts automatically, the admin app has no secret and gets no refresh token, and the setup binds the account on a confirmed first sign-in and lets nobody in until then; the same day, that a sign-in lasts up to a year with rotation kept, which replaces the 15 and 30 days approved before, that the outside check reads the values back, and that a run which changes the owner's account tells the stub in the same run, clears the old binding and confirms the old account gets no accepted token; and, decided in the package's contract review, that only what the service and its own packages list goes into its image, and that a file that looks like a secret stops the run; on 2026-12-24 also installing the membership Action and the other ways to sign in, with conditions 18 to 21 and 27; on 2026-12-24 also the MCP clients the owner names by the address of their own description, with conditions N1 to N6: the line that names them reworded, so that what counts is the description as first registered or as the owner last accepted it; the Google sign-in line reworded, because that sign-in is open to every third-party app in the tenant while the tenant holds a client registered by address, none of which gets a token without a grant the setup made; and the does-not line on clients nobody named stands as written; in a second look the same day, on the plan joined with the membership plan: clients may be named for any service but the membership service (N7), and the Google sign-in line split in two, one for the sign-in and one saying which apps each way of signing in is open to, since Discord and password sign-in open the same way where a service that named a client needs it; condition 19 replaced by one about named clients; on 2026-12-24 also the runtime's own tables and functions, in a schema of their own, with audit H12 to H15, which extend K1 to K5 and D6a to them
   why: >-
     one misplaced credential or over-privileged login gets round the tenant wall; an app that skips consent can take scopes the user never agreed to; Auth0 roles would do nothing and invite someone to read them later; an HTTPS address says who controls a client better than anything the client says about itself, and registering it by hand keeps strangers out
   checked:
@@ -140,6 +142,8 @@ solution-spec.components.service-deployment-setup:
     - "not checked on 2026-12-24: anything on a real Auth0 tenant, so every statement about Auth0's behaviour is a vendor claim; whether Auth0 accepts any port for a loopback address that names none"
     - "2026-12-24, second look: bundle C:/agents/data/review-bundles/framework-runtime-open-clients-security-2: the plan joined with the membership plan, the plan before, the requirement statements, the setup's security conditions and both earlier findings; the conditions and the facts checked are in its findings.md"
     - "not checked in the second look: anything on a real Auth0 tenant; whether Auth0's forms work in a sign-in through a third-party app; whether Auth0 asks again by itself when a client's return address changes"
+    - "2026-12-24, audit and history: bundle C:/agents/data/review-bundles/framework-runtime-audit-security-1: the plan before and after, the requirement statements and the earlier decisions; conditions H1 to H18 (cited as audit H1 and so on) in its findings.md, a second opinion in second-opinion.md"
+    - "not checked for audit and history: package code and contracts; nothing was run on a database or a real account"
   date: 2026-12-24
 solution-spec.components.auth0:
   origin: specialist
@@ -157,7 +161,18 @@ solution-spec.components.auth0:
     - "not checked in the second look: anything on a real Auth0 tenant; whether Auth0's forms work in a sign-in through a third-party app; whether Auth0 asks again by itself when a client's return address changes"
   date: 2026-12-24
 solution-spec.components.postgres:
-  origin: own
+  # Only triggers, and functions that run inside it, are decided here. The rest
+  # is the planner's, and approved with the plan.
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved, with no new conditions
+  why: >-
+    triggers and the functions they call run with the login's own rights, inside the wall
+  checked:
+    - "2026-12-24, audit and history: bundle C:/agents/data/review-bundles/framework-runtime-audit-security-1: the plan before and after, the requirement statements and the earlier decisions; conditions H1 to H18 (cited as audit H1 and so on) in its findings.md, a second opinion in second-opinion.md"
+    - "not checked for audit and history: package code and contracts; nothing was run on a database or a real account"
+  date: 2026-12-24
 solution-spec.components.google-cloud:
   # The spend cap replaced the budget-triggered stop on 2026-12-22, after the
   # reviewer accepted the cap alone ("thats all fine").
@@ -312,13 +327,15 @@ solution-spec.connections.setup-makes-key-table:
   origin: specialist
   specialist: security
   decision: >-
-    approved with conditions K1 and K2 as amended in the decision's addendum: the SQL comes from the setup's own pinned copy of the runner, or from the description printed by the child process with none of the setup's credentials, never from importing the service's copy where credentials are held; the key table gets what the runner states (select, insert and update), never delete
+    approved with conditions K1 and K2 as amended in the decision's addendum: the SQL comes from the setup's own pinned copy of the runner, or from the description printed by the child process with none of the setup's credentials, never from importing the service's copy where credentials are held; the key table gets what the runner states (select, insert and update), never delete; on 2026-12-24 also every runtime table and function, with K1 and K2 extended by audit H12 and H13
   why: >-
     the SQL runs as the table owner, so it is trusted like the migrations; update stays inside the tenant wall because the key table is a tenant table; a copy that differs from the service's fails closed at the service's startup check
   checked:
     - "bundle C:/agents/data/review-bundles/framework-runtime-service-deployment-setup-security-1: the setup's draft contract at eb2c669, its conditions, its plan slice and the planner's questions; conditions in its findings.md"
     - "not checked: no code was run and no account touched; whether the cap counts use before the free allowance or covers outbound traffic"
-  date: 2026-12-22
+    - "2026-12-24, audit and history: bundle C:/agents/data/review-bundles/framework-runtime-audit-security-1: the plan before and after, the requirement statements and the earlier decisions; conditions H1 to H18 (cited as audit H1 and so on) in its findings.md, a second opinion in second-opinion.md"
+    - "not checked for audit and history: package code and contracts; nothing was run on a database or a real account"
+  date: 2026-12-24
 solution-spec.connections.setup-proves-tokens:
   origin: specialist
   specialist: security
@@ -401,6 +418,7 @@ solution-spec.constraints.no-orm:
 solution-spec.constraints.ids:
   origin: own
 solution-spec.constraints.error-table:
+  # The outdated edit's row is the planner's, 2026-12-24.
   # Said of the revision as the review page showed it: the rows for a tenant and
   # a missing scope and the line on GraphQL are new in it.
   origin: told
@@ -409,6 +427,9 @@ solution-spec.constraints.error-table:
 solution-spec.constraints.stateless:
   origin: own
 solution-spec.constraints.build-order:
+  # That the audit work comes after the membership service's first phase is the
+  # reviewer's: "3. membership service phase 1 (internal invites only)
+  # 4. audit/locking 5. finish membership service" (2026-12-24).
   origin: own
 solution-spec.constraints.first-service:
   origin: own
@@ -455,13 +476,15 @@ solution-spec.no-gos.sensitive-fields:
   origin: specialist
   specialist: security
   decision: >-
-    approved with a new wording: a service with sensitive or secret properties refuses to start; personal ones get the tenant wall only (S1 to S3)
+    approved with a new wording: a service with sensitive or secret properties refuses to start; personal ones get the tenant wall only (S1 to S3); on 2026-12-24 also that a record's history keeps copies of personal properties
   why: >-
     as written, nothing stopped a later service with sensitive data from running unprotected
   checked:
     - "plan commit f24f4ea: the plan spec, requirement statements and ratings; conditions in C:/agents/data/review-bundles/framework-runtime-security-2/findings.md"
     - "not checked: package code"
-  date: 2026-12-10
+    - "2026-12-24, audit and history: bundle C:/agents/data/review-bundles/framework-runtime-audit-security-1: the plan before and after, the requirement statements and the earlier decisions; conditions H1 to H18 (cited as audit H1 and so on) in its findings.md, a second opinion in second-opinion.md"
+    - "not checked for audit and history: package code and contracts; nothing was run on a database or a real account"
+  date: 2026-12-24
 solution-spec.no-gos.finer-access-rules:
   origin: own
 solution-spec.no-gos.cross-tenant-reads:
@@ -472,10 +495,6 @@ solution-spec.no-gos.hostile-handler-sql:
   origin: told
   quote: you don't need to treat handlers or ... host databases as adversarial
   date: 2026-12-01
-solution-spec.no-gos.command-audit-record:
-  origin: built-on
-  on: notes.audit-record-later
-  added: the no-go that states the note
 solution-spec.no-gos.home-server-setup:
   origin: own
 requirements.auth.caller-from-token:
@@ -616,6 +635,7 @@ requirements.deploy.stays-free:
   quote: thats all fine
   date: 2026-12-22
 requirements.errors.codes-per-surface:
+  # The outdated edit's codes and its message are the planner's, 2026-12-24.
   # Said of the revision as the review page showed it: the lines on GraphQL's
   # declared errors and on MCP's refusals are new in it.
   origin: told
@@ -643,7 +663,11 @@ requirements.graphql.registered-documents-only:
     - "not checked: anything on a real Auth0 tenant"
   date: 2026-12-22
 requirements.idempotency.retry-returns-first-result:
-  origin: own
+  # Only the part about edits is new. Security approved it, with audit H2
+  # (2026-12-24).
+  origin: built-on
+  on: requirements.changes.outdated-edit-refused
+  added: an edit takes a key even when declared idempotent, so its own lost first try isn't refused as outdated
 requirements.jsonrpc.batches:
   origin: own
 requirements.jsonrpc.method-per-operation:
@@ -722,9 +746,6 @@ notes.no-sql-generation:
 notes.no-wishlist-script:
   origin: told
   quote: accept
-notes.audit-record-later:
-  origin: told
-  quote: accept
 requirements.admin.generated-from-contract:
   # The quote settles that the page runs declared operations only, with no
   # direct editing of stored fields. That it is drawn from the schema and specs
@@ -755,13 +776,15 @@ solution-spec.components.admin-ui-surface:
   origin: specialist
   specialist: security
   decision: >-
-    upheld: page files and sign-in details without a token, the description only with one and only what the caller may run; in its contract, the page files are a fixed set and no request path reaches the filesystem, and the page forbids framing and loads scripts only from itself; on 2026-12-24 also the tenants' names, with condition 23
+    upheld: page files and sign-in details without a token, the description only with one and only what the caller may run; in its contract, the page files are a fixed set and no request path reaches the filesystem, and the page forbids framing and loads scripts only from itself; on 2026-12-24 also the tenants' names, with condition 23; on 2026-12-24 also which argument is the version and which mutations are idempotent, described only for operations the caller may run
   why: >-
     it tells nobody more than they could already do
   checked:
     - "2026-12-22: bundle framework-runtime-admin-ui-security-1: the plan before and after, and the requirement statements"
     - "not checked: anything on a real Auth0 tenant"
     - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
+    - "2026-12-24, audit and history: bundle C:/agents/data/review-bundles/framework-runtime-audit-security-1: the plan before and after, the requirement statements and the earlier decisions; conditions H1 to H18 (cited as audit H1 and so on) in its findings.md, a second opinion in second-opinion.md"
+    - "not checked for audit and history: package code and contracts; nothing was run on a database or a real account"
   date: 2026-12-24
 solution-spec.components.graphql-admin-ui:
   # Which submissions are sent again is the reviewer's: "It sounds like it
@@ -771,13 +794,15 @@ solution-spec.components.graphql-admin-ui:
   origin: specialist
   specialist: security
   decision: >-
-    upheld; the same day, it never signs back in by itself after a sign-out, and signing out also ends the Auth0 session; on 2026-12-24 also showing the tenant by name, with ID where names could be confused
+    upheld; the same day, it never signs back in by itself after a sign-out, and signing out also ends the Auth0 session; on 2026-12-24 also showing the tenant by name, with ID where names could be confused; on 2026-12-24 also reading the record again after an outdated edit, through the caller's own queries, with audit H16
   why: >-
     it runs on the service's own origin, keeps the token in memory only, and decides nothing about access
   checked:
     - "2026-12-22: bundle framework-runtime-admin-ui-security-1: the plan before and after, and the requirement statements"
     - "not checked: anything on a real Auth0 tenant"
     - "2026-12-24: bundle C:/agents/data/review-bundles/membership-service-security-2: the plan before and after, and the requirement statements; conditions in its findings.md"
+    - "2026-12-24, audit and history: bundle C:/agents/data/review-bundles/framework-runtime-audit-security-1: the plan before and after, the requirement statements and the earlier decisions; conditions H1 to H18 (cited as audit H1 and so on) in its findings.md, a second opinion in second-opinion.md"
+    - "not checked for audit and history: package code and contracts; nothing was run on a database or a real account"
   date: 2026-12-24
 solution-spec.connections.host-mounts-admin-ui:
   origin: own
@@ -1036,8 +1061,9 @@ solution-spec.no-gos.removing-an-invite-tree:
   # Removing bad actors at the root of an invite tree is the reviewer's aim.
   origin: own
 solution-spec.no-gos.public-signup:
-  # As for shared invites.
-  origin: own
+  origin: built-on
+  on: solution-spec.no-gos.erasing-a-person
+  added: signup waits for erasing a person
 solution-spec.no-gos.other-providers:
   origin: told
   quote: Yes Google and discord for now
@@ -1216,11 +1242,13 @@ solution-spec.connections.runner-keeps-keys-in-postgres:
   origin: specialist
   specialist: security
   decision: >-
-    agreed
+    agreed; on 2026-12-24 also the record of who ran what, in each operation's transaction
   why: >-
     it only states what the approved runner already does; found by the outside-systems check
   checked:
     - "2026-12-24, second look: bundle C:/agents/data/review-bundles/framework-runtime-open-clients-security-2: the plan joined with the membership plan, the plan before, the requirement statements, the setup's security conditions and both earlier findings; the conditions and the facts checked are in its findings.md"
+    - "2026-12-24, audit and history: bundle C:/agents/data/review-bundles/framework-runtime-audit-security-1: the plan before and after, the requirement statements and the earlier decisions; conditions H1 to H18 (cited as audit H1 and so on) in its findings.md, a second opinion in second-opinion.md"
+    - "not checked for audit and history: package code and contracts; nothing was run on a database or a real account"
   date: 2026-12-24
 solution-spec.connections.host-opens-direct-connection:
   origin: specialist
@@ -1232,3 +1260,137 @@ solution-spec.connections.host-opens-direct-connection:
   checked:
     - "2026-12-24, second look: bundle C:/agents/data/review-bundles/framework-runtime-open-clients-security-2: the plan joined with the membership plan, the plan before, the requirement statements, the setup's security conditions and both earlier findings; the conditions and the facts checked are in its findings.md"
   date: 2026-12-24
+requirements.changes.outdated-edit-refused:
+  # The quote is the answer to whether an edit has to say which version it was
+  # based on, chats and scripts included. What counts as an edit, and that a
+  # service with an unprotected one doesn't start, are the planner's.
+  origin: told
+  quote: I would make it required if so - why wouldn't we ?
+  date: 2026-12-24
+  specialist-review:
+    specialist: security
+    outcome: agrees
+    why: with audit H1 and H2, which fix the order of an edit's checks in the runner's contract
+    checked:
+      - "2026-12-24, audit and history: bundle C:/agents/data/review-bundles/framework-runtime-audit-security-1: the plan before and after, the requirement statements and the earlier decisions; conditions H1 to H18 (cited as audit H1 and so on) in its findings.md, a second opinion in second-opinion.md"
+    date: 2026-12-24
+requirements.changes.history-kept:
+  # The refusal to start, the exact read-back, how an older record's history
+  # begins and that nothing in it is changed or removed are the planner's.
+  origin: told
+  quote: >-
+    I kind of want full history on by default for all data and have a planner or spec thread warn when the data costs for doing this might be excessive for a particular entity and recommend switching it off on a per entity basis then
+  date: 2026-12-24
+  specialist-review:
+    specialist: security
+    outcome: agrees
+    why: with audit H5 to H11; keeping only named properties keeps code hashes out
+    checked:
+      - "2026-12-24, audit and history: bundle C:/agents/data/review-bundles/framework-runtime-audit-security-1: the plan before and after, the requirement statements and the earlier decisions; conditions H1 to H18 (cited as audit H1 and so on) in its findings.md, a second opinion in second-opinion.md"
+    date: 2026-12-24
+requirements.changes.who-ran-what:
+  # The reviewer had accepted a note saying that a record of who ran what was
+  # wanted, after the first build.
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved, with audit H3 (only values the schema ties to an entity's ID) and H4 (nothing a person without access does adds rows without bound, in place before the membership service takes the new runner)
+  why: >-
+    it holds IDs and declared roles only, and what outsiders could add is stopped in the membership contracts
+  checked:
+    - "2026-12-24, audit and history: bundle C:/agents/data/review-bundles/framework-runtime-audit-security-1: the plan before and after, the requirement statements and the earlier decisions; conditions H1 to H18 (cited as audit H1 and so on) in its findings.md, a second opinion in second-opinion.md"
+    - "not checked for audit and history: package code and contracts; nothing was run on a database or a real account"
+  date: 2026-12-24
+requirements.author.history-left-out:
+  # Leaving out one field is the reviewer's too: "Or just exclude a field
+  # inside an entity from history actually" (2026-12-24). The rule for older
+  # specs, and the warning about who ran what, are the planner's.
+  origin: told
+  quote: >-
+    I kind of want full history on by default for all data and have a planner or spec thread warn when the data costs for doing this might be excessive for a particular entity and recommend switching it off on a per entity basis then
+  date: 2026-12-24
+solution-spec.constraints.history-as-differences:
+  # The costs were measured in a prototype, 2026-12-24: about 85 bytes in place
+  # of 100,000 for a small edit to a long text, and 21 ms added to the save.
+  origin: told
+  quote: >-
+    i just dont see why we should waste storage on full text copies if you can just do this quickly
+  date: 2026-12-24
+solution-spec.components.pg-record-history:
+  # That it is a library of its own is the planner's: notes.history-own-library.
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved with audit H5 to H8 and H11: functions with the caller's rights only, each entry's tenant taken from the row itself, a chain that refuses a missing link, and no silent loss
+  why: >-
+    it never needs its owner's rights, so it opens no way round the wall
+  checked:
+    - "2026-12-24, audit and history: bundle C:/agents/data/review-bundles/framework-runtime-audit-security-1: the plan before and after, the requirement statements and the earlier decisions; conditions H1 to H18 (cited as audit H1 and so on) in its findings.md, a second opinion in second-opinion.md"
+    - "not checked for audit and history: package code and contracts; nothing was run on a database or a real account"
+  date: 2026-12-24
+solution-spec.connections.runner-keeps-history:
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved with audit H6 and H9
+  why: >-
+    the setting's name comes from trusted code, and the tenant comes from the row
+  checked:
+    - "2026-12-24, audit and history: bundle C:/agents/data/review-bundles/framework-runtime-audit-security-1: the plan before and after, the requirement statements and the earlier decisions; conditions H1 to H18 (cited as audit H1 and so on) in its findings.md, a second opinion in second-opinion.md"
+    - "not checked for audit and history: package code and contracts; nothing was run on a database or a real account"
+  date: 2026-12-24
+solution-spec.connections.membership-service-keeps-history:
+  # Security approved it too, with audit H4 and H18 (2026-12-24).
+  origin: own
+solution-spec.connections.history-kept-in-postgres:
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved
+  why: >-
+    nothing beyond ordinary Postgres features
+  checked:
+    - "2026-12-24, audit and history: bundle C:/agents/data/review-bundles/framework-runtime-audit-security-1: the plan before and after, the requirement statements and the earlier decisions; conditions H1 to H18 (cited as audit H1 and so on) in its findings.md, a second opinion in second-opinion.md"
+    - "not checked for audit and history: package code and contracts; nothing was run on a database or a real account"
+  date: 2026-12-24
+solution-spec.no-gos.erasing-a-person:
+  # Security approved it too (2026-12-24).
+  origin: own
+solution-spec.no-gos.history-screen:
+  origin: own
+solution-spec.no-gos.refused-calls-recorded:
+  origin: specialist
+  specialist: security
+  decision: >-
+    approved
+  why: >-
+    it also stops strangers filling the table with refusals
+  checked:
+    - "2026-12-24, audit and history: bundle C:/agents/data/review-bundles/framework-runtime-audit-security-1: the plan before and after, the requirement statements and the earlier decisions; conditions H1 to H18 (cited as audit H1 and so on) in its findings.md, a second opinion in second-opinion.md"
+    - "not checked for audit and history: package code and contracts; nothing was run on a database or a real account"
+  date: 2026-12-24
+solution-spec.no-gos.history-cleared-out:
+  # Security approved it and added the last sentence (2026-12-24).
+  origin: own
+notes.history-own-library:
+  origin: own
+notes.no-quiet-opt-out:
+  origin: built-on
+  on: requirements.changes.outdated-edit-refused
+  added: a service with an edit it can't protect refuses to start
+notes.only-new-values-checked:
+  origin: own
+notes.history-size-warning:
+  origin: built-on
+  on: requirements.author.history-left-out
+  added: the warning starts at about 100 MB a year for one entity
+notes.nothing-cleared-out:
+  origin: own
+notes.history-starts-late:
+  origin: built-on
+  on: solution-spec.constraints.build-order
+  added: that changes made before the membership service or the wishlist takes this up have no history
+notes.erase-before-signup:
+  origin: own
+notes.history-by-query:
+  origin: own
