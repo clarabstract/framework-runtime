@@ -312,19 +312,19 @@
         "decided": {
           "value": "partly",
           "origin": "specialist",
-          "why": "Security approved the Action's install and the other sign-in ways; the page's name, logo and colours, and the accounts the owner makes by hand, aren't in its decision"
+          "why": "Security decided the named-client lines; the page's name, logo and colours, and accounts the owner makes by hand, aren't in its decisions"
         },
         "uncertainty": {
           "value": "low",
-          "why": "The new lines follow the membership requirements; which mail service it uses is open, and asked in a note"
+          "why": "The new lines match security's decision; the older uncovered lines follow the membership requirements"
         },
         "impact": {
           "value": "medium",
-          "why": "More one-time accounts and keys for the owner to hand over, and a build step before each run; all easy to change later"
+          "why": "One-time accounts, keys and page branding for the owner to set up; all easy to change later"
         },
         "leverage": {
           "value": "high",
-          "why": "What the owner prepares before the one run, and how the sign-in page looks, are usability; security covers the rest alone"
+          "why": "What the owner prepares and does before and between runs is usability; security covers the rest alone"
         }
       },
       "specialist": null,
@@ -338,19 +338,19 @@
           "value": "yes",
           "origin": "specialist",
           "date": "2026-12-24",
-          "why": "approved with two wordings: it also ends a sign-in, and a new provider's login is added with a code, never by a matching address"
+          "why": "Security decided both new lines: taking a named client by address, and asking the person to agree before its first token"
         },
         "uncertainty": {
           "value": "medium",
-          "why": "Its notes say unverified addresses and three social sign-ins on the free plan are untried; forms and mail from an Action are stated as fact"
+          "why": "Both rest on vendor claims not tried on a tenant"
         },
         "impact": {
-          "value": "high",
-          "why": "The membership design rests on these; a paid plan is a cost the owner ruled out"
+          "value": "medium",
+          "why": "If Auth0 doesn't do either on the free plan, the pasted client ID still works"
         },
         "leverage": {
           "value": "low",
-          "why": "Token issuing is security's area; the free-plan question is asked of the reviewer in a note"
+          "why": "Token issuing is security's area"
         }
       },
       "specialist": null,
@@ -1188,11 +1188,12 @@
         "decided": {
           "value": "yes",
           "origin": "specialist",
-          "why": "Security decided it, the no-linked-identity condition included; the reviewer had accepted that the manual check fits one-run setup"
+          "date": "2026-12-24",
+          "why": "Security decided the settings for named clients, a grant per client for users only"
         },
         "uncertainty": {
           "value": "medium",
-          "why": "Auth0 behaviour unchecked against a tenant, and sign-in with empty web and CORS origins is a stated assumption with a fallback"
+          "why": "Auth0's behaviour is unchecked against a tenant"
         },
         "impact": {
           "value": "high",
@@ -1200,7 +1201,7 @@
         },
         "leverage": {
           "value": "low",
-          "why": "Security decided it alone and the reviewer settled the one-run fit"
+          "why": "Security decided it alone"
         }
       },
       "specialist": null,
@@ -2430,11 +2431,11 @@
           "value": "yes",
           "origin": "specialist",
           "date": "2026-12-24",
-          "why": "Security approved it on 2026-12-24, the report of the check from outside included (condition 27)"
+          "why": "Security decided both added phrases, and that for an unnamed description the check's result comes from reading settings back"
         },
         "uncertainty": {
           "value": "medium",
-          "why": "The check's list was written for the stub; nothing says what it reports for a service on the membership service"
+          "why": "It says the check is from outside, but for an unnamed description the decision reports from settings read back"
         },
         "impact": {
           "value": "high",
@@ -4241,9 +4242,10 @@
     "solution-spec.connections.page-served-from-cloud-run": {
       "factors": {
         "decided": {
-          "value": "no",
-          "origin": "own",
-          "why": "Record says own; no words of the reviewer's are on file"
+          "value": "yes",
+          "origin": "specialist",
+          "date": "2026-12-24",
+          "why": "Security approved it as it stands"
         },
         "uncertainty": {
           "value": "low",
@@ -4261,7 +4263,7 @@
       "specialist": null,
       "level": "skip",
       "route": "reviewer",
-      "step": 4
+      "step": 1
     },
     "solution-spec.connections.auth0-signs-in-with-google": {
       "factors": {
@@ -4849,6 +4851,235 @@
       "level": "skip",
       "route": "reviewer",
       "step": 1
+    },
+    "requirements.deploy.connects-by-address": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "specialist",
+          "date": "2026-12-24",
+          "why": "Security decided it for services with the stub; whether a membership service may take named clients is still with security"
+        },
+        "uncertainty": {
+          "value": "high",
+          "why": "Excluding membership services holds only until a further security review, which hasn't answered"
+        },
+        "impact": {
+          "value": "high",
+          "why": "It sets which clients and people can connect by address; letting in the wrong one gives them the owner's or a person's rights"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "The open half is who may connect, which security decides alone"
+        }
+      },
+      "specialist": "security",
+      "level": "review",
+      "route": "specialist:security",
+      "step": 2
+    },
+    "solution-spec.connections.runner-keeps-keys-in-postgres": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; it writes down what the approved runner already does"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Matches the runner's pool and key table as the plan already describes them"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Records an existing dependency; nothing new is built"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Internal wiring with nothing to choose"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.connections.host-opens-direct-connection": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; it writes down what the approved host already does"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Matches the startup wall check the plan already has on a direct connection"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Records an existing dependency; nothing new is built"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Internal wiring with nothing to choose"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "solution-spec.no-gos.unnamed-clients": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "date": "2026-12-24",
+          "why": "Security upheld it and gave the reason the statement states"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "The statement matches the recorded decision"
+        },
+        "impact": {
+          "value": "high",
+          "why": "Letting strangers' clients in would be a way to get the owner's rights"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Who may connect is security's alone"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "solution-spec.no-gos.own-sign-in-front-end": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "told",
+          "quote": "Mark option 2 as anything to do later",
+          "date": "2026-12-24",
+          "why": "The reviewer put this option down for later, and the statement says no more"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Matches the reviewer's words"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Nothing is built; it can be taken up later"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Product scope is the reviewer's, already settled"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "notes.named-clients-not-any": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "built-on",
+          "why": "The choice is the reviewer's; added is which clients can be named, read from vendor docs and untried"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "Which clients can be named is untried, and one depends on Auth0 accepting a changing local port"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "A client that can't be named falls back to a pasted client ID"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "The trade-off is already taken; review can't settle what only a tenant will show"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 3
+    },
+    "notes.named-clients-unproven": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own: the planner's account of what is untried"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "Three points rest on a forum reply or silent vendor docs until the first deploy"
+        },
+        "impact": {
+          "value": "low",
+          "why": "If naming fails the owner keeps today's pasted client ID"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "It asks the owner for a one-time look at two pages per client, a small chore security requires"
+        }
+      },
+      "specialist": null,
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 3
+    },
+    "notes.named-clients-stub-only": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; it reports a limit and a question still with security"
+        },
+        "uncertainty": {
+          "value": "high",
+          "why": "Whether a membership service may take named clients isn't decided, and the page changes if security says yes"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "It sets whether invited people can connect by address; widening it later is a plan change"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Who may connect is security's to decide"
+        }
+      },
+      "specialist": "security",
+      "level": "review",
+      "route": "specialist:security",
+      "step": 2
+    },
+    "notes.ten-apps-limit-services": {
+      "factors": {
+        "decided": {
+          "value": "no",
+          "origin": "own",
+          "why": "Record says own; no words of the reviewer's on the tenant's app limit"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "The count rests on a vendor doc and a forum reply about hidden apps, and the planner left the plan unchanged"
+        },
+        "impact": {
+          "value": "high",
+          "why": "It caps how many services and named clients one free tenant holds, which shapes later services"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "How many services fit, and whether to pay or split later, is product design and architecture"
+        }
+      },
+      "specialist": null,
+      "level": "review",
+      "route": "reviewer",
+      "step": 3
     }
   }
 }
