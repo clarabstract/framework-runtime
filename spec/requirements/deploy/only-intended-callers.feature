@@ -5,9 +5,9 @@ service accepts: the owner, through their own sign-in, the service's
 script, through its own credential, and, for a service that takes its
 tenancy groups from the membership service, the people the owner let
 into that service. Anyone on the internet can reach the sign-in pages
-and may sign up, register a client or ask for a token. None of that
-gets them a token the service lets in, or more roles or scopes than
-the setup gave. On a service with the stub, the owner signs in with
+and may sign up, register a client, show a client's description or
+ask for a token. None of that gets them a token the service lets in,
+or more roles or scopes than the setup gave. On a service with the stub, the owner signs in with
 one Google account, named in the service's settings and changed
 there. Nothing else gets in as the owner because of its address: not
 another Google account, and not a login of another kind that gives
@@ -23,9 +23,9 @@ the account named in the settings gives nothing there by itself.
 After a run the owner can have the setup check this from outside, and
 it reports what each of these got: the owner, the script, a stranger
 who signs up, uses a social account, uses one that gives the owner's
-email address or registers a client, another app in the Auth0 tenant,
-another Google account, and a password account made with the owner's
-email address.
+email address, registers a client or shows a description the owner
+didn't name, another app in the Auth0 tenant, another Google account,
+and a password account made with the owner's email address.
 
 Example: the script
 When the script asks for a token with its credential
@@ -40,6 +40,7 @@ Examples:
 | a stranger tries to sign up                                 |
 | a stranger signs in with their own social account           |
 | a stranger registers a client and signs in through it       |
+| a stranger shows a description the owner didn't name        |
 | a stranger signs in with a social account using the owner's email |
 | another app in the tenant asks for a token for the service  |
 

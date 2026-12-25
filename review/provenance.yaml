@@ -1212,10 +1212,6 @@ solution-spec.no-gos.own-sign-in-front-end:
   origin: told
   quote: "Mark option 2 as anything to do later"
   date: 2026-12-24
-notes.named-clients-unproven:
-  origin: own
-notes.ten-apps-limit-services:
-  origin: own
 solution-spec.connections.runner-keeps-keys-in-postgres:
   origin: specialist
   specialist: security
@@ -1236,8 +1232,3 @@ solution-spec.connections.host-opens-direct-connection:
   checked:
     - "2026-12-24, second look: bundle C:/agents/data/review-bundles/framework-runtime-open-clients-security-2: the plan joined with the membership plan, the plan before, the requirement statements, the setup's security conditions and both earlier findings; the conditions and the facts checked are in its findings.md"
   date: 2026-12-24
-notes.named-clients-for-invited-people:
-  # Reports the second security look in the reviewer's terms.
-  origin: built-on
-  on: requirements.deploy.connects-by-address
-  added: that the owner takes back another person's agreement for them, and that chat can't manage invites

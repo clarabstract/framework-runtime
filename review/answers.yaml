@@ -158,3 +158,6 @@ answers:
       role, new ones included."
     resolved: 2026-12-25T00:50:38.396Z
     verdict-of: Sgmrfs8Sat7x719R
+  - note: named-clients-not-any
+    verdict: accept
+    verdict-of: fzegGRFAAO8dUg0y

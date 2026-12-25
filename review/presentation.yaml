@@ -482,6 +482,7 @@ story:
           - requirements.deploy.one-run-from-code
           - requirements.deploy.audience-is-address
           - requirements.deploy.only-intended-callers
+          - requirements.deploy.connects-by-address
           - requirements.deploy.no-credential-kept
           - requirements.deploy.stays-free
           - requirements.deploy.stays-signed-in
@@ -490,6 +491,10 @@ story:
           - solution-spec.constraints.hosting
           - solution-spec.constraints.setup-with-opentofu
           - solution-spec.constraints.setup-is-public
+      - block: no-gos
+        items:
+          - solution-spec.no-gos.unnamed-clients
+          - solution-spec.no-gos.own-sign-in-front-end
 
   - title: Build order, and what proves it
     blocks:
@@ -592,7 +597,28 @@ notes:
       You want it, but not in the first build. It was missing from the
       plan altogether until you asked. Every write already goes through
       the runner in one transaction, which is where it would be added.
-
+  - key: named-clients-not-any
+    kind: left-out
+    on: solution-spec.no-gos.unnamed-clients
+    text: >
+      You asked for any MCP client to connect with only the URL, and
+      for clients to register themselves if security accepts it.
+      Neither is in the plan. Security refused clients registering
+      themselves on Auth0 whatever the plan, and unknown clients taken
+      on first sight on its free plan: a stranger could put a client
+      of their own in front of you, and a free tenant keeps ten apps
+      in all, which anyone could fill
+      (https://auth0.com/docs/troubleshoot/customer-support/operational-policies/entity-limit-policy,
+      a vendor doc). So only a client you name connects with the URL
+      alone. Going by Auth0's docs and each client's own description,
+      with nothing tried on a tenant: Claude's apps can be named,
+      Claude Code can only if Auth0 accepts the changing local port it
+      returns to, and ChatGPT can't, because its description
+      (https://chatgpt.com/oauth/client.json) asks for a login Auth0
+      keeps for its top paid plan. A client that can't be named uses
+      a pasted client ID. You took this and put
+      {solution-spec.no-gos.own-sign-in-front-end}, which would take
+      any client, down for later.
   - key: link-offer-later
     kind: left-out
     on: requirements.memberships.several-ways-to-sign-in
@@ -711,3 +737,7 @@ outside-names:
   run.app: solution-spec.components.google-cloud
   Neon: solution-spec.components.postgres
   Actions: solution-spec.components.auth0
+  Google: solution-spec.components.google-sign-in
+  Claude: client
+  Claude Code: client
+  ChatGPT: client

@@ -670,6 +670,11 @@ components:
       - an optional custom domain, fixed before the first run
       - the service's API and scopes in Auth0
       - the owner's app, the script's app and what each may call
+      - the MCP clients the owner names for any service but the
+        membership service, each by the address of its own
+        description, as that description stood when the setup first
+        registered it or the owner last accepted a change; they then
+        connect given only the service's address
       - the admin UI's app, while the service has it on, which returns
         only to the service's address
       - telling the stub which app that is and which roles the service
@@ -679,8 +684,12 @@ components:
       - how long a sign-in lasts, up to a year, and that using a copy
         of it ends it
       - the Auth0 tenant's Google sign-in, on Google client keys the
-        owner hands it, open only to the apps the owner, or a person
-        they let in, signs in through
+        owner hands it
+      - which apps each way of signing in is open to, being the apps
+        the owner, or a person they let in, signs in through and, only
+        where a service that has named a client needs it, every
+        third-party app in the tenant, none of which gets a token for
+        a service without a grant the setup made for it there
       - tokens for the service only to apps the setup has granted it,
         each with only the scopes meant for that app
       - installing the membership stub's Actions for the service, or
@@ -744,6 +753,8 @@ components:
       - store memberships
       - give a service roles that neither the membership stub nor the
         membership Action gives
+      - let in a client nobody named, whether it registers itself or
+        only shows its own description
       - create the Auth0 tenant, the Google Cloud project, the Google
         and Discord clients, the mail service's account, the
         Neon account or the credentials it runs with
@@ -756,6 +767,7 @@ components:
       - requirements.deploy.one-run-from-code
       - requirements.deploy.audience-is-address
       - requirements.deploy.only-intended-callers
+      - requirements.deploy.connects-by-address
       - requirements.deploy.no-credential-kept
       - requirements.deploy.stays-free
       - requirements.deploy.stays-signed-in
@@ -782,6 +794,11 @@ components:
       - running the stub's code, or the membership Action's, when it
         issues or renews a token
       - a management API that sets up APIs, apps, grants and Actions
+      - taking a client the owner named by the address of its own
+        description
+      - asking each person to agree, and showing where the client
+        returns to, before a client the owner named first gets a token
+        for them
     replace-with: >
       Any OpenID Connect provider that can add custom claims, such as
       a self-run Better Auth service, changing only the claims
@@ -1212,6 +1229,7 @@ connections:
     to: components.auth0
     uses:
       - set up an API, its scopes, apps and grants
+      - name the clients that connect by their own description
       - install and bind Actions
       - change tenant settings
       - get tokens to check the result
@@ -1262,6 +1280,18 @@ connections:
       - how the page signs in, which its app and the token issuer must
         allow
     contract-owner: components.admin-ui-surface
+  runner-keeps-keys-in-postgres:
+    from: components.graphql-command-runner
+    to: components.postgres
+    uses:
+      - its own pool of connections
+      - the key table, inside each operation's transaction
+    contract-owner: components.postgres
+  host-opens-direct-connection:
+    from: components.service-surfaces-host
+    to: components.postgres
+    uses: [a direct connection for the startup wall check]
+    contract-owner: components.postgres
 
 constraints:
   typescript-on-node:
@@ -1512,3 +1542,18 @@ no-gos:
     statement: >
       Setting a service up on the home server; the setup covers the
       hosted path only
+  unnamed-clients:
+    statement: >
+      Connecting a client the owner hasn't named, by letting it
+      register itself or by taking its description the first time it
+      shows up. A stranger could then ask the owner, or anyone the
+      owner let in, to agree to a client of the stranger's own, and
+      one mistaken yes would give them what that person may do. On
+      Auth0's free plan, which holds
+      ten apps in all, anyone on the internet could also fill the
+      tenant. Changing this takes a security review.
+  own-sign-in-front-end:
+    statement: >
+      A sign-in front end of our own in front of Auth0, so that any
+      MCP client connects given only the service's address. Wanted,
+      and left for later.
